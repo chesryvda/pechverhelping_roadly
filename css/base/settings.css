@@ -1,0 +1,59 @@
+:root {
+    /* Colors */
+    --color-white: #FFFFFF;
+    --color-off-black: #111318;
+
+    --color-grey-lightest: #F3F4F6;
+    --color-grey-lighter: #EEF0F3;
+    --color-grey-light: #D8DBE2;
+    --color-grey: #868C98;
+    --color-grey-dark: #5B6170;
+    --color-grey-darker: #525A66;
+
+    --color-blue-light: #ECEFFB;
+    --color-blue: #2340C8;
+    --color-blue-dark: #16288A;
+
+    --color-red-light: #FCE6E3;
+    --color-red: #A3241A;
+
+    --color-yellow-light: #FFF4D6;
+    --color-yellow-dark: #7A4A00;
+
+    --color-green-light: #E5F3EA;
+    --color-green: #1F6B3A;
+
+    --color-teal-light: #DEF1F3;
+    --color-teal: #0E5C66;
+
+    /* Font families */
+    --atkinson-hyperlegible: "Atkinson Hyperlegible";
+
+    /* Font sizes – mobile */
+    --fs-h1-mobile: 1.75em;           /* 28px */
+    --fs-h2-mobile: 1.3125em;         /* 21px */
+    --fs-regular-mobile: 1.125em;     /* 18px */
+    --fs-label-mobile: 0.9375em;      /* 15px */
+    --fs-caption: 0.8125em;           /* 13px */
+    --fs-counter-mobile: 3em;         /* 48px */
+    --fs-counter-tile-mobile: 2.25em; /* 36px */
+
+    /* Font sizes – desktop */
+    --fs-h1-desktop: 2.125em;         /* 34px */
+    --fs-h2-desktop: 1.5em;           /* 24px */
+    --fs-regular-desktop: 1em;        /* 16px */
+    --fs-label-desktop: 0.875em;      /* 14px */
+    --fs-counter-desktop: 3.5em;      /* 56px */
+
+    /* Font sizes – buttons & badge */
+    --fs-button: 1em;                 /* 16px */
+    --fs-button-emergency: 1.1875em;  /* 19px */
+    --fs-badge: 0.8125em;             /* 13px */
+
+    /* Font weights */
+    --fw-regular: 400;
+    --fw-bold: 700;
+    --fw-button: 700;
+    --fw-counter: 700;
+    --fw-badge: 400;
+}
