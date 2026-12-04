@@ -22,12 +22,12 @@ body {
     font-family: var(--atkinson-hyperlegible), "Helvetica Neue", Arial, sans-serif;
     font-weight: var(--fw-regular);
     font-size: var(--fs-regular-mobile);
-    line-height: 1.56;
+    line-height: var(--lh-regular-mobile);
 }
 
 @media (min-width: 1024px) {
     body {
         font-size: var(--fs-regular-desktop);
-        line-height: 1.625;
+        line-height: var(--lh-regular-desktop);
     }
 }
