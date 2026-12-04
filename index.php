@@ -1,7 +1,3 @@
-<?php 
-    echo "Home page";
-?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
