@@ -2,9 +2,7 @@
 
 ## Over dit project
 - Dit is een beginnersproject in PHP dat door studenten wordt gebouwd met gewone PHP en MySQL, en zonder frameworks tenzij iemand anders aangeeft.
-- Kies code die makkelijk te lezen is boven code die slim of kort is.
-- Vraag eerst toestemming aan de gebruiker voordat je een nieuwe library of dependency toevoegt.
-- Beperk elke wijziging tot wat nodig is en refactor geen code die niets met de taak te maken heeft.
+- De gebruiker is een beginner die OOP en een werkwijze met AI leert. Leg in eenvoudige taal uit wat je verandert en waarom. Werk liever in kleine stappen dan met grote herschrijvingen. Pas alleen bestanden aan die bij het issue horen.
 
 ## Codestijl
 - Geef variabelen en functies namen waaruit hun doel duidelijk blijkt.
@@ -27,6 +25,17 @@
 - Bescherm tegen XSS door alles wat een gebruiker kan beïnvloeden door `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` te halen voordat je het toont.
 - Maak wachtwoordhashes met `password_hash()` en controleer ze met `password_verify()`. Wachtwoorden in platte tekst, MD5 en SHA1 zijn niet toegestaan.
 
+## Red flags
+Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveiliging". Schrijf zelf nooit code met een red flag. Zie je er een in bestaande code, waarschuw dan de student, leg uit waarom het een probleem is en stel een oplossing voor. Pas code buiten het issue niet aan zonder toestemming.
+
+- **Queries in de frontend:** geen SQL in bestanden of blokken die HTML tonen. Queries horen in een aparte klasse.
+- **Geen OOP:** logica in losse functies of losse code terwijl die in een klasse hoort.
+- **Spaghetticode:** logica, database en HTML door elkaar. Splits duidelijk op in klassen, elk met één verantwoordelijkheid.
+
+## Eerst een issue
+- Begin nooit met coderen zonder issuenummer. Geeft de student er geen, vraag er dan naar. Bestaat er nog geen issue, vraag de student om er een aan te maken op GitHub met de issue-template. Maak zelf geen issues aan.
+- Elke commit verwijst naar het issue: `Refs #N` terwijl je eraan werkt, `Fixes #N` wanneer het issue klaar is.
+
 ## Commits
 Schrijf elke commit als een conventional commit volgens het patroon `Type: Onderwerp`.
 
@@ -44,7 +53,34 @@ Kies een van deze types:
 - `Refactor:` code herstructureren terwijl het gedrag gelijk blijft
 - `Chore:` onderhoudswerk zoals config of .gitignore
 
-Voorbeelden:
+Zet het issuenummer niet in de onderwerpregel, maar in de body van elke commit (`Refs #N` of `Fixes #N`):
+
+```
+git commit -m "Feat: Voeg loginformulier toe" -m "Refs #4"
+```
+
+Voorbeelden van onderwerpregels:
 - `Feat: Voeg registratieformulier voor klanten toe`
 - `Fix: Escape gebruikersnaam op profielpagina`
 - `Docs: Werk installatiestappen in README bij`
+
+## Reflectie bij het sluiten van een issue
+Wil de student een issue sluiten (een commit met `Fixes #N`), dan mag je de reflectie NIET zelf schrijven. Doe in plaats daarvan dit:
+1. Stel de student deze vier vragen, één per keer, en wacht telkens op het antwoord:
+   - Geleerd: welk concept begrijp je nu dat je eerst niet begreep?
+   - AI hielp: waar heeft de AI je echt vooruit geholpen?
+   - Bijgestuurd: waar zat de AI fout, of moest je je prompt aanpassen? Hoe merkte je dat?
+   - Volgende keer: wat doe je de volgende keer anders?
+2. Is een antwoord vaag (bv. "alles", "niks", "het werkte"), stel dan één vervolgvraag om het concreet te maken.
+3. Zet de antwoorden van de student letterlijk in de body van de commit (verbeter alleen de spelling), in dit formaat:
+
+```
+Feat: Voeg Line-klasse toe
+
+Fixes #3
+
+Geleerd: ...
+AI hielp: ...
+Bijgestuurd: ...
+Volgende keer: ...
+```
