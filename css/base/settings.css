@@ -1,0 +1,81 @@
+:root {
+    /* Colors */
+    --color-white: #FFFFFF;
+    --color-off-black: #111318;
+
+    --color-grey-lightest: #F3F4F6;
+    --color-grey-lighter: #EEF0F3;
+    --color-grey-light: #D8DBE2;
+    --color-grey: #868C98;
+    --color-grey-dark: #5B6170;
+    --color-grey-darker: #525A66;
+
+    --color-blue-light: #ECEFFB;
+    --color-blue: #2340C8;
+    --color-blue-dark: #16288A;
+
+    --color-red-light: #FCE6E3;
+    --color-red: #A3241A;
+
+    --color-yellow-light: #FFF4D6;
+    --color-yellow-dark: #7A4A00;
+
+    --color-green-light: #E5F3EA;
+    --color-green: #1F6B3A;
+
+    --color-teal-light: #DEF1F3;
+    --color-teal: #0E5C66;
+
+    /* Font families */
+    --atkinson-hyperlegible: "Atkinson Hyperlegible";
+
+    /* Font sizes – mobile */
+    --fs-h1-mobile: 1.75rem;           /* 28px */
+    --fs-h2-mobile: 1.3125rem;         /* 21px */
+    --fs-regular-mobile: 1.125rem;     /* 18px */
+    --fs-label-mobile: 0.9375rem;      /* 15px */
+    --fs-caption: 0.8125rem;           /* 13px */
+    --fs-counter-mobile: 3rem;         /* 48px */
+    --fs-counter-tile-mobile: 2.25rem; /* 36px */
+
+    /* Font sizes – desktop */
+    --fs-h1-desktop: 2.125rem;         /* 34px */
+    --fs-h2-desktop: 1.5rem;           /* 24px */
+    --fs-regular-desktop: 1rem;        /* 16px */
+    --fs-label-desktop: 0.875rem;      /* 14px */
+    --fs-counter-desktop: 3.5rem;      /* 56px */
+
+    /* Font sizes – buttons & badge */
+    --fs-button: 1rem;                 /* 16px */
+    --fs-button-emergency: 1.1875rem;  /* 19px */
+    --fs-badge: 0.8125rem;             /* 13px */
+
+    /* Font weights */
+    --fw-regular: 400;
+    --fw-bold: 700;
+    --fw-button: 700;
+    --fw-counter: 700;
+    --fw-badge: 400;
+
+    /* Line heights */
+    --lh-h1-mobile: 1.214;
+    --lh-h1-desktop: 1.235;
+    --lh-h2: 1.333;
+    --lh-regular-mobile: 1.56;
+    --lh-regular-desktop: 1.625;
+
+    /* Spacing */
+    --space-1: 0.25rem;         /* 4px */
+    --space-2: 0.5rem;          /* 8px */
+    --space-3: 0.75rem;         /* 12px */
+    --space-4: 1rem;            /* 16px */
+    --space-5: 1.25rem;         /* 20px */
+    --space-6: 1.5rem;          /* 24px */
+    --space-8: 2rem;            /* 32px */
+    --space-12: 3rem;           /* 48px */
+    --space-16: 4rem;           /* 64px */
+
+    /* Focus */
+    --outline-width: 0.125rem;  /* 2px */
+    --outline-offset: 0.125rem; /* 2px */
+}
