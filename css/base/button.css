@@ -1,0 +1,86 @@
+/* Basis: gebruik altijd samen met een stijl, bv. class="button button--primary" */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--space-12);
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    font-size: var(--fs-button);
+    font-weight: var(--fw-button);
+    line-height: var(--lh-button);
+    cursor: pointer;
+}
+
+/* De rand wordt naar binnen getekend, zodat de knop niet verspringt */
+.button:focus-visible {
+    border-color: transparent;
+    outline: var(--border-width-focus) solid var(--color-off-black);
+    outline-offset: calc(-1 * var(--border-width-focus));
+}
+
+.button:active {
+    transform: scale(0.98);
+}
+
+/* Primair (blauw gevuld), maximaal één per scherm */
+.button--primary {
+    background-color: var(--color-blue);
+    color: var(--color-white);
+}
+
+.button--primary:hover,
+.button--primary:active {
+    background-color: var(--color-blue-dark);
+}
+
+/* Secundair (blauwe outline) */
+.button--secondary {
+    border-color: var(--color-blue);
+    color: var(--color-blue);
+}
+
+.button--secondary:hover,
+.button--secondary:active {
+    background-color: var(--color-blue-light);
+}
+
+/* Gevaar (rode outline) */
+.button--danger {
+    border-color: var(--color-red);
+    color: var(--color-red);
+}
+
+.button--danger:hover,
+.button--danger:active {
+    background-color: var(--color-red-light);
+}
+
+/* Tertiair (tekstknop zonder zijmarge) */
+.button--tertiary {
+    padding-inline: 0;
+    border: 0;
+    color: var(--color-blue);
+}
+
+.button--tertiary:hover,
+.button--tertiary:active {
+    background-color: var(--color-blue-light);
+}
+
+/* Disabled: zet altijd de reden onder de knop */
+.button:disabled {
+    border-color: var(--color-grey-light);
+    background-color: transparent;
+    color: var(--color-grey-dark);
+    font-weight: var(--fw-regular);
+    cursor: not-allowed;
+    transform: none;
+}
+
+.button--primary:disabled {
+    border-width: var(--border-width-thin);
+}
