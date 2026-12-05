@@ -1,0 +1,35 @@
+.wrapper {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 48px 120px 64px;
+}
+
+@media (max-width: 1200px) {
+    .wrapper {
+        padding: 48px 64px 64px;
+    }
+}
+
+@media (max-width: 992px) {
+    .wrapper {
+        padding: 48px;
+    }
+}
+
+@media (max-width: 768px) {
+    .wrapper {
+        padding: 32px;
+    }
+}
+
+@media (max-width: 576px) {
+    .wrapper {
+        padding: 24px 16px;
+    }
+}
+
+@media (max-width: 476px) {
+    .wrapper {
+        padding: 16px;
+    }
+}

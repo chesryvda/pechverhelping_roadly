@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
-    
+    <main class="wrapper">
+        <!-- Hier komen de verschillende sections -->
+    </main>
 </body>
 </html>
