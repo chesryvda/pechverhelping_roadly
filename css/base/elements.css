@@ -1,7 +1,7 @@
 /* Headings */
 h1,
 h2 {
-    margin: 0 0 var(--space-4);
+    margin: 0;
     color: var(--color-off-black);
     font-weight: var(--fw-bold);
 }
@@ -18,22 +18,19 @@ h2 {
 
 /* Text */
 p {
-    margin: 0 0 var(--space-4);
+    margin: 0;
 }
 
 /* Links */
 a {
-    color: var(--color-blue);
-    text-decoration: underline;
+    text-decoration: none;
 }
 
-a:hover {
-    color: var(--color-blue-dark);
-}
-
-a:focus-visible {
-    outline: var(--outline-width) solid var(--color-off-black);
-    outline-offset: var(--outline-offset);
+/* Lists */
+ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
 }
 
 /* Media */
