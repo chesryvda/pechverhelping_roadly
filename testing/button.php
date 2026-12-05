@@ -22,26 +22,26 @@
         <section>
             <h2>Primair</h2>
             <div class="button-example">
-                <button type="button" class="button button--primary">Accepteren</button>
-                <button type="button" class="button button--primary" disabled>Disabled</button>
+                <a href="#" class="button button--primary">Accepteren</a>
+                <a class="button button--primary" role="link" aria-disabled="true">Disabled</a>
             </div>
 
             <h2>Secundair</h2>
             <div class="button-example">
-                <button type="button" class="button button--secondary">Accepteren</button>
-                <button type="button" class="button button--secondary" disabled>Disabled</button>
+                <a href="#" class="button button--secondary">Accepteren</a>
+                <a class="button button--secondary" role="link" aria-disabled="true">Disabled</a>
             </div>
 
             <h2>Gevaar</h2>
             <div class="button-example">
-                <button type="button" class="button button--danger">Accepteren</button>
-                <button type="button" class="button button--danger" disabled>Disabled</button>
+                <a href="#" class="button button--danger">Accepteren</a>
+                <a class="button button--danger" role="link" aria-disabled="true">Disabled</a>
             </div>
 
             <h2>Tertiair</h2>
             <div class="button-example">
-                <button type="button" class="button button--tertiary">Accepteren</button>
-                <button type="button" class="button button--tertiary" disabled>Disabled</button>
+                <a href="#" class="button button--tertiary">Accepteren</a>
+                <a class="button button--tertiary" role="link" aria-disabled="true">Disabled</a>
             </div>
         </section>
     </main>
