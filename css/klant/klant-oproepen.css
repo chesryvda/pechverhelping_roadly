@@ -1,6 +1,5 @@
 /* Oproepen */
 .klant-oproepen,
-.klant-oproepen__period,
 .klant-oproepen__list {
     display: flex;
     flex-direction: column;
@@ -10,12 +9,6 @@
 .klant-oproepen {
     width: 100%;
     margin-inline: auto;
-}
-
-.klant-oproepen__period-title {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-label-mobile);
-    line-height: var(--lh-label);
 }
 
 @media (min-width: 768px) {

@@ -13,7 +13,7 @@
 
             <div class="alert alert--info" role="status">
                 <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                <p class="alert__text">Kies een nieuw wachtwoord voor sofie.peeters@telenet.be.</p>
+                <p class="alert__text">Kies een nieuw wachtwoord.</p>
             </div>
 
             <form class="form__fields" action="#" method="post">
