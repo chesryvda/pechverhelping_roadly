@@ -19,7 +19,7 @@
 
             <h1>Over jou</h1>
 
-            <form class="form__fields" action="" method="post">
+            <form class="form__fields" action="profiel-aanvullen.php" method="post">
                 <div class="input">
                     <label class="input__label" for="first-name">Voornaam</label>
                     <div class="input__box">

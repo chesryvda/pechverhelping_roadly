@@ -1,4 +1,8 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later telt een klasse hoeveel oproepen de klant al gebruikte in de lopende abonnementsperiode.
+$callNumber = 2;
+$callsIncluded = 3;
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -12,7 +16,8 @@
             <h1>Doorverwezen naar garage</h1>
             <p>De auto kan niet ter plaatse hersteld worden.</p>
 
-            <form class="form__fields" action="" method="post">
+            <!-- Verwerkt nog niets: later sluit de klasse het dossier af met status Doorverwezen naar garage -->
+            <form class="form__fields" action="afsluiten.php" method="post">
                 <div class="input">
                     <label class="input__label" for="problem">Wat is het probleem?</label>
                     <div class="input__box input__box--textarea">
@@ -29,7 +34,7 @@
                     <p class="input__hint" id="garage-help">De klant ziet dit in zijn historiek.</p>
                 </div>
 
-                <p class="note note--small">Deze oproep telt voor de klant als 2 van 3 in de periode.</p>
+                <p class="note note--small">Deze oproep telt voor de klant als <?php echo $callNumber; ?> van <?php echo $callsIncluded; ?> in de periode.</p>
                 <button class="button button--primary button--large" type="submit">Dossier afsluiten</button>
             </form>
 
