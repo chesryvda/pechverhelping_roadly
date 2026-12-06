@@ -1,0 +1,67 @@
+/* Inbox */
+.pechverhelper-inbox {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.pechverhelper-inbox__aside,
+.pechverhelper-inbox__content,
+.pechverhelper-inbox__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.pechverhelper-inbox__intro {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}
+
+/* Beschikbaarheid */
+.pechverhelper-beschikbaarheid {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-blue-light);
+}
+
+.pechverhelper-beschikbaarheid__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.pechverhelper-beschikbaarheid__label {
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-label);
+}
+
+.pechverhelper-beschikbaarheid__help {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}
+
+@media (min-width: 768px) {
+    .pechverhelper-inbox {
+        max-width: var(--width-narrow-tablet);
+        margin-inline: auto;
+    }
+}
+
+@media (min-width: 1024px) {
+    .pechverhelper-inbox {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-12);
+        max-width: none;
+    }
+}

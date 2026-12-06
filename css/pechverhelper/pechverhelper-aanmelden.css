@@ -12,7 +12,7 @@
 
 @media (min-width: 768px) {
     .pechverhelper-login {
-        max-width: var(--width-form-tablet);
+        max-width: var(--width-narrow-tablet);
         margin-inline: auto;
     }
 }
