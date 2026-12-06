@@ -38,9 +38,10 @@ $helpers = [
                 </thead>
                 <tbody class="admin-table__body">
                     <?php foreach ($helpers as $helper): ?>
-                        <tr class="admin-table__row">
-                            <th class="admin-table__cell admin-table__cell--title" scope="row"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></th>
-                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <!-- De naam is de link; met CSS wordt de hele rij klikbaar. Later: pechverhelper-detail.php?id=... -->
+                        <tr class="admin-table__row admin-table__row--link">
+                            <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="pechverhelper-detail.php" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></a></th>
+                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="pechverhelper-detail.php" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
                             <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Personeelsnr."><?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Werkregio"><?php echo htmlspecialchars($helper['region'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Account"><span class="badge badge--<?php echo $helper['accountBadge']; ?>"><?php echo htmlspecialchars($helper['account'], ENT_QUOTES, 'UTF-8'); ?></span></td>
