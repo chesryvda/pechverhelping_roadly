@@ -76,6 +76,10 @@
     --space-12: 3rem;           /* 48px */
     --space-16: 4rem;           /* 64px */
 
+    /* Widths */
+    --width-form-tablet: 35rem;   /* 560px */
+    --width-form-desktop: 40rem;  /* 640px */
+
     /* Borders & radius */
     --border-width-thin: 0.0625rem;    /* 1px */
     --border-width: 0.09375rem;        /* 1.5px */
