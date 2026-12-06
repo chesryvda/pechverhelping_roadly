@@ -2,6 +2,13 @@
 // Nepdata: later zet de aanmeldklasse dit op true als e-mail of wachtwoord niet klopt.
 $loginFailed = false;
 // $loginFailed = true; // Haal // weg om de foutstaat A01b te zien
+
+// Bij een fout toont het formulier het ingevulde e-mailadres opnieuw. Het wachtwoord nooit, om veiligheidsredenen.
+$email = '';
+
+if ($loginFailed) {
+    $email = 'beheer@roadly.be';
+}
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -29,7 +36,7 @@ $loginFailed = false;
                 <div class="input">
                     <label class="input__label" for="email">E-mail</label>
                     <div class="input__box">
-                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" required>
+                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 

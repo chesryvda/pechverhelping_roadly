@@ -19,7 +19,7 @@ $calls = [
     ['date' => '28/11 12:20', 'customer' => 'Thomas Wouters', 'licensePlate' => '1-ZRA-560', 'region' => '9070', 'helper' => 'Ruben Peeters', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
 ];
 
-// $calls = [];
+// $calls = []; // Haal // weg om de lege staat A03b te zien
 
 $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, 'hasNext' => true];
 ?><!DOCTYPE html>
