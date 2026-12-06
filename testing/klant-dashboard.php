@@ -86,7 +86,7 @@
                             <p class="counter-tile__label">gemeld om</p>
                         </div>
                     </div>
-                    <p class="klant-status__text">We zoeken een verhelper in je buurt. Je krijgt een sms zodra iemand je oproep aanneemt. Blijf achter de vangrail met je fluohesje aan.</p>
+                    <p>We zoeken een verhelper in je buurt. Je krijgt een sms zodra iemand je oproep aanneemt. Blijf achter de vangrail met je fluohesje aan.</p>
                     <button class="button button--danger klant-status__button" type="button" aria-describedby="k07-cancel-note">Oproep annuleren</button>
                     <p class="note note--primary" id="k07-cancel-note">Kan zolang niemand je oproep heeft aangenomen. Een geannuleerde oproep telt niet mee.</p>
                     <a class="emergency-button" role="link" aria-disabled="true" aria-describedby="k07-emergency-note">
@@ -131,7 +131,7 @@
                             <p class="counter-tile__label">verwachte aankomst</p>
                         </div>
                     </div>
-                    <p class="klant-status__text">Kevin nam je oproep om 14:41 aan en is onderweg. Hij belt je als hij in de buurt is. E17 richting Antwerpen, km 52,3.</p>
+                    <p>Kevin nam je oproep om 14:41 aan en is onderweg. Hij belt je als hij in de buurt is. E17 richting Antwerpen, km 52,3.</p>
                     <a class="button button--secondary klant-status__button" href="#">Bel Kevin</a>
                     <button class="button klant-status__button" type="button" disabled aria-describedby="k08-cancel-note">Oproep annuleren</button>
                     <p class="note note--primary" id="k08-cancel-note">Annuleren kan niet meer: Kevin heeft je oproep aangenomen.</p>
@@ -168,9 +168,9 @@
                         <span class="status-badge status-badge--positive">Opgelost</span>
                     </p>
                     <h1>Je kunt weer verder</h1>
-                    <p class="klant-status__text">Kevin heeft je batterij opgeladen om 15:05. Deze oproep telt als 2 van 3 in deze periode.</p>
+                    <p>Kevin heeft je batterij opgeladen om 15:05. Deze oproep telt als 2 van 3 in deze periode.</p>
                     <h2 class="klant-status__subtitle">Wat nu?</h2>
-                    <p class="klant-status__text">Is er toch nog een probleem? Meld dan opnieuw pech of bel Roadly.</p>
+                    <p>Is er toch nog een probleem? Meld dan opnieuw pech of bel Roadly.</p>
                     <div class="klant-dashboard__counters">
                         <div class="counter-tile klant-dashboard__counter">
                             <p class="counter-tile__value">1/3</p>

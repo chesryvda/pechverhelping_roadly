@@ -52,11 +52,6 @@
     align-self: flex-start;
 }
 
-.klant-status__text {
-    font-size: var(--fs-regular-mobile);
-    line-height: var(--lh-regular-mobile);
-}
-
 .klant-status__subtitle {
     font-size: var(--fs-subtitle);
     line-height: var(--lh-subtitle);
@@ -83,10 +78,5 @@
 
     .klant-dashboard__aside--desktop {
         display: flex;
-    }
-
-    .klant-status__text {
-        font-size: var(--fs-regular-desktop);
-        line-height: var(--lh-regular-desktop);
     }
 }
