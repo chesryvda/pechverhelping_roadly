@@ -13,26 +13,41 @@ $loginFailed = false;
 <body>
     <!-- Plaats voor de include van de appbalk (zonder admin-navigatie, want je bent nog niet aangemeld) -->
 
-    <main class="wrapper admin-page admin-page--narrow">
-        <h1>Aanmelden als beheerder</h1>
+    <main class="wrapper">
+        <section class="form" aria-labelledby="login-title">
+            <h1 id="login-title">Aanmelden als beheerder</h1>
 
-        <?php if ($loginFailed): ?>
-            <div class="alert alert--error" role="alert">
-                <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
-                <p class="alert__text">E-mail of wachtwoord klopt niet.</p>
-            </div>
-        <?php endif; ?>
+            <?php if ($loginFailed): ?>
+                <div class="alert alert--error" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                    <p class="alert__text">E-mail of wachtwoord klopt niet.</p>
+                </div>
+            <?php endif; ?>
 
-        <!-- Verwerkt nog niets: het aanmelden met een klasse komt later -->
-        <form class="admin-page__form" action="aanmelden.php" method="post">
-            <!-- Invoerveld E-mail (bouwt teamgenoot) -->
+            <!-- Verwerkt nog niets: het aanmelden met een klasse komt later -->
+            <form class="form__fields" action="aanmelden.php" method="post">
+                <div class="input">
+                    <label class="input__label" for="email">E-mail</label>
+                    <div class="input__box">
+                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" required>
+                    </div>
+                </div>
 
-            <!-- Wachtwoordveld (bouwt teamgenoot): autocomplete="current-password",
-                 oogknop met aria-label "Wachtwoord tonen",
-                 hulptekst "Minstens 8 tekens. Plakken en een wachtwoordmanager mogen." -->
+                <div class="input">
+                    <label class="input__label" for="password">Wachtwoord</label>
+                    <div class="input__box input__box--password">
+                        <input class="input__control" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-hint" required>
+                        <!-- Wachtwoord tonen werkt pas met JS; zelfde knop als op klant/aanmelden.php -->
+                        <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
+                            <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
+                        </button>
+                    </div>
+                    <p class="input__hint" id="password-hint">Minstens 8 tekens. Plakken en een wachtwoordmanager mogen.</p>
+                </div>
 
-            <button type="submit" class="button button--primary">Aanmelden</button>
-        </form>
+                <button class="button button--primary form__button" type="submit">Aanmelden</button>
+            </form>
+        </section>
     </main>
 
     <!-- Plaats voor de include van de footer -->
