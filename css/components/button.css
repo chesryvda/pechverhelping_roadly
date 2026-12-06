@@ -72,6 +72,12 @@
     background-color: var(--color-blue-light);
 }
 
+/* Groot (56px hoog, volle breedte), bv. de hoofdacties van de pechverhelper */
+.button--large {
+    width: 100%;
+    min-height: calc(var(--space-12) + var(--space-2));
+}
+
 /* Disabled: zet altijd de reden onder de knop */
 .button:disabled,
 .button[aria-disabled="true"] {

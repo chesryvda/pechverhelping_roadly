@@ -10,54 +10,56 @@
     <main class="wrapper">
         <div class="pechverhelper-inbox">
             <section class="pechverhelper-inbox__aside">
-                <div class="pechverhelper-beschikbaarheid">
-                    <div class="pechverhelper-beschikbaarheid__text">
-                        <label class="pechverhelper-beschikbaarheid__label" for="availability">Beschikbaar</label>
-                        <p class="pechverhelper-beschikbaarheid__help" id="availability-help">Je krijgt oproepen uit regio 9000 en omgeving.</p>
+                <div class="card card--brand">
+                    <div class="card__header card__header--control">
+                        <div class="card__content">
+                            <label class="card__title" for="availability">Beschikbaar</label>
+                            <p class="card__text" id="availability-help">Je krijgt oproepen uit regio 9000 en omgeving.</p>
+                        </div>
+                        <input class="switch" id="availability" name="availability" type="checkbox" role="switch" checked aria-describedby="availability-help">
                     </div>
-                    <input class="switch" id="availability" name="availability" type="checkbox" role="switch" checked aria-describedby="availability-help">
                 </div>
             </section>
 
             <section class="pechverhelper-inbox__content">
                 <h1>Open oproepen</h1>
-                <p class="pechverhelper-inbox__intro">3 in je regio. De lijst ververst vanzelf. Voertuiggegevens zie je na het accepteren.</p>
+                <p class="note note--small">3 in je regio. De lijst ververst vanzelf. Voertuiggegevens zie je na het accepteren.</p>
 
                 <ul class="pechverhelper-inbox__list">
                     <li>
-                        <article class="pechverhelper-oproepkaart">
-                            <div class="pechverhelper-oproepkaart__header">
+                        <article class="card">
+                            <div class="card__header">
                                 <span class="badge badge--wachten">Wachten op hulp</span>
-                                <time class="pechverhelper-oproepkaart__time" datetime="PT12M">12 min</time>
+                                <time class="card__meta" datetime="PT12M">12 min</time>
                             </div>
-                            <h2 class="pechverhelper-oproepkaart__title">Batterij leeg</h2>
-                            <p class="pechverhelper-oproepkaart__location">E17 richting Antwerpen, km 52,3 · 9052 Zwijnaarde</p>
-                            <p class="pechverhelper-oproepkaart__description">Start niet meer na tankbeurt.</p>
-                            <button class="button button--primary pechverhelper-button-large" type="button">Accepteren</button>
+                            <h2 class="card__title card__title--large">Batterij leeg</h2>
+                            <p class="card__body">E17 richting Antwerpen, km 52,3 · 9052 Zwijnaarde</p>
+                            <p class="card__text">Start niet meer na tankbeurt.</p>
+                            <button class="button button--primary button--large" type="button">Accepteren</button>
                         </article>
                     </li>
                     <li>
-                        <article class="pechverhelper-oproepkaart">
-                            <div class="pechverhelper-oproepkaart__header">
+                        <article class="card">
+                            <div class="card__header">
                                 <span class="badge badge--wachten">Wachten op hulp</span>
-                                <time class="pechverhelper-oproepkaart__time" datetime="PT4M">4 min</time>
+                                <time class="card__meta" datetime="PT4M">4 min</time>
                             </div>
-                            <h2 class="pechverhelper-oproepkaart__title">Lekke band</h2>
-                            <p class="pechverhelper-oproepkaart__location">R4 richting Merelbeke · 9050 Gentbrugge</p>
-                            <p class="pechverhelper-oproepkaart__description">Band rechts achter plat. Reservewiel aanwezig.</p>
-                            <button class="button button--primary pechverhelper-button-large" type="button">Accepteren</button>
+                            <h2 class="card__title card__title--large">Lekke band</h2>
+                            <p class="card__body">R4 richting Merelbeke · 9050 Gentbrugge</p>
+                            <p class="card__text">Band rechts achter plat. Reservewiel aanwezig.</p>
+                            <button class="button button--primary button--large" type="button">Accepteren</button>
                         </article>
                     </li>
                     <li>
-                        <article class="pechverhelper-oproepkaart">
-                            <div class="pechverhelper-oproepkaart__header">
+                        <article class="card">
+                            <div class="card__header">
                                 <span class="badge badge--wachten">Wachten op hulp</span>
-                                <time class="pechverhelper-oproepkaart__time" datetime="PT1M">1 min</time>
+                                <time class="card__meta" datetime="PT1M">1 min</time>
                             </div>
-                            <h2 class="pechverhelper-oproepkaart__title">Sleutels in de auto</h2>
-                            <p class="pechverhelper-oproepkaart__location">Kerkstraat 40 · 9000 Gent</p>
-                            <p class="pechverhelper-oproepkaart__description">Auto op slot, sleutels liggen op de zetel.</p>
-                            <button class="button button--primary pechverhelper-button-large" type="button">Accepteren</button>
+                            <h2 class="card__title card__title--large">Sleutels in de auto</h2>
+                            <p class="card__body">Kerkstraat 40 · 9000 Gent</p>
+                            <p class="card__text">Auto op slot, sleutels liggen op de zetel.</p>
+                            <button class="button button--primary button--large" type="button">Accepteren</button>
                         </article>
                     </li>
                 </ul>

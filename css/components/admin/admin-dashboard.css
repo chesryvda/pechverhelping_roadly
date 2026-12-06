@@ -1,9 +1,4 @@
 /* Opbouw van het dashboard: mobiel eerst. De algemene opbouw komt uit admin-page.css */
-.dashboard__active-meta {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-caption);
-    line-height: var(--lh-caption);
-}
 
 /* Kerncijfers: 2 kolommen op mobiel en tablet, 4 op desktop */
 .dashboard__kpis {

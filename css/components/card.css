@@ -10,6 +10,23 @@
     background-color: var(--color-white);
 }
 
+/* Blauw vlak zonder zichtbare rand, bv. beschikbaarheid aan */
+.card--brand {
+    border-color: var(--color-blue-light);
+    background-color: var(--color-blue-light);
+}
+
+/* Grijs vlak zonder zichtbare rand, bv. beschikbaarheid uit */
+.card--muted {
+    border-color: var(--color-grey-lighter);
+    background-color: var(--color-grey-lighter);
+}
+
+/* Groter blok met meer ruimte, bv. de panelen op het admin-dashboard */
+.card--panel {
+    gap: var(--space-3);
+}
+
 .card__header {
     display: flex;
     align-items: center;
@@ -18,7 +35,17 @@
 }
 
 .card__header--control {
+    gap: var(--space-3);
     min-height: var(--space-12);
+}
+
+/* Titel en uitleg onder elkaar, naast een schakelaar in de header */
+.card__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
 }
 
 /* Klein grijs label boven de inhoud, bv. "Klant" of "Locatie" */
@@ -36,8 +63,36 @@
     line-height: var(--lh-label);
 }
 
+/* Grote titel, bv. het soort pech op een oproepkaart */
+.card__title--large {
+    font-size: var(--fs-h2-mobile);
+    line-height: var(--lh-h2);
+}
+
+/* Vetgedrukt gegeven rechts in de header, bv. "12 min" */
+.card__meta {
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-label);
+    white-space: nowrap;
+}
+
+/* Gewone tekst in de kaart, bv. een adres of telefoonnummer */
+.card__body {
+    color: var(--color-off-black);
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
+/* Kleine grijze uitleg */
 .card__text {
     color: var(--color-grey-dark);
     font-size: var(--fs-caption);
     line-height: var(--lh-caption);
+}
+
+@media (min-width: 768px) {
+    .card--panel {
+        padding: var(--space-6);
+    }
 }

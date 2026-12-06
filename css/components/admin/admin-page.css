@@ -6,13 +6,6 @@
     gap: var(--space-4);
 }
 
-/* Kleine grijze uitleg, bv. "Bedragen zonder btw." of "150 klanten" */
-.admin-page__note {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-caption);
-    line-height: var(--lh-caption);
-}
-
 /* Een losse knop mag niet de volle breedte van de kolom innemen */
 .admin-page__action {
     align-self: flex-start;

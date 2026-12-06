@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="pechverhelper-column pechverhelper-login">
+        <section class="form form--compact pechverhelper-login">
             <h1>Aanmelden als pechverhelper</h1>
 
             <form class="form__fields" action="" method="post">
@@ -30,7 +30,7 @@
                     <p class="input__hint" id="password-help">Eerste keer? Gebruik firstLogin uit je welkomstmail.</p>
                 </div>
 
-                <button class="button button--primary pechverhelper-button-large" type="submit">Aanmelden</button>
+                <button class="button button--primary button--large" type="submit">Aanmelden</button>
                 <a class="button button--tertiary" href="#">Wachtwoord vergeten?</a>
             </form>
         </section>

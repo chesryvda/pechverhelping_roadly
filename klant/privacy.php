@@ -10,7 +10,7 @@
     <main class="wrapper">
         <article class="klant-privacy" aria-labelledby="privacy-title">
             <h1 id="privacy-title">Privacyvoorwaarden</h1>
-            <p class="klant-privacy__updated">Laatst bijgewerkt op 02/12/2026.</p>
+            <p class="note note--small">Laatst bijgewerkt op 02/12/2026.</p>
 
             <section class="klant-privacy__section" aria-labelledby="privacy-who">
                 <h2 id="privacy-who">Wie zijn wij?</h2>

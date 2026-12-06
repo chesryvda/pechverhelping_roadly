@@ -21,7 +21,7 @@ $helpers = [
 
         <a href="pechverhelper-toevoegen.php" class="button button--primary admin-page__action admin-page__action--full-mobile">Pechverhelper toevoegen</a>
 
-        <p class="admin-page__note">Een nieuwe pechverhelper krijgt een bedrijfs-e-mail en meldt de eerste keer aan met firstLogin. Zet een account op Gedeactiveerd om aanmelden te blokkeren.</p>
+        <p class="note note--small">Een nieuwe pechverhelper krijgt een bedrijfs-e-mail en meldt de eerste keer aan met firstLogin. Zet een account op Gedeactiveerd om aanmelden te blokkeren.</p>
 
         <div class="admin-table">
             <table class="admin-table__table">

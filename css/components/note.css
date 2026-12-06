@@ -8,3 +8,9 @@
 .note--primary {
     color: var(--color-off-black);
 }
+
+/* Kleine grijze noot, bv. "Bedragen zonder btw." of een uitleg onder knoppen */
+.note--small {
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}

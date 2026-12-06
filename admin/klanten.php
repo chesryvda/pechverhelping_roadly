@@ -50,7 +50,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
             <?php endforeach; ?>
         </nav>
 
-        <p class="admin-page__note"><?php echo $totalCustomers; ?> klanten</p>
+        <p class="note note--small"><?php echo $totalCustomers; ?> klanten</p>
 
         <div class="admin-table">
             <table class="admin-table__table">

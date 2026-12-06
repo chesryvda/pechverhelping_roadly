@@ -27,19 +27,19 @@
                 <section class="card">
                     <h2 class="card__label">Klant</h2>
                     <p class="card__title">Sofie Peeters</p>
-                    <p class="card__text">0478 12 34 56</p>
-                    <a class="button button--secondary pechverhelper-button-large" href="tel:+32478123456">Bel Sofie</a>
+                    <p class="card__body">0478 12 34 56</p>
+                    <a class="button button--secondary button--large" href="tel:+32478123456">Bel Sofie</a>
                 </section>
 
                 <section class="card">
                     <h2 class="card__label">Locatie</h2>
                     <p class="card__title">E17 richting Antwerpen, km 52,3</p>
-                    <p class="card__text">9052 Zwijnaarde</p>
+                    <p class="card__body">9052 Zwijnaarde</p>
                 </section>
 
                 <section class="card">
                     <h2 class="card__label">Beschrijving van de klant</h2>
-                    <p class="card__text">Start niet meer na tankbeurt.</p>
+                    <p class="card__body">Start niet meer na tankbeurt.</p>
                 </section>
 
                 <section class="card">
@@ -64,10 +64,10 @@
             <section class="pechverhelper-oproep__actions">
                 <h2>Dossier afsluiten</h2>
                 <form class="pechverhelper-oproep__form" action="" method="post">
-                    <button class="button button--primary pechverhelper-button-large" type="submit" name="status" value="opgelost">Opgelost</button>
+                    <button class="button button--primary button--large" type="submit" name="status" value="opgelost">Opgelost</button>
                 </form>
-                <a class="button button--secondary pechverhelper-button-large" href="afsluiten.php">Doorverwezen naar garage</a>
-                <p class="pechverhelper-oproep__hint">Je kunt een aanvaarde oproep niet annuleren. Alleen de klant kan annuleren, zolang niemand de oproep heeft aangenomen.</p>
+                <a class="button button--secondary button--large" href="afsluiten.php">Doorverwezen naar garage</a>
+                <p class="note note--small">Je kunt een aanvaarde oproep niet annuleren. Alleen de klant kan annuleren, zolang niemand de oproep heeft aangenomen.</p>
             </section>
         </div>
     </main>

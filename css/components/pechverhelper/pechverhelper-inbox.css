@@ -13,49 +13,9 @@
     gap: var(--space-4);
 }
 
-.pechverhelper-inbox__intro {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-caption);
-    line-height: var(--lh-caption);
-}
-
-/* Beschikbaarheid */
-.pechverhelper-beschikbaarheid {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-blue-light);
-}
-
-.pechverhelper-beschikbaarheid__text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 0;
-}
-
-.pechverhelper-beschikbaarheid__label {
-    font-size: var(--fs-label-mobile);
-    font-weight: var(--fw-bold);
-    line-height: var(--lh-label);
-}
-
-.pechverhelper-beschikbaarheid__help {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-caption);
-    line-height: var(--lh-caption);
-}
-
-.pechverhelper-beschikbaarheid--uit {
-    background-color: var(--color-grey-lighter);
-}
-
 @media (min-width: 768px) {
     .pechverhelper-inbox {
-        max-width: var(--width-narrow-tablet);
+        max-width: var(--width-form-tablet);
         margin-inline: auto;
     }
 }
@@ -74,6 +34,6 @@
         flex-direction: column;
         align-items: stretch;
         gap: var(--space-4);
-        max-width: var(--width-narrow-desktop);
+        max-width: var(--width-form-desktop);
     }
 }

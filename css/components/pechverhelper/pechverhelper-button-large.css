@@ -1,5 +1,0 @@
-/* Grote knop */
-.pechverhelper-button-large {
-    width: 100%;
-    min-height: calc(var(--space-12) + var(--space-2));
-}

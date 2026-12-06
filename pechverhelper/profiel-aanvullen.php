@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="pechverhelper-column pechverhelper-profiel-aanvullen">
+        <section class="form form--compact pechverhelper-profiel-aanvullen">
             <div class="progress">
                 <p class="progress__label">Stap 2 van 2</p>
                 <div class="progress__bar" aria-hidden="true">
@@ -42,7 +42,7 @@
                     <p class="input__hint" id="postal-code-help">Je ziet oproepen in en rond deze regio.</p>
                 </div>
 
-                <button class="button button--primary pechverhelper-button-large" type="submit">Opslaan en starten</button>
+                <button class="button button--primary button--large" type="submit">Opslaan en starten</button>
             </form>
         </section>
     </main>

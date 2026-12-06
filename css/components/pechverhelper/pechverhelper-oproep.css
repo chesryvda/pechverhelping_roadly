@@ -18,15 +18,9 @@
     gap: var(--space-2);
 }
 
-.pechverhelper-oproep__hint {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-caption);
-    line-height: var(--lh-caption);
-}
-
 @media (min-width: 768px) {
     .pechverhelper-oproep {
-        max-width: var(--width-narrow-tablet);
+        max-width: var(--width-form-tablet);
         margin-inline: auto;
     }
 }

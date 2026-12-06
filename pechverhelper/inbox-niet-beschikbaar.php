@@ -12,12 +12,14 @@
             <h1 class="visually-hidden">Inbox</h1>
 
             <section class="pechverhelper-inbox__aside">
-                <div class="pechverhelper-beschikbaarheid pechverhelper-beschikbaarheid--uit">
-                    <div class="pechverhelper-beschikbaarheid__text">
-                        <label class="pechverhelper-beschikbaarheid__label" for="availability">Niet beschikbaar</label>
-                        <p class="pechverhelper-beschikbaarheid__help" id="availability-help">Je krijgt geen oproepen.</p>
+                <div class="card card--muted">
+                    <div class="card__header card__header--control">
+                        <div class="card__content">
+                            <label class="card__title" for="availability">Niet beschikbaar</label>
+                            <p class="card__text" id="availability-help">Je krijgt geen oproepen.</p>
+                        </div>
+                        <input class="switch" id="availability" name="availability" type="checkbox" role="switch" aria-describedby="availability-help">
                     </div>
-                    <input class="switch" id="availability" name="availability" type="checkbox" role="switch" aria-describedby="availability-help">
                 </div>
             </section>
 
@@ -25,7 +27,7 @@
                 <div class="empty-state">
                     <h2 class="empty-state__title">Je inbox is verborgen</h2>
                     <p class="empty-state__text">Zet je beschikbaarheid aan om de open oproepen in je regio te zien.</p>
-                    <button class="button button--primary pechverhelper-button-large" type="button">Beschikbaar worden</button>
+                    <button class="button button--primary button--large" type="button">Beschikbaar worden</button>
                 </div>
             </section>
         </div>

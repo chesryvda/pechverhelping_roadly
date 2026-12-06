@@ -38,17 +38,12 @@
 @import url("components/klant/klant-privacy.css");
 
 /* COMPONENTS – PECHVERHELPER */
-@import url("components/pechverhelper/pechverhelper-column.css");
-@import url("components/pechverhelper/pechverhelper-button-large.css");
-@import url("components/pechverhelper/pechverhelper-oproepkaart.css");
 @import url("components/pechverhelper/pechverhelper-inbox.css");
 @import url("components/pechverhelper/pechverhelper-oproep.css");
-@import url("components/pechverhelper/pechverhelper-afsluiten.css");
 
 /* COMPONENTS – ADMIN */
 @import url("components/admin/admin-page.css");
 @import url("components/admin/admin-filter.css");
-@import url("components/admin/admin-kaart.css");
 @import url("components/admin/admin-tabel.css");
 @import url("components/admin/admin-paginering.css");
 @import url("components/admin/admin-dashboard.css");

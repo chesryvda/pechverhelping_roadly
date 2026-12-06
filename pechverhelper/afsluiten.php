@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <div class="pechverhelper-column pechverhelper-afsluiten">
+        <div class="form form--compact pechverhelper-afsluiten">
             <h1>Doorverwezen naar garage</h1>
             <p>De auto kan niet ter plaatse hersteld worden.</p>
 
@@ -29,11 +29,11 @@
                     <p class="input__hint" id="garage-help">De klant ziet dit in zijn historiek.</p>
                 </div>
 
-                <p class="pechverhelper-afsluiten__hint">Deze oproep telt voor de klant als 2 van 3 in de periode.</p>
-                <button class="button button--primary pechverhelper-button-large" type="submit">Dossier afsluiten</button>
+                <p class="note note--small">Deze oproep telt voor de klant als 2 van 3 in de periode.</p>
+                <button class="button button--primary button--large" type="submit">Dossier afsluiten</button>
             </form>
 
-            <a class="button button--secondary pechverhelper-button-large" href="oproep.php">Terug naar de oproep</a>
+            <a class="button button--secondary button--large" href="oproep.php">Terug naar de oproep</a>
         </div>
     </main>
 </body>

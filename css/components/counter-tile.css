@@ -9,6 +9,19 @@
     background-color: var(--color-white);
 }
 
+/* KPI-tegel op het admin-dashboard: titel erboven en een getal dat meegroeit met het scherm */
+.counter-tile--kpi {
+    padding: var(--space-4);
+}
+
+/* Titel boven het getal, alleen bij --kpi */
+.counter-tile__title {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-label);
+}
+
 .counter-tile__value {
     font-size: var(--fs-counter-tile-mobile);
     font-weight: var(--fw-counter);
@@ -16,8 +29,27 @@
     white-space: nowrap;
 }
 
+.counter-tile--kpi .counter-tile__value {
+    font-size: var(--fs-h1-mobile);
+    line-height: var(--lh-h1-mobile);
+}
+
 .counter-tile__label {
     color: var(--color-grey-dark);
     font-size: var(--fs-caption);
     line-height: var(--lh-caption);
+}
+
+@media (min-width: 768px) {
+    .counter-tile--kpi .counter-tile__value {
+        font-size: var(--fs-counter-tile-mobile);
+        line-height: var(--lh-counter-tile);
+    }
+}
+
+@media (min-width: 1024px) {
+    .counter-tile--kpi .counter-tile__value {
+        font-size: var(--fs-counter-mobile);
+        line-height: 1;
+    }
 }

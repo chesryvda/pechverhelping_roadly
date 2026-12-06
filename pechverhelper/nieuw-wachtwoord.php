@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="pechverhelper-column pechverhelper-nieuw-wachtwoord">
+        <section class="form form--compact pechverhelper-nieuw-wachtwoord">
             <div class="progress">
                 <p class="progress__label">Stap 1 van 2</p>
                 <div class="progress__bar" aria-hidden="true">
@@ -43,7 +43,7 @@
                     <p class="input__hint" id="confirm-password-help">Typ hetzelfde wachtwoord nog een keer.</p>
                 </div>
 
-                <button class="button button--primary pechverhelper-button-large" type="submit">Volgende</button>
+                <button class="button button--primary button--large" type="submit">Volgende</button>
             </form>
         </section>
     </main>

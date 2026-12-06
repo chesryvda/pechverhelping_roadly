@@ -51,7 +51,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
             </div>
             <a href="#" class="button button--tertiary admin-page__action">Filters wissen</a>
         <?php else: ?>
-            <p class="admin-page__note">Enkel een opgeloste oproep kost het bedrijf €&nbsp;100.</p>
+            <p class="note note--small">Enkel een opgeloste oproep kost het bedrijf €&nbsp;100.</p>
 
             <div class="admin-table">
                 <table class="admin-table__table">
