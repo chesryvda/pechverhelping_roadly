@@ -104,7 +104,7 @@ $activeCalls = [
                         <li class="dashboard__active-call">
                             <div class="dashboard__active-text">
                                 <p class="dashboard__active-title"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <p class="dashboard__active-meta"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?> · verhelper: <?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                <p class="dashboard__active-meta"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?> · pechverhelper: <?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></p>
                             </div>
                             <span class="badge badge--<?php echo $call['badge']; ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                         </li>

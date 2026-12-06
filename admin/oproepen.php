@@ -66,7 +66,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
                             <th class="admin-table__heading" scope="col">Klant</th>
                             <th class="admin-table__heading" scope="col">Nummerplaat</th>
                             <th class="admin-table__heading" scope="col">Regio</th>
-                            <th class="admin-table__heading admin-table__heading--hide-tablet" scope="col">Verhelper</th>
+                            <th class="admin-table__heading admin-table__heading--hide-tablet" scope="col">Pechverhelper</th>
                             <th class="admin-table__heading admin-table__heading--status" scope="col">Status</th>
                             <th class="admin-table__heading admin-table__heading--hide-tablet" scope="col">Kost bedrijf</th>
                         </tr>
@@ -79,7 +79,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
                                 <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Klant"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Nummerplaat"><?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td class="admin-table__cell" data-label="Regio"><?php echo htmlspecialchars($call['region'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Verhelper"><?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Pechverhelper"><?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td class="admin-table__cell" data-label="Status"><span class="badge badge--<?php echo $call['badge']; ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span></td>
                                 <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Kost bedrijf"><?php echo htmlspecialchars($call['cost'], ENT_QUOTES, 'UTF-8'); ?></td>
                             </tr>

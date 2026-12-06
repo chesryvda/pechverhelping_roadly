@@ -2,7 +2,7 @@
 .dashboard__active-meta {
     color: var(--color-grey-dark);
     font-size: var(--fs-caption);
-    line-height: 1.125rem; /* 18px */
+    line-height: var(--lh-caption);
 }
 
 /* Kerncijfers: 2 kolommen op mobiel en tablet, 4 op desktop */
@@ -41,7 +41,7 @@
 .dashboard__status-count {
     font-size: var(--fs-label-mobile);
     font-weight: var(--fw-bold);
-    line-height: 1.375rem; /* 22px */
+    line-height: var(--lh-label);
 }
 
 /* <progress> zelf vormgeven: de browserstijl eerst uitzetten */
@@ -50,7 +50,7 @@
     width: 100%;
     height: var(--space-2);
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background-color: var(--color-grey-lighter);
     overflow: hidden;
 }
@@ -88,7 +88,7 @@
 .dashboard__active-title {
     font-size: var(--fs-label-mobile);
     font-weight: var(--fw-bold);
-    line-height: 1.375rem; /* 22px */
+    line-height: var(--lh-label);
 }
 
 @media (min-width: 768px) {
