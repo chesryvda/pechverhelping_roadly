@@ -122,7 +122,7 @@
                     </div>
                 </div>
 
-                <button class="button button--primary form__submit" type="submit">Volgende</button>
+                <button class="button button--primary form__button" type="submit">Volgende</button>
             </form>
         </section>
     </main>

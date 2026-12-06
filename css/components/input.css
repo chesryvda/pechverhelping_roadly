@@ -81,6 +81,22 @@
     height: var(--icon-size-lg);
 }
 
+/* Select */
+.input__box--select {
+    padding-right: var(--space-2);
+}
+
+.input__control--select {
+    align-self: stretch;
+    padding-right: var(--space-8);
+    appearance: none;
+    background-image: url("../../images/icons/chevron-down.svg");
+    background-position: right center;
+    background-repeat: no-repeat;
+    background-size: var(--icon-size-lg);
+    cursor: pointer;
+}
+
 /* Error */
 .input__box--error {
     border-color: var(--color-red);
@@ -106,4 +122,8 @@
 .input__control:disabled {
     color: var(--color-grey-dark);
     cursor: not-allowed;
+}
+
+.input__control--select:disabled {
+    background-image: url("../../images/icons/chevron-down-disabled.svg");
 }

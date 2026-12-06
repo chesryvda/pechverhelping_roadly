@@ -21,7 +21,7 @@
                     <p class="input__hint" id="email-hint">De link werkt 1 uur.</p>
                 </div>
 
-                <button class="button button--primary form__submit" type="submit">Link versturen</button>
+                <button class="button button--primary form__button" type="submit">Link versturen</button>
             </form>
 
             <a class="button button--tertiary" href="aanmelden.php">Terug naar aanmelden</a>

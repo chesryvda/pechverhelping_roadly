@@ -31,7 +31,7 @@
                     <p class="input__hint" id="password-hint">Minstens 8 tekens. Plakken en een wachtwoordmanager mogen.</p>
                 </div>
 
-                <button class="button button--primary form__submit" type="submit">Aanmelden</button>
+                <button class="button button--primary form__button" type="submit">Aanmelden</button>
             </form>
 
             <a class="button button--tertiary" href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a>

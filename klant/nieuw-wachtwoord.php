@@ -28,7 +28,7 @@
                     <p class="input__hint" id="new-password-hint">Minstens 8 tekens. Plakken en een wachtwoordmanager mogen.</p>
                 </div>
 
-                <button class="button button--primary form__submit" type="submit">Wachtwoord opslaan</button>
+                <button class="button button--primary form__button" type="submit">Wachtwoord opslaan</button>
             </form>
         </section>
     </main>
