@@ -32,6 +32,8 @@ $callClosed = false;
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
     <main class="wrapper">
         <div class="pechverhelper-oproep">
             <section class="pechverhelper-oproep__details">
@@ -115,5 +117,7 @@ $callClosed = false;
             </section>
         </div>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

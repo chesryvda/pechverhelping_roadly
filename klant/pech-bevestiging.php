@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk; op desktop ook de topnavigatie (geen tabbalk, zodat de klant zich op de melding focust) -->
+
     <main class="wrapper">
         <section class="form form--compact" aria-labelledby="confirm-title">
             <h1 id="confirm-title">Dit is een extra oproep</h1>
@@ -36,5 +38,7 @@
             <a class="button button--secondary form__button" href="dashboard.php">Terug naar mijn dashboard</a>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

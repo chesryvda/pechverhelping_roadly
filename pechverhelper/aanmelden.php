@@ -34,6 +34,8 @@ if ($loginState === 'firstlogin-gebruikt') {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+
     <main class="wrapper">
         <section class="form form--compact">
             <h1>Aanmelden als pechverhelper</h1>
@@ -71,5 +73,7 @@ if ($loginState === 'firstlogin-gebruikt') {
             </form>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

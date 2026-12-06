@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk; op desktop ook de topnavigatie (geen tabbalk, zodat de klant zich op de melding focust) -->
+
     <main class="wrapper">
         <section class="form form--compact klant-pech-melden" aria-labelledby="report-title">
             <h1 id="report-title">Waar sta je?</h1>
@@ -69,5 +71,7 @@
             </form>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
     <main class="wrapper">
         <div class="klant-dashboard">
             <div class="klant-dashboard__main">
@@ -32,5 +34,7 @@
             </div>
         </div>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+
     <main class="wrapper">
         <section class="form" aria-labelledby="login-title">
             <h1 id="login-title">Aanmelden</h1>
@@ -39,5 +41,7 @@
             <a class="button button--tertiary" href="#">Word klant</a>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

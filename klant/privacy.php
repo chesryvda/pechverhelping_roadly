@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+
     <main class="wrapper">
         <article class="klant-privacy" aria-labelledby="privacy-title">
             <h1 id="privacy-title">Privacyvoorwaarden</h1>
@@ -45,5 +47,7 @@
             <a class="button button--secondary klant-privacy__button" href="index.php">Terug</a>
         </article>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

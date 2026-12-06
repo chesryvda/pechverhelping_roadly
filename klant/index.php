@@ -67,5 +67,7 @@
 
         <p class="note klant-home__note">In gevaar op de weg? Bel eerst 112.</p>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

@@ -11,6 +11,8 @@ $callsIncluded = 3;
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+
     <main class="wrapper">
         <div class="form form--compact">
             <h1>Doorverwezen naar garage</h1>
@@ -41,5 +43,7 @@ $callsIncluded = 3;
             <a class="button button--secondary button--large" href="oproep.php">Terug naar de oproep</a>
         </div>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

@@ -20,6 +20,8 @@ $helper = [
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
     <main class="wrapper">
         <section class="form form--compact">
             <h1>Je profiel</h1>
@@ -46,5 +48,7 @@ $helper = [
             </form>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+
     <main class="wrapper">
         <section class="form form--compact">
             <div class="progress">
@@ -46,5 +48,7 @@
             </form>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>
