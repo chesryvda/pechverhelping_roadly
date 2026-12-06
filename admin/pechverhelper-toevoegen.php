@@ -1,4 +1,15 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later zet de klasse dit op true als het bedrijfs-e-mailadres al bestaat.
+$emailInUse = false;
+// $emailInUse = true; // Haal // weg om de foutstaat A06b te zien
+
+// Na een fout toont het formulier de ingevulde waarden opnieuw, anders zijn de velden leeg.
+$formValues = ['firstName' => '', 'lastName' => '', 'email' => '', 'phone' => '', 'region' => ''];
+
+if ($emailInUse) {
+    $formValues = ['firstName' => 'Lien', 'lastName' => 'Wouters', 'email' => 'lien.wouters@roadly.be', 'phone' => '09 123 45 70', 'region' => '9300'];
+}
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -9,32 +20,70 @@
 <body>
     <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
 
-    <main class="wrapper admin-page admin-page--narrow">
-        <h1>Verhelper toevoegen</h1>
+    <main class="wrapper">
+        <section class="form" aria-labelledby="add-helper-title">
+            <h1 id="add-helper-title">Pechverhelper toevoegen</h1>
+            <p class="note">Alle velden zijn verplicht.</p>
 
-        <p class="admin-page__intro">Alle velden zijn verplicht.</p>
+            <!-- Verwerkt nog niets: de klasse die het account aanmaakt komt later.
+                 autocomplete="off": de admin vult gegevens van iemand anders in. -->
+            <form class="form__fields" action="pechverhelper-toevoegen.php" method="post">
+                <div class="input">
+                    <label class="input__label" for="first-name">Voornaam</label>
+                    <div class="input__box">
+                        <input class="input__control" id="first-name" name="first_name" type="text" autocomplete="off" value="<?php echo htmlspecialchars($formValues['firstName'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                    </div>
+                </div>
 
-        <!-- Verwerkt nog niets: de klasse die het account aanmaakt komt later -->
-        <form class="admin-page__form" action="pechverhelper-toevoegen.php" method="post">
-            <!-- Invoerveld Voornaam (bouwt teamgenoot) -->
+                <div class="input">
+                    <label class="input__label" for="last-name">Familienaam</label>
+                    <div class="input__box">
+                        <input class="input__control" id="last-name" name="last_name" type="text" autocomplete="off" value="<?php echo htmlspecialchars($formValues['lastName'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                    </div>
+                </div>
 
-            <!-- Invoerveld Familienaam (bouwt teamgenoot) -->
+                <div class="input">
+                    <label class="input__label" for="email">Bedrijfs-e-mail</label>
+                    <?php if ($emailInUse): ?>
+                        <div class="input__box input__box--error">
+                            <input class="input__control" id="email" name="email" type="email" autocomplete="off" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-invalid="true" aria-describedby="email-hint" required>
+                        </div>
+                        <p class="input__hint input__hint--error" id="email-hint">
+                            <img class="input__hint-icon" src="../assets/icons/alert-triangle.svg" alt="" width="16" height="16">
+                            Dit bedrijfs-e-mailadres is al in gebruik.
+                        </p>
+                    <?php else: ?>
+                        <div class="input__box">
+                            <input class="input__control" id="email" name="email" type="email" autocomplete="off" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
+                        </div>
+                        <p class="input__hint" id="email-hint">Wordt de aanmeldnaam.</p>
+                    <?php endif; ?>
+                </div>
 
-            <!-- Invoerveld Bedrijfs-e-mail, hulptekst "Wordt de aanmeldnaam." (bouwt teamgenoot)
-                 A06b: foutstaat "Dit bedrijfs-e-mailadres is al in gebruik." -->
+                <div class="input">
+                    <label class="input__label" for="phone">Bedrijfstelefoon</label>
+                    <div class="input__box">
+                        <input class="input__control" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="off" value="<?php echo htmlspecialchars($formValues['phone'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                    </div>
+                </div>
 
-            <!-- Invoerveld Bedrijfstelefoon (bouwt teamgenoot) -->
+                <div class="input">
+                    <label class="input__label" for="region">Werkregio (postcode)</label>
+                    <div class="input__box">
+                        <input class="input__control" id="region" name="region" type="text" inputmode="numeric" pattern="[1-9][0-9]{3}" maxlength="4" autocomplete="off" value="<?php echo htmlspecialchars($formValues['region'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="region-hint" required>
+                    </div>
+                    <p class="input__hint" id="region-hint">Bijvoorbeeld 9300 voor Aalst.</p>
+                </div>
 
-            <!-- Invoerveld Werkregio (postcode), hulptekst "Bijvoorbeeld 9300 voor Aalst." (bouwt teamgenoot) -->
+                <div class="alert alert--info" role="status">
+                    <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
+                    <p class="alert__text">Na het aanmaken krijgt de pechverhelper een welkomstmail met het tijdelijke wachtwoord firstLogin. Bij de eerste aanmelding kiest hij een eigen wachtwoord.</p>
+                </div>
 
-            <div class="alert alert--info" role="status">
-                <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                <p class="alert__text">Na het aanmaken krijgt de verhelper een welkomstmail met het tijdelijke wachtwoord firstLogin. Bij de eerste aanmelding kiest hij een eigen wachtwoord.</p>
-            </div>
-
-            <button type="submit" class="button button--primary">Account aanmaken</button>
-            <a href="pechverhelpers.php" class="button button--secondary">Annuleren</a>
-        </form>
+                <button class="button button--primary form__button" type="submit">Account aanmaken</button>
+                <a class="button button--secondary form__button" href="pechverhelpers.php">Annuleren</a>
+            </form>
+        </section>
     </main>
 
     <!-- Plaats voor de include van de footer -->
