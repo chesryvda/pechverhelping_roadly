@@ -1,0 +1,99 @@
+/* Keuzetegel */
+.choice-tile-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.choice-tile-group__legend {
+    margin-bottom: var(--space-4);
+    padding: 0;
+    color: var(--color-off-black);
+    font-size: var(--fs-h2-mobile);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-h2);
+}
+
+.choice-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1-5);
+    min-height: var(--size-choice-tile);
+    padding: var(--space-2);
+    border: var(--border-width-thin) solid var(--color-grey);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-white);
+    color: var(--color-off-black);
+    text-align: center;
+    cursor: pointer;
+}
+
+.choice-tile__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.choice-tile__icon {
+    flex-shrink: 0;
+    width: var(--icon-size-lg);
+    height: var(--icon-size-lg);
+    background-color: currentColor;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.choice-tile__label {
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
+/* Hover */
+.choice-tile:hover {
+    background-color: var(--color-grey-lightest);
+}
+
+/* Geselecteerd */
+.choice-tile:has(.choice-tile__input:checked) {
+    border-color: var(--color-blue);
+    box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-blue);
+    background-color: var(--color-blue-light);
+    color: var(--color-blue);
+    font-weight: var(--fw-bold);
+}
+
+/* Focus */
+.choice-tile:has(.choice-tile__input:focus-visible) {
+    border-color: var(--color-off-black);
+    box-shadow: inset 0 0 0 calc(var(--border-width-focus) - var(--border-width-thin)) var(--color-off-black);
+}
+
+/* Disabled */
+.choice-tile--disabled {
+    border-color: var(--color-grey-light);
+    background-color: var(--color-grey-lightest);
+    color: var(--color-grey-dark);
+    cursor: not-allowed;
+}
+
+.choice-tile--disabled:hover {
+    background-color: var(--color-grey-lightest);
+}
+
+@media (min-width: 1024px) {
+    .choice-tile-group__legend {
+        font-size: var(--fs-h2-desktop);
+    }
+}

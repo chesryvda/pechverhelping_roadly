@@ -97,6 +97,17 @@
     cursor: pointer;
 }
 
+/* Tekstvak */
+.input__box--textarea {
+    align-items: stretch;
+    height: var(--size-textarea);
+    padding: var(--space-3);
+}
+
+.input__control--textarea {
+    resize: none;
+}
+
 /* Error */
 .input__box--error {
     border-color: var(--color-red);

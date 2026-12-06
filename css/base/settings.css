@@ -110,6 +110,8 @@
     --width-field-small-mobile: 7rem; /* 112px */
     --width-field-small: 10rem;       /* 160px */
     --size-choice-card: 5rem;         /* 80px */
+    --size-choice-tile: 5.5rem;       /* 88px */
+    --size-textarea: 7.5rem;          /* 120px */
     --width-home-aside: 27.5rem;      /* 440px */
     --size-emergency-button: 3.75rem; /* 60px */
 
