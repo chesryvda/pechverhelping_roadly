@@ -25,6 +25,47 @@
     min-width: 0;
 }
 
+.klant-dashboard__aside--desktop {
+    display: none;
+}
+
+.klant-dashboard__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-grey-lightest);
+}
+
+.klant-dashboard__panel-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    font-size: var(--fs-regular-desktop);
+    line-height: var(--lh-regular-desktop);
+}
+
+/* Oproepstatus */
+.klant-status__badge {
+    display: flex;
+    align-self: flex-start;
+}
+
+.klant-status__text {
+    font-size: var(--fs-regular-mobile);
+    line-height: var(--lh-regular-mobile);
+}
+
+.klant-status__subtitle {
+    font-size: var(--fs-subtitle);
+    line-height: var(--lh-subtitle);
+}
+
+.klant-status__button {
+    width: 100%;
+}
+
 @media (min-width: 768px) {
     .klant-dashboard {
         max-width: var(--width-form-tablet);
@@ -38,5 +79,14 @@
         align-items: start;
         column-gap: var(--space-12);
         max-width: none;
+    }
+
+    .klant-dashboard__aside--desktop {
+        display: flex;
+    }
+
+    .klant-status__text {
+        font-size: var(--fs-regular-desktop);
+        line-height: var(--lh-regular-desktop);
     }
 }
