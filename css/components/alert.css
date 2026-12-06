@@ -1,0 +1,45 @@
+/* Melding */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+}
+
+.alert__icon {
+    flex-shrink: 0;
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+}
+
+.alert__text {
+    flex: 1;
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
+/* Info */
+.alert--info {
+    background-color: var(--color-blue-light);
+    color: var(--color-blue);
+}
+
+/* Fout */
+.alert--error {
+    background-color: var(--color-red-light);
+    color: var(--color-red);
+}
+
+/* Waarschuwing */
+.alert--warning {
+    background-color: var(--color-yellow-light);
+    color: var(--color-yellow-dark);
+}
+
+/* Succes */
+.alert--success {
+    background-color: var(--color-green-light);
+    color: var(--color-green);
+}
