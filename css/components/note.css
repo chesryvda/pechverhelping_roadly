@@ -4,3 +4,7 @@
     font-size: var(--fs-label-mobile);
     line-height: var(--lh-label);
 }
+
+.note--primary {
+    color: var(--color-off-black);
+}
