@@ -7,6 +7,13 @@
     gap: var(--space-4);
 }
 
+/* Blok met een titel (h2) en de velden eronder, bv. "Adres" op de klantdetailpagina */
+.admin-page__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
 /* Kleine grijze uitleg, bv. "Bedragen zonder btw." of "150 klanten" */
 .admin-page__note {
     color: var(--color-grey-dark);
@@ -46,7 +53,8 @@
 
 @media (min-width: 1024px) {
     .admin-page,
-    .admin-page__form {
+    .admin-page__form,
+    .admin-page__section {
         gap: var(--space-6);
     }
 

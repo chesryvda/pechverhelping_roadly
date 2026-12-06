@@ -58,9 +58,10 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
                 </thead>
                 <tbody class="admin-table__body">
                     <?php foreach ($customers as $customer): ?>
-                        <tr class="admin-table__row">
-                            <th class="admin-table__cell admin-table__cell--title" scope="row"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></th>
-                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <!-- De naam is de link; met CSS wordt de hele rij klikbaar. Later: klant-detail.php?id=... -->
+                        <tr class="admin-table__row admin-table__row--link">
+                            <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="klant-detail.php" class="admin-table__link"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></a></th>
+                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="klant-detail.php" class="admin-table__link"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
                             <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Nummerplaat"><?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="E-mail"><?php echo htmlspecialchars($customer['email'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Periode tot"><?php echo htmlspecialchars($customer['periodEnd'], ENT_QUOTES, 'UTF-8'); ?></td>

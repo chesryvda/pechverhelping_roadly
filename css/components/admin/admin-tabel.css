@@ -73,6 +73,42 @@
     display: none;
 }
 
+/* Klikbare rij zonder JS: de link in de naamcel krijgt een onzichtbare laag over de hele rij.
+   Op mobiel staat de link in de kaarttitel, vanaf tablet in de cel Naam (de andere is verborgen). */
+.admin-table__row--link {
+    position: relative;
+    cursor: pointer;
+}
+
+.admin-table__row--link:hover {
+    background-color: var(--color-grey-lightest);
+}
+
+.admin-table__link {
+    color: inherit;
+}
+
+.admin-table__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.admin-table__row--link:hover .admin-table__link {
+    text-decoration: underline;
+}
+
+/* De focusrand komt rond de hele rij, niet alleen rond de naam */
+.admin-table__link:focus-visible {
+    outline: none;
+}
+
+.admin-table__link:focus-visible::after {
+    outline: var(--outline-width) solid var(--color-off-black);
+    outline-offset: calc(-1 * var(--outline-width));
+}
+
 /* Sorteerknop in de kolomkop */
 .admin-table__sort {
     display: flex;
