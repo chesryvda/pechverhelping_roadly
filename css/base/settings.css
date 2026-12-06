@@ -112,6 +112,9 @@
     --size-choice-card: 5rem;         /* 80px */
     --size-choice-tile: 5.5rem;       /* 88px */
     --size-textarea: 7.5rem;          /* 120px */
+    --size-switch-width: 3rem;        /* 48px */
+    --size-switch-height: 1.75rem;    /* 28px */
+    --size-switch-knob: 1.375rem;     /* 22px */
     --width-home-aside: 27.5rem;      /* 440px */
     --width-list-desktop: 50rem;      /* 800px */
     --size-emergency-button: 3.75rem; /* 60px */
