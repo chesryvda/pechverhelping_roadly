@@ -22,6 +22,12 @@
     background-color: var(--color-grey-lighter);
 }
 
+/* Lichtgrijs vlak zonder zichtbare rand, bv. tips om veilig te wachten */
+.card--subtle {
+    border-color: var(--color-grey-lightest);
+    background-color: var(--color-grey-lightest);
+}
+
 /* Groter blok met meer ruimte, bv. de panelen op het admin-dashboard */
 .card--panel {
     gap: var(--space-3);

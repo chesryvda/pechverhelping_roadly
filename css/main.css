@@ -28,6 +28,7 @@
 @import url("components/badge.css");
 @import url("components/empty-state.css");
 @import url("components/counter-tile.css");
+@import url("components/dialog.css");
 
 /* COMPONENTS – KLANT */
 @import url("components/klant/klant-home.css");

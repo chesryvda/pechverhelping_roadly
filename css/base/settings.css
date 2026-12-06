@@ -26,6 +26,12 @@
     --color-teal-light: #DEF1F3;
     --color-teal: #0E5C66;
 
+    /* Donkere laag achter een dialoog: off-black op 50% */
+    --color-overlay: rgb(17 19 24 / 50%);
+
+    /* Schaduw: alleen voor de dialoog */
+    --shadow-dialog: 0 0.5rem 0.75rem rgb(17 19 24 / 24%);
+
     /* Font families */
     --atkinson-hyperlegible: "Atkinson Hyperlegible";
 
@@ -118,6 +124,7 @@
     --width-home-aside: 27.5rem;      /* 440px */
     --width-list-desktop: 50rem;      /* 800px */
     --size-emergency-button: 3.75rem; /* 60px */
+    --width-dialog: 30rem;            /* 480px */
 
     /* Focus */
     --outline-width: 0.125rem;  /* 2px */
