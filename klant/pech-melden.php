@@ -1,75 +1,154 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later zoekt het toestel de locatie (navigator.geolocation) en maakt een klasse de oproep aan.
+// Toestanden (Figma):
+//   'formulier'             K05  de locatie is automatisch gevonden
+//   'geen-verbinding'       K05b de oproep kon niet verstuurd worden, de gegevens blijven bewaard
+//   'locatie-niet-gevonden' K05c het toestel deelt de locatie niet, de klant vult ze zelf in
+$reportState = 'formulier';
+
+// Telefoonnummer van Roadly: nepdata, het echte nummer komt later uit de instellingen
+$roadlyPhoneLink = '+3290000000';
+
+$location = [
+    'road' => 'E17 richting Antwerpen',
+    'place' => '9052 Zwijnaarde',
+    'accuracy' => '20 m',
+];
+
+$vehicle = [
+    'licensePlate' => '1-ABC-234',
+    'type' => 'Personenwagen',
+    'buildYear' => '2019',
+];
+
+$callNumber = 2;
+$callsIncluded = 3;
+
+// De icoontjes staan in klant-pech-melden.css (klant-pech-melden__icon--...)
+$breakdownTypes = [
+    ['value' => 'battery', 'label' => 'Batterij leeg', 'icon' => 'battery'],
+    ['value' => 'tyre', 'label' => 'Lekke band', 'icon' => 'tyre'],
+    ['value' => 'engine', 'label' => 'Motorpanne', 'icon' => 'engine'],
+    ['value' => 'other', 'label' => 'Iets anders', 'icon' => 'other'],
+];
+
+// Wat de klant al invulde blijft staan, bv. na K05b
+$formValues = ['locationDetail' => '', 'street' => '', 'postalCode' => '', 'city' => '', 'breakdownType' => '', 'description' => ''];
+
+$locationFound = $reportState !== 'locatie-niet-gevonden';
+$showOffline = $reportState === 'geen-verbinding';
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pech melden - Roadly</title>
+    <title><?php echo $showOffline ? 'Geen verbinding' : 'Pech melden'; ?> - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
     <!-- Plaats voor de include van de appbalk; op desktop ook de topnavigatie (geen tabbalk, zodat de klant zich op de melding focust) -->
 
     <main class="wrapper">
-        <section class="form form--compact klant-pech-melden" aria-labelledby="report-title">
-            <h1 id="report-title">Waar sta je?</h1>
+        <?php if ($showOffline): ?>
+            <!-- K05b: de ingevulde gegevens blijven later bewaard en worden opnieuw verstuurd -->
+            <section class="form" aria-labelledby="offline-title">
+                <img src="../assets/icons/wifi-off.svg" alt="" width="32" height="32">
+                <h1 id="offline-title">Geen verbinding</h1>
+                <p>Je oproep is nog niet verstuurd. We proberen het opnieuw zodra je bereik hebt. Je ingevulde gegevens blijven bewaard.</p>
+                <a class="button button--primary form__button" href="pech-melden.php">Opnieuw proberen</a>
+                <a class="button button--secondary form__button" href="tel:<?php echo $roadlyPhoneLink; ?>">
+                    <img src="../assets/icons/phone.svg" alt="" width="20" height="20">
+                    Bel Roadly
+                </a>
+                <p class="note note--primary"><strong>In gevaar? Bel 112.</strong></p>
+            </section>
+        <?php else: ?>
+            <section class="form form--compact klant-pech-melden" aria-labelledby="report-title">
+                <h1 id="report-title">Waar sta je?</h1>
 
-            <form class="form__fields form__fields--compact" action="pech-bevestiging.php" method="post">
-                <div class="klant-pech-melden__location"></div>
+                <!-- Verwerkt nog niets: later maakt een klasse de oproep aan en gaat de klant naar pech-bevestiging.php -->
+                <form class="form__fields form__fields--compact" action="pech-melden.php" method="post">
+                    <?php if ($locationFound): ?>
+                        <div class="card card--brand klant-pech-melden__location">
+                            <p class="card__title"><?php echo htmlspecialchars($location['road'], ENT_QUOTES, 'UTF-8'); ?></p>
+                            <p class="card__text"><?php echo htmlspecialchars($location['place'], ENT_QUOTES, 'UTF-8'); ?> · automatisch gevonden, tot op <?php echo htmlspecialchars($location['accuracy'], ENT_QUOTES, 'UTF-8'); ?></p>
+                        </div>
 
-                <button class="button button--tertiary" type="button">Locatie aanpassen</button>
+                        <button class="button button--tertiary" type="button">Locatie aanpassen</button>
 
-                <div class="input">
-                    <label class="input__label" for="location-detail">Kilometerpaal of straat (optioneel)</label>
-                    <div class="input__box">
-                        <input class="input__control" id="location-detail" name="location_detail" type="text" aria-describedby="location-detail-hint">
+                        <div class="input">
+                            <label class="input__label" for="location-detail">Kilometerpaal of straat (optioneel)</label>
+                            <div class="input__box">
+                                <input class="input__control" id="location-detail" name="location_detail" type="text" value="<?php echo htmlspecialchars($formValues['locationDetail'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="location-detail-hint">
+                            </div>
+                            <p class="input__hint" id="location-detail-hint">Staat op de witte paaltjes langs de snelweg.</p>
+                        </div>
+                    <?php else: ?>
+                        <!-- K05c: zonder locatie zijn deze velden verplicht -->
+                        <div class="card card--brand klant-pech-melden__location">
+                            <p class="card__title">Locatie niet gevonden</p>
+                            <p class="card__text">Je toestel deelt je locatie niet. Vul ze hieronder zelf in.</p>
+                        </div>
+
+                        <button class="button button--tertiary" type="button">Opnieuw zoeken</button>
+
+                        <div class="input">
+                            <label class="input__label" for="street">Straat of snelweg en kilometerpaal</label>
+                            <div class="input__box">
+                                <input class="input__control" id="street" name="street" type="text" value="<?php echo htmlspecialchars($formValues['street'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="street-hint" required>
+                            </div>
+                            <p class="input__hint" id="street-hint">Staat op de witte paaltjes langs de snelweg.</p>
+                        </div>
+
+                        <div class="input">
+                            <label class="input__label" for="postal-code">Postcode</label>
+                            <div class="input__box">
+                                <input class="input__control" id="postal-code" name="postal_code" type="text" inputmode="numeric" autocomplete="postal-code" value="<?php echo htmlspecialchars($formValues['postalCode'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            </div>
+                        </div>
+
+                        <div class="input">
+                            <label class="input__label" for="city">Gemeente</label>
+                            <div class="input__box">
+                                <input class="input__control" id="city" name="city" type="text" autocomplete="address-level2" value="<?php echo htmlspecialchars($formValues['city'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <fieldset class="choice-tile-group">
+                        <legend class="choice-tile-group__legend">Wat is er gebeurd?</legend>
+
+                        <?php foreach ($breakdownTypes as $index => $type): ?>
+                            <label class="choice-tile">
+                                <input class="choice-tile__input" type="radio" name="breakdown_type" value="<?php echo $type['value']; ?>"<?php if ($formValues['breakdownType'] === $type['value']) echo ' checked'; ?><?php if ($index === 0) echo ' required'; ?>>
+                                <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--<?php echo $type['icon']; ?>" aria-hidden="true"></span>
+                                <span class="choice-tile__label"><?php echo htmlspecialchars($type['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </fieldset>
+
+                    <div class="input">
+                        <label class="input__label" for="description">Beschrijving (optioneel)</label>
+                        <div class="input__box input__box--textarea">
+                            <textarea class="input__control input__control--textarea" id="description" name="description" aria-describedby="description-hint"><?php echo htmlspecialchars($formValues['description'], ENT_QUOTES, 'UTF-8'); ?></textarea>
+                        </div>
+                        <p class="input__hint" id="description-hint">Hoe meer je vertelt, hoe beter de pechverhelper zich voorbereidt.</p>
                     </div>
-                    <p class="input__hint" id="location-detail-hint">Staat op de witte paaltjes langs de snelweg.</p>
-                </div>
 
-                <fieldset class="choice-tile-group">
-                    <legend class="choice-tile-group__legend">Wat is er gebeurd?</legend>
-
-                    <label class="choice-tile">
-                        <input class="choice-tile__input" type="radio" name="breakdown_type" value="battery" required>
-                        <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--battery" aria-hidden="true"></span>
-                        <span class="choice-tile__label">Batterij leeg</span>
-                    </label>
-
-                    <label class="choice-tile">
-                        <input class="choice-tile__input" type="radio" name="breakdown_type" value="tyre">
-                        <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--tyre" aria-hidden="true"></span>
-                        <span class="choice-tile__label">Lekke band</span>
-                    </label>
-
-                    <label class="choice-tile">
-                        <input class="choice-tile__input" type="radio" name="breakdown_type" value="engine">
-                        <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--engine" aria-hidden="true"></span>
-                        <span class="choice-tile__label">Motorpanne</span>
-                    </label>
-
-                    <label class="choice-tile">
-                        <input class="choice-tile__input" type="radio" name="breakdown_type" value="other">
-                        <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--other" aria-hidden="true"></span>
-                        <span class="choice-tile__label">Iets anders</span>
-                    </label>
-                </fieldset>
-
-                <div class="input">
-                    <label class="input__label" for="description">Beschrijving (optioneel)</label>
-                    <div class="input__box input__box--textarea">
-                        <textarea class="input__control input__control--textarea" id="description" name="description" aria-describedby="description-hint"></textarea>
+                    <div class="card card--subtle klant-pech-melden__vehicle">
+                        <p class="card__label">Voertuig</p>
+                        <p class="card__meta"><?php echo htmlspecialchars($vehicle['licensePlate'] . ' · ' . $vehicle['type'] . ', ' . $vehicle['buildYear'], ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
-                    <p class="input__hint" id="description-hint">Hoe meer je vertelt, hoe beter de verhelper zich voorbereidt.</p>
-                </div>
 
-                <div class="klant-pech-melden__vehicle"></div>
+                    <button class="emergency-button" type="submit" aria-describedby="call-count">
+                        <img class="emergency-button__icon" src="../assets/icons/alert-triangle-white.svg" alt="" width="24" height="24">
+                        Pech melden
+                    </button>
 
-                <button class="emergency-button" type="submit">
-                    <img class="emergency-button__icon" src="../assets/icons/alert-triangle-white.svg" alt="" width="24" height="24">
-                    Pech melden
-                </button>
-            </form>
-        </section>
+                    <p class="note note--primary" id="call-count">Dit is oproep <?php echo $callNumber; ?> van <?php echo $callsIncluded; ?> in deze periode. Inbegrepen in je abonnement.</p>
+                </form>
+            </section>
+        <?php endif; ?>
     </main>
 
     <!-- Plaats voor de include van de footer -->
