@@ -1,4 +1,8 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later zet de aanmeldklasse dit op true als e-mail of wachtwoord niet klopt.
+$loginFailed = false;
+// $loginFailed = true; // Haal // weg om de foutstaat A01b te zien
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -11,6 +15,13 @@
 
     <main class="wrapper admin-page admin-page--narrow">
         <h1>Aanmelden als beheerder</h1>
+
+        <?php if ($loginFailed): ?>
+            <div class="notice notice--error" role="alert">
+                <img class="notice__icon" src="../assets/icons/alert-triangle-red.svg" alt="" width="20" height="20">
+                <p class="notice__text">E-mail of wachtwoord klopt niet.</p>
+            </div>
+        <?php endif; ?>
 
         <!-- Verwerkt nog niets: het aanmelden met een klasse komt later -->
         <form class="admin-page__form" action="aanmelden.php" method="post">
