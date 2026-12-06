@@ -1,0 +1,6 @@
+/* Aanmelden */
+.klant-aanmelden__question {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
