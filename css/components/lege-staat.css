@@ -1,0 +1,22 @@
+/* Lege lijst: zeg wat hier komt. Een eventuele actie (knop) staat eronder, buiten dit blok */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: 1rem; /* 16px, nog geen variabele voor */
+    background-color: var(--color-grey-lightest);
+}
+
+/* Zelfde grootte op alle schermen, zoals in Figma */
+.empty-state__title {
+    font-size: var(--fs-h2-mobile);
+    line-height: var(--lh-h2);
+}
+
+.empty-state__text {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-regular-mobile);
+    line-height: var(--lh-regular-mobile);
+}
