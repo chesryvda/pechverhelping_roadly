@@ -35,7 +35,7 @@
                 <button class="button button--primary form__submit" type="submit">Aanmelden</button>
             </form>
 
-            <a class="button button--tertiary" href="#">Wachtwoord vergeten?</a>
+            <a class="button button--tertiary" href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a>
             <p class="klant-aanmelden__question">Nog geen klant?</p>
             <a class="button button--tertiary" href="#">Word klant</a>
         </section>

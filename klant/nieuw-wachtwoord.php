@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nieuw wachtwoord kiezen - Roadly</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+    <main class="wrapper">
+        <section class="form" aria-labelledby="new-password-title">
+            <h1 id="new-password-title">Nieuw wachtwoord kiezen</h1>
+
+            <div class="alert alert--info" role="status">
+                <img class="alert__icon" src="../images/icons/alert-info.svg" alt="" width="20" height="20">
+                <p class="alert__text">Kies een nieuw wachtwoord voor sofie.peeters@telenet.be.</p>
+            </div>
+
+            <form class="form__fields" action="#" method="post">
+                <div class="input">
+                    <label class="input__label" for="new-password">Nieuw wachtwoord</label>
+                    <div class="input__box input__box--password">
+                        <input class="input__control" id="new-password" name="new_password" type="password" autocomplete="new-password" aria-describedby="new-password-hint" required>
+                        <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
+                            <img class="input__toggle-icon" src="../images/icons/eye.svg" alt="" width="24" height="24">
+                        </button>
+                    </div>
+                    <p class="input__hint" id="new-password-hint">Minstens 8 tekens. Plakken en een wachtwoordmanager mogen.</p>
+                </div>
+
+                <button class="button button--primary form__submit" type="submit">Wachtwoord opslaan</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

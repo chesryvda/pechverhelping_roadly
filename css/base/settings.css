@@ -87,7 +87,8 @@
 
     /* Icons */
     --icon-size-sm: 1rem;       /* 16px */
-    --icon-size-md: 1.5rem;     /* 24px */
+    --icon-size-md: 1.25rem;    /* 20px */
+    --icon-size-lg: 1.5rem;     /* 24px */
 
     /* Layout */
     --width-form-tablet: 35rem;  /* 560px */
