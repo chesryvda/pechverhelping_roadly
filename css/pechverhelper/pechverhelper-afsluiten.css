@@ -1,0 +1,11 @@
+/* Afsluiten */
+.pechverhelper-afsluiten__hint {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}
+
+.pechverhelper-afsluiten__button {
+    width: 100%;
+    min-height: calc(var(--space-12) + var(--space-2));
+}

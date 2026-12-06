@@ -10,7 +10,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="pechverhelper-login">
+        <section class="pechverhelper-column pechverhelper-login">
             <h1>Aanmelden als pechverhelper</h1>
 
             <form class="form" action="" method="post">

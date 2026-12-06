@@ -1,24 +1,5 @@
 /* Aanmelden */
-.pechverhelper-login {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-
 .pechverhelper-login__submit {
     width: 100%;
     min-height: calc(var(--space-12) + var(--space-2));
-}
-
-@media (min-width: 768px) {
-    .pechverhelper-login {
-        max-width: var(--width-narrow-tablet);
-        margin-inline: auto;
-    }
-}
-
-@media (min-width: 1024px) {
-    .pechverhelper-login {
-        max-width: var(--width-narrow-desktop);
-    }
 }
