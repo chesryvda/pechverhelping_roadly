@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aanmelden - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/klant/klant-aanmelden.css">
 </head>
 <body>
     <main class="wrapper">
-        <section class="form klant-aanmelden" aria-labelledby="login-title">
+        <section class="form" aria-labelledby="login-title">
             <h1 id="login-title">Aanmelden</h1>
 
             <form class="form__fields" action="#" method="post">
@@ -36,7 +35,7 @@
             </form>
 
             <a class="button button--tertiary" href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a>
-            <p class="klant-aanmelden__question">Nog geen klant?</p>
+            <p class="form__note">Nog geen klant?</p>
             <a class="button button--tertiary" href="#">Word klant</a>
         </section>
     </main>

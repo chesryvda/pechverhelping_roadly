@@ -19,6 +19,17 @@
     width: 100%;
 }
 
+.form__note {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
+.form__text {
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
 @media (min-width: 768px) {
     .form {
         max-width: var(--width-form-tablet);
@@ -33,5 +44,10 @@
     .form,
     .form__fields {
         gap: var(--space-6);
+    }
+
+    .form--compact,
+    .form__fields--compact {
+        gap: var(--space-4);
     }
 }

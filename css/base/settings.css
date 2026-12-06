@@ -83,6 +83,7 @@
     --border-width-thin: 0.0625rem;    /* 1px */
     --border-width: 0.09375rem;        /* 1.5px */
     --border-width-focus: 0.1875rem;   /* 3px */
+    --radius-xs: 0.125rem;             /* 2px */
     --radius-md: 0.625rem;             /* 10px */
 
     /* Icons */
@@ -93,6 +94,8 @@
     /* Layout */
     --width-form-tablet: 35rem;  /* 560px */
     --width-form-desktop: 40rem; /* 640px */
+    --width-field-small-mobile: 7rem; /* 112px */
+    --width-field-small: 10rem;       /* 160px */
 
     /* Focus */
     --outline-width: 0.125rem;  /* 2px */
