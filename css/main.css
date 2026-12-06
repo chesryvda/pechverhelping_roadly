@@ -14,6 +14,6 @@
 /* COMPONENTS */
 @import url("components/button.css");
 @import url("components/badge.css");
-@import url("components/filter.css");
+@import url("components/admin-filter.css");
 @import url("components/admin-kaart.css");
 @import url("components/admin-dashboard.css");

@@ -1,17 +1,17 @@
 /* Groep filterknoppen, maximaal één actief per groep */
-.filter-group {
+.admin-filter {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
 }
 
 /* Lijn onder een groep om ze visueel te scheiden (afwijking van Figma, bewust gekozen) */
-.filter-group--divided {
+.admin-filter--divided {
     padding-bottom: var(--space-4);
     border-bottom: var(--border-width-thin) solid var(--color-grey-light);
 }
 
-.filter-group__item {
+.admin-filter__item {
     display: inline-flex;
     align-items: center;
     min-height: var(--space-12);
@@ -25,17 +25,17 @@
     white-space: nowrap;
 }
 
-.filter-group__item:hover {
+.admin-filter__item:hover {
     background-color: var(--color-grey-lightest);
 }
 
-.filter-group__item:focus-visible {
+.admin-filter__item:focus-visible {
     outline: var(--border-width-focus) solid var(--color-off-black);
     outline-offset: var(--outline-offset);
 }
 
-.filter-group__item--active,
-.filter-group__item--active:hover {
+.admin-filter__item--active,
+.admin-filter__item--active:hover {
     border-color: var(--color-blue);
     background-color: var(--color-blue);
     color: var(--color-white);
@@ -44,7 +44,7 @@
 
 /* Zelfde afstand als de ruimte tussen de blokken op desktop, zodat de lijn in het midden staat */
 @media (min-width: 1024px) {
-    .filter-group--divided {
+    .admin-filter--divided {
         padding-bottom: var(--space-6);
     }
 }

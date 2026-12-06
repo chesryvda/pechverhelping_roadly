@@ -53,15 +53,15 @@ $activeCalls = [
         <h1>Overzicht</h1>
 
         <!-- Filters zijn voorlopig alleen visueel -->
-        <nav class="filter-group filter-group--divided" aria-label="Periode">
+        <nav class="admin-filter admin-filter--divided" aria-label="Periode">
             <?php foreach ($periodFilters as $filter): ?>
-                <a href="#" class="filter-group__item<?php if ($filter['isActive']) echo ' filter-group__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                <a href="#" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
             <?php endforeach; ?>
         </nav>
 
-        <nav class="filter-group" aria-label="Soort inkomsten">
+        <nav class="admin-filter" aria-label="Soort inkomsten">
             <?php foreach ($incomeFilters as $filter): ?>
-                <a href="#" class="filter-group__item<?php if ($filter['isActive']) echo ' filter-group__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                <a href="#" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
             <?php endforeach; ?>
         </nav>
 
