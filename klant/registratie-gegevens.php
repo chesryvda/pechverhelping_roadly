@@ -20,7 +20,7 @@
             </div>
 
             <h1 id="register-title">Je gegevens</h1>
-            <p class="form__note">Alle velden zijn verplicht, tenzij anders vermeld.</p>
+            <p class="note">Alle velden zijn verplicht, tenzij anders vermeld.</p>
 
             <form class="form__fields form__fields--compact" action="registratie-abonnement.php" method="post">
                 <div class="klant-registratie__row klant-registratie__row--stack-mobile">

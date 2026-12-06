@@ -1,0 +1,92 @@
+/* Home */
+.klant-home {
+    display: grid;
+    grid-template-areas:
+        "intro"
+        "plan"
+        "note";
+    gap: var(--space-4);
+}
+
+.klant-home__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    grid-area: intro;
+}
+
+.klant-home__note {
+    grid-area: note;
+}
+
+/* Acties */
+.klant-home__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+}
+
+/* Stappen */
+.klant-home__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.klant-home__step {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+}
+
+.klant-home__step-number {
+    color: var(--color-blue);
+    font-size: var(--fs-counter-tile-mobile);
+    font-weight: var(--fw-counter);
+    line-height: var(--lh-counter-tile);
+}
+
+/* Wat zit erin */
+.klant-home__plan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2-5);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-grey-lightest);
+    grid-area: plan;
+}
+
+.klant-home__plan-list {
+    gap: var(--space-2-5);
+    padding: 0;
+}
+
+@media (min-width: 768px) {
+    .klant-home__actions {
+        flex-direction: row;
+    }
+}
+
+@media (min-width: 1024px) {
+    .klant-home {
+        grid-template-areas:
+            "intro plan"
+            "note plan";
+        grid-template-columns: 1fr var(--width-home-aside);
+        grid-template-rows: auto 1fr;
+        align-items: start;
+        column-gap: var(--space-16);
+        row-gap: var(--space-6);
+    }
+
+    .klant-home__intro,
+    .klant-home__steps {
+        gap: var(--space-6);
+    }
+}

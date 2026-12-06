@@ -19,7 +19,7 @@
             </div>
 
             <h1 id="plan-title">Kies je abonnement</h1>
-            <p class="form__note">Alle velden zijn verplicht, tenzij anders vermeld.</p>
+            <p class="note">Alle velden zijn verplicht, tenzij anders vermeld.</p>
 
             <form class="form__fields form__fields--compact" action="registratie-betalen.php" method="post">
                 <div class="form__fields form__fields--compact" role="radiogroup" aria-labelledby="plan-title">

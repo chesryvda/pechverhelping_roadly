@@ -35,7 +35,7 @@
             </form>
 
             <a class="button button--tertiary" href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a>
-            <p class="form__note">Nog geen klant?</p>
+            <p class="note">Nog geen klant?</p>
             <a class="button button--tertiary" href="#">Word klant</a>
         </section>
     </main>

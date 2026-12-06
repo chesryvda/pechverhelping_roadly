@@ -20,12 +20,6 @@
     width: 100%;
 }
 
-.form__note {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-label-mobile);
-    line-height: var(--lh-label);
-}
-
 .form__text {
     font-size: var(--fs-label-mobile);
     line-height: var(--lh-label);

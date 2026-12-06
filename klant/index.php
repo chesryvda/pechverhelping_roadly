@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadly - Pechverhelping in Vlaanderen</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/klant/klant-home.css">
+</head>
+<body>
+    <main class="wrapper klant-home">
+        <section class="klant-home__intro" aria-labelledby="home-title">
+            <h1 id="home-title">Pechverhelping in Vlaanderen voor € 242 per jaar</h1>
+            <p>Sta je stil met je auto? Met één knop meld je pech en een verhelper uit je regio komt naar je toe.</p>
+
+            <div class="klant-home__actions">
+                <a class="button button--primary" href="registratie-gegevens.php">Word klant</a>
+                <a class="button button--secondary" href="aanmelden.php">Aanmelden</a>
+            </div>
+
+            <h2>Zo werkt het</h2>
+            <ol class="klant-home__steps">
+                <li class="klant-home__step">
+                    <span class="klant-home__step-number" aria-hidden="true">1</span>
+                    <p>Je kiest Pech melden en vertelt wat er gebeurd is.</p>
+                </li>
+                <li class="klant-home__step">
+                    <span class="klant-home__step-number" aria-hidden="true">2</span>
+                    <p>Een verhelper in je regio neemt je oproep aan.</p>
+                </li>
+                <li class="klant-home__step">
+                    <span class="klant-home__step-number" aria-hidden="true">3</span>
+                    <p>Je ziet wanneer de verhelper vertrekt en je krijgt een telefoontje kort voor de aankomst.</p>
+                </li>
+            </ol>
+        </section>
+
+        <section class="klant-home__plan" aria-labelledby="plan-title">
+            <h2 id="plan-title">Wat zit erin</h2>
+            <dl class="summary klant-home__plan-list">
+                <div class="summary__row">
+                    <dt class="summary__label">Prijs</dt>
+                    <dd class="summary__value">€ 242,00 per jaar met btw</dd>
+                </div>
+                <div class="summary__row">
+                    <dt class="summary__label">Zonder btw</dt>
+                    <dd class="summary__value">€ 200,00</dd>
+                </div>
+                <div class="summary__row">
+                    <dt class="summary__label">Oproepen</dt>
+                    <dd class="summary__value">3 per jaar inbegrepen</dd>
+                </div>
+                <div class="summary__row">
+                    <dt class="summary__label">Extra oproep</dt>
+                    <dd class="summary__value">€ 96,80 met btw</dd>
+                </div>
+                <div class="summary__row">
+                    <dt class="summary__label">Voertuig</dt>
+                    <dd class="summary__value">1 per abonnement</dd>
+                </div>
+                <div class="summary__row">
+                    <dt class="summary__label">Verlenging</dt>
+                    <dd class="summary__value">automatisch</dd>
+                </div>
+            </dl>
+            <p class="note">De verlenging kun je altijd uitzetten. Ongebruikte oproepen vervallen na een jaar.</p>
+        </section>
+
+        <p class="note klant-home__note">In gevaar op de weg? Bel eerst 112.</p>
+    </main>
+</body>
+</html>
