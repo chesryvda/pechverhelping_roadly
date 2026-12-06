@@ -53,12 +53,6 @@
     background-color: var(--color-grey-lighter);
 }
 
-/* Niet beschikbaar */
-.pechverhelper-inbox__button {
-    width: 100%;
-    min-height: calc(var(--space-12) + var(--space-2));
-}
-
 @media (min-width: 768px) {
     .pechverhelper-inbox {
         max-width: var(--width-narrow-tablet);

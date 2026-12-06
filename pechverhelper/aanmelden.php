@@ -6,7 +6,6 @@
     <title>Roadly | Aanmelden als pechverhelper</title>
     <link rel="stylesheet" href="../css/main.css">
     <link rel="stylesheet" href="../css/pechverhelper/pechverhelper.css">
-    <link rel="stylesheet" href="../css/pechverhelper/pechverhelper-aanmelden.css">
 </head>
 <body>
     <main class="wrapper">
@@ -32,7 +31,7 @@
                     <p class="input__help" id="password-help">Eerste keer? Gebruik firstLogin uit je welkomstmail.</p>
                 </div>
 
-                <button class="button button--primary pechverhelper-login__submit" type="submit">Aanmelden</button>
+                <button class="button button--primary pechverhelper-button-large" type="submit">Aanmelden</button>
                 <a class="button button--tertiary form__link" href="#">Wachtwoord vergeten?</a>
             </form>
         </section>

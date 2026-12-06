@@ -32,10 +32,10 @@
                 </div>
 
                 <p class="pechverhelper-afsluiten__hint">Deze oproep telt voor de klant als 2 van 3 in de periode.</p>
-                <button class="button button--primary pechverhelper-afsluiten__button" type="submit">Dossier afsluiten</button>
+                <button class="button button--primary pechverhelper-button-large" type="submit">Dossier afsluiten</button>
             </form>
 
-            <a class="button button--secondary pechverhelper-afsluiten__button" href="oproep.php">Terug naar de oproep</a>
+            <a class="button button--secondary pechverhelper-button-large" href="oproep.php">Terug naar de oproep</a>
         </div>
     </main>
 </body>

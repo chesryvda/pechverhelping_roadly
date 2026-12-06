@@ -35,7 +35,7 @@
                             <h2 class="pechverhelper-oproepkaart__title">Batterij leeg</h2>
                             <p class="pechverhelper-oproepkaart__location">E17 richting Antwerpen, km 52,3 · 9052 Zwijnaarde</p>
                             <p class="pechverhelper-oproepkaart__description">Start niet meer na tankbeurt.</p>
-                            <button class="button button--primary pechverhelper-oproepkaart__button" type="button">Accepteren</button>
+                            <button class="button button--primary pechverhelper-button-large" type="button">Accepteren</button>
                         </article>
                     </li>
                     <li>
@@ -47,7 +47,7 @@
                             <h2 class="pechverhelper-oproepkaart__title">Lekke band</h2>
                             <p class="pechverhelper-oproepkaart__location">R4 richting Merelbeke · 9050 Gentbrugge</p>
                             <p class="pechverhelper-oproepkaart__description">Band rechts achter plat. Reservewiel aanwezig.</p>
-                            <button class="button button--primary pechverhelper-oproepkaart__button" type="button">Accepteren</button>
+                            <button class="button button--primary pechverhelper-button-large" type="button">Accepteren</button>
                         </article>
                     </li>
                     <li>
@@ -59,7 +59,7 @@
                             <h2 class="pechverhelper-oproepkaart__title">Sleutels in de auto</h2>
                             <p class="pechverhelper-oproepkaart__location">Kerkstraat 40 · 9000 Gent</p>
                             <p class="pechverhelper-oproepkaart__description">Auto op slot, sleutels liggen op de zetel.</p>
-                            <button class="button button--primary pechverhelper-oproepkaart__button" type="button">Accepteren</button>
+                            <button class="button button--primary pechverhelper-button-large" type="button">Accepteren</button>
                         </article>
                     </li>
                 </ul>

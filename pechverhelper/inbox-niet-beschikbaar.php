@@ -27,7 +27,7 @@
                 <div class="empty-state">
                     <h2 class="empty-state__title">Je inbox is verborgen</h2>
                     <p class="empty-state__text">Zet je beschikbaarheid aan om de open oproepen in je regio te zien.</p>
-                    <button class="button button--primary pechverhelper-inbox__button" type="button">Beschikbaar worden</button>
+                    <button class="button button--primary pechverhelper-button-large" type="button">Beschikbaar worden</button>
                 </div>
             </section>
         </div>

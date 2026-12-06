@@ -30,7 +30,7 @@
                     <h2 class="card__label">Klant</h2>
                     <p class="card__title">Sofie Peeters</p>
                     <p class="card__text">0478 12 34 56</p>
-                    <a class="button button--secondary pechverhelper-oproep__button" href="tel:+32478123456">Bel Sofie</a>
+                    <a class="button button--secondary pechverhelper-button-large" href="tel:+32478123456">Bel Sofie</a>
                 </section>
 
                 <section class="card">
@@ -66,9 +66,9 @@
             <section class="pechverhelper-oproep__actions">
                 <h2>Dossier afsluiten</h2>
                 <form class="pechverhelper-oproep__form" action="" method="post">
-                    <button class="button button--primary pechverhelper-oproep__button" type="submit" name="status" value="opgelost">Opgelost</button>
+                    <button class="button button--primary pechverhelper-button-large" type="submit" name="status" value="opgelost">Opgelost</button>
                 </form>
-                <a class="button button--secondary pechverhelper-oproep__button" href="afsluiten.php">Doorverwezen naar garage</a>
+                <a class="button button--secondary pechverhelper-button-large" href="afsluiten.php">Doorverwezen naar garage</a>
                 <p class="pechverhelper-oproep__hint">Je kunt een aanvaarde oproep niet annuleren. Alleen de klant kan annuleren, zolang niemand de oproep heeft aangenomen.</p>
             </section>
         </div>
