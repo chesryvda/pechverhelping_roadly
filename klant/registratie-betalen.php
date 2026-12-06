@@ -67,7 +67,7 @@
                     <span class="checkbox__label">Ik ga akkoord met de privacyvoorwaarden</span>
                 </label>
 
-                <a class="button button--tertiary" href="#">Lees de privacyvoorwaarden</a>
+                <a class="button button--tertiary" href="privacy.php">Lees de privacyvoorwaarden</a>
 
                 <button class="button button--primary form__button" type="submit">Account aanmaken</button>
             </form>
