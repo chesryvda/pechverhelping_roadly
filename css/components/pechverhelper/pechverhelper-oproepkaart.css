@@ -1,0 +1,40 @@
+/* Oproepkaart */
+.pechverhelper-oproepkaart {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-width-thin) solid var(--color-grey-light);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-white);
+}
+
+.pechverhelper-oproepkaart__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.pechverhelper-oproepkaart__time {
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-label);
+    white-space: nowrap;
+}
+
+.pechverhelper-oproepkaart__title {
+    font-size: var(--fs-h2-mobile);
+    line-height: var(--lh-h2);
+}
+
+.pechverhelper-oproepkaart__location {
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
+.pechverhelper-oproepkaart__description {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}
