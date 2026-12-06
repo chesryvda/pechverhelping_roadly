@@ -80,7 +80,7 @@
 
     /* Widths */
     --width-narrow-tablet: 35rem; /* 560px */
-    --width-form-desktop: 40rem;  /* 640px */
+    --width-narrow-desktop: 40rem; /* 640px */
 
     /* Borders & radius */
     --border-width-thin: 0.0625rem;    /* 1px */

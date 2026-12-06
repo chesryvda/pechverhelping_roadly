@@ -19,6 +19,6 @@
 
 @media (min-width: 1024px) {
     .pechverhelper-login {
-        max-width: var(--width-form-desktop);
+        max-width: var(--width-narrow-desktop);
     }
 }
