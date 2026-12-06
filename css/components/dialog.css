@@ -1,0 +1,51 @@
+/* Dialoog: bevestiging bij een blijvende actie, bv. een oproep annuleren.
+   PHP zet het attribuut open, de knop "Nee" sluit hem met <form method="dialog">. */
+.dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-4);
+    border: 0;
+    background-color: var(--color-overlay);
+}
+
+/* Een gesloten dialoog blijft verborgen, ook met display: flex hierboven */
+.dialog:not([open]) {
+    display: none;
+}
+
+.dialog__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: var(--width-dialog);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-dialog);
+}
+
+.dialog__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.dialog__button {
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    .dialog {
+        align-items: center;
+    }
+}

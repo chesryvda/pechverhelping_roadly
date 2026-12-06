@@ -118,6 +118,16 @@
     color: var(--color-red);
 }
 
+/* Succes, bv. een nummerplaat die nog vrij is */
+.input__box--success {
+    border-color: var(--color-green);
+    box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-green);
+}
+
+.input__hint--success {
+    color: var(--color-green);
+}
+
 /* Focus */
 .input__box:focus-within {
     border-color: var(--color-blue);

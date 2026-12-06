@@ -15,9 +15,32 @@
     gap: var(--space-4);
 }
 
+/* Statusbadge bovenaan: zo breed als de tekst, niet over de hele kolom */
+.klant-dashboard__status {
+    align-self: flex-start;
+}
+
+/* Twee tellertegels naast elkaar, altijd even breed */
 .klant-dashboard__counters {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: var(--space-2);
+}
+
+/* Tussentitel in de hoofdkolom, bv. "Wat nu?" */
+.klant-dashboard__subtitle {
+    font-size: var(--fs-regular-mobile);
+    line-height: var(--lh-regular-mobile);
+}
+
+/* Tips om veilig te wachten, onder elkaar */
+.klant-dashboard__tips {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 @media (min-width: 768px) {
@@ -33,5 +56,16 @@
         align-items: start;
         column-gap: var(--space-12);
         max-width: none;
+    }
+
+    /* Eén kolom in het midden, zonder zijkolom, bv. bij een factuur die te laat is (K04b) */
+    .klant-dashboard--single {
+        display: flex;
+        max-width: var(--width-form-desktop);
+    }
+
+    .klant-dashboard__subtitle {
+        font-size: var(--fs-regular-desktop);
+        line-height: var(--lh-regular-desktop);
     }
 }

@@ -1,4 +1,8 @@
-/* Iconen keuzetegels */
+/* Iconen keuzetegels: standaard drie puntjes ("Iets anders"), de varianten tonen een ander icoon */
+.klant-pech-melden__icon {
+    mask-image: url("../../../assets/icons/dots.svg");
+}
+
 .klant-pech-melden__icon--battery {
     mask-image: url("../../../assets/icons/battery-off.svg");
 }
@@ -11,6 +15,9 @@
     mask-image: url("../../../assets/icons/engine.svg");
 }
 
-.klant-pech-melden__icon--other {
-    mask-image: url("../../../assets/icons/dots.svg");
+/* Gevonden locatie en voertuig: compacter dan een gewone kaart, zoals in Figma */
+.klant-pech-melden__location,
+.klant-pech-melden__vehicle {
+    gap: var(--space-1);
+    padding: var(--space-3);
 }

@@ -11,6 +11,20 @@
     margin-inline: auto;
 }
 
+/* Kopje per abonnementsperiode, klein en grijs zoals in Figma */
+.klant-oproepen__period {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
+/* Lijst met oproepen: de regels zelf zijn list-row */
+.klant-oproepen__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 @media (min-width: 768px) {
     .klant-oproepen {
         max-width: var(--width-form-tablet);
