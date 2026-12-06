@@ -1,4 +1,31 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later haalt een klasse het nieuwe abonnement en de betaalwijze uit de database.
+// Betaalwijzen (Figma):
+//   'now'     K03b de klant heeft meteen betaald
+//   'invoice' K03e de klant betaalt met een factuur
+$paymentMethod = 'now';
+
+$email = 'sofie.peeters@telenet.be';
+
+// \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
+$subscription = [
+    'plan' => 'Roadly Basis',
+    'period' => '14/03/2026 tot 13/03/2027',
+    'licensePlate' => '1-ABC-234',
+    'amount' => "€\u{00A0}242,00",
+    'invoiceDueDate' => '13/04/2026',
+];
+
+$paidWithInvoice = $paymentMethod === 'invoice';
+
+$summaryRows = [
+    'Abonnement' => $subscription['plan'],
+    'Periode' => $subscription['period'],
+    'Voertuig' => $subscription['licensePlate'],
+    // Met een factuur is er nog niets betaald
+    ($paidWithInvoice ? 'Te betalen' : 'Betaald') => $subscription['amount'],
+];
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -10,12 +37,38 @@
     <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
 
     <main class="wrapper">
-        <section class="form klant-account" aria-labelledby="welcome-title">
+        <section class="form" aria-labelledby="welcome-title">
+            <?php if ($paidWithInvoice): ?>
+                <div class="alert alert--info" role="status">
+                    <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
+                    <p class="alert__text">Factuur verstuurd naar <?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>. Je abonnement is al actief.</p>
+                </div>
+            <?php else: ?>
+                <div class="alert alert--success" role="status">
+                    <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
+                    <p class="alert__text">Betaling ontvangen. Je abonnement is actief.</p>
+                </div>
+            <?php endif; ?>
+
             <h1 id="welcome-title">Welkom bij Roadly</h1>
 
-            <div class="klant-account__summary"></div>
+            <?php if ($paidWithInvoice): ?>
+                <div class="alert alert--info" role="status">
+                    <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
+                    <p class="alert__text">Betaal <?php echo htmlspecialchars($subscription['amount'], ENT_QUOTES, 'UTF-8'); ?> voor <?php echo htmlspecialchars($subscription['invoiceDueDate'], ENT_QUOTES, 'UTF-8'); ?>. Daarna komt er een toeslag bij.</p>
+                </div>
+            <?php endif; ?>
 
-            <a class="button button--primary form__button" href="#">Naar mijn dashboard</a>
+            <dl class="summary summary--outline">
+                <?php foreach ($summaryRows as $label => $value): ?>
+                    <div class="summary__row">
+                        <dt class="summary__label"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></dt>
+                        <dd class="summary__value"><?php echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); ?></dd>
+                    </div>
+                <?php endforeach; ?>
+            </dl>
+
+            <a class="button button--primary form__button" href="dashboard.php">Naar mijn dashboard</a>
         </section>
     </main>
 
