@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pech melden - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/klant/klant-pech-melden.css">
+    <link rel="stylesheet" href="../css/components/klant/klant-pech-melden.css">
 </head>
 <body>
     <main class="wrapper">

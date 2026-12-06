@@ -1,0 +1,16 @@
+/* Iconen keuzetegels */
+.klant-pech-melden__icon--battery {
+    mask-image: url("../../../assets/icons/battery-off.svg");
+}
+
+.klant-pech-melden__icon--tyre {
+    mask-image: url("../../../assets/icons/alert-triangle-lg.svg");
+}
+
+.klant-pech-melden__icon--engine {
+    mask-image: url("../../../assets/icons/engine.svg");
+}
+
+.klant-pech-melden__icon--other {
+    mask-image: url("../../../assets/icons/dots.svg");
+}

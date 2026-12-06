@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Je abonnement - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/klant/klant-abonnement.css">
+    <link rel="stylesheet" href="../css/components/klant/klant-abonnement.css">
 </head>
 <body>
     <main class="wrapper">

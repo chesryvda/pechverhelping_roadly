@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Je oproepen - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/klant/klant-oproepen.css">
+    <link rel="stylesheet" href="../css/components/klant/klant-oproepen.css">
 </head>
 <body>
     <main class="wrapper">
