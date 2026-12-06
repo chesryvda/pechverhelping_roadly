@@ -7,10 +7,12 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (met Aanmelden, zonder navigatie, want je bent nog niet aangemeld) -->
+
     <main class="wrapper klant-home">
         <section class="klant-home__intro" aria-labelledby="home-title">
             <h1 id="home-title">Pechverhelping in Vlaanderen voor € 242 per jaar</h1>
-            <p>Sta je stil met je auto? Met één knop meld je pech en een verhelper uit je regio komt naar je toe.</p>
+            <p>Sta je stil met je auto? Met één knop meld je pech en een pechverhelper uit je regio komt naar je toe.</p>
 
             <div class="klant-home__actions">
                 <a class="button button--primary" href="registratie-gegevens.php">Word klant</a>
@@ -25,11 +27,11 @@
                 </li>
                 <li class="klant-home__step">
                     <span class="klant-home__step-number" aria-hidden="true">2</span>
-                    <p>Een verhelper in je regio neemt je oproep aan.</p>
+                    <p>Een pechverhelper in je regio neemt je oproep aan.</p>
                 </li>
                 <li class="klant-home__step">
                     <span class="klant-home__step-number" aria-hidden="true">3</span>
-                    <p>Je ziet wanneer de verhelper vertrekt en je krijgt een telefoontje kort voor de aankomst.</p>
+                    <p>Je ziet wanneer de pechverhelper vertrekt en je krijgt een telefoontje kort voor de aankomst.</p>
                 </li>
             </ol>
         </section>

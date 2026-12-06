@@ -26,12 +26,12 @@
 
             <section class="klant-privacy__section" aria-labelledby="privacy-why">
                 <h2 id="privacy-why">Waarom?</h2>
-                <p>Om je abonnement te beheren, een verhelper naar je te sturen en je facturen te maken. Een verhelper ziet je naam, telefoonnummer en voertuig pas na het aannemen van je oproep.</p>
+                <p>Om je abonnement te beheren, een pechverhelper naar je te sturen en je facturen te maken. Een pechverhelper ziet je naam, telefoonnummer en voertuig pas na het aannemen van je oproep.</p>
             </section>
 
             <section class="klant-privacy__section" aria-labelledby="privacy-share">
                 <h2 id="privacy-share">Delen we je gegevens?</h2>
-                <p>We verkopen je gegevens nooit. Verhelpers in je regio zien je locatie en beschrijving, zodat iemand je oproep kan aannemen. Je naam, telefoonnummer en voertuig ziet alleen de verhelper die je helpt. Verder delen we je gegevens enkel met onze betaalpartner.</p>
+                <p>We verkopen je gegevens nooit. Pechverhelpers in je regio zien je locatie en beschrijving, zodat iemand je oproep kan aannemen. Je naam, telefoonnummer en voertuig ziet alleen de pechverhelper die je helpt. Verder delen we je gegevens enkel met onze betaalpartner.</p>
             </section>
 
             <section class="klant-privacy__section" aria-labelledby="privacy-retention">
