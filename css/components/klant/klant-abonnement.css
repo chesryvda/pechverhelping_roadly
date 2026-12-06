@@ -13,6 +13,13 @@
     margin-inline: auto;
 }
 
+/* Lijst met facturen: de regels zelf zijn list-row */
+.klant-abonnement__invoice-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 @media (min-width: 768px) {
     .klant-abonnement {
         max-width: var(--width-form-tablet);

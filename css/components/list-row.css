@@ -1,0 +1,34 @@
+/* Lijstregel: titel en uitleg links, statuslabel rechts, lijn eronder. Bv. facturen en oproepen. */
+.list-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: var(--border-width-thin) solid var(--color-grey-light);
+}
+
+.list-row__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.list-row__title {
+    color: var(--color-off-black);
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-label);
+}
+
+.list-row__text {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}
+
+/* Het statuslabel krimpt nooit, ook niet bij een lange titel */
+.list-row__badge {
+    flex-shrink: 0;
+}
