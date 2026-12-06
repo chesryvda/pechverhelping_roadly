@@ -1,0 +1,59 @@
+/* Oproepen */
+.klant-oproepen,
+.klant-oproepen__period,
+.klant-oproepen__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.klant-oproepen {
+    width: 100%;
+    margin-inline: auto;
+}
+
+.klant-oproepen__period-title {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
+.klant-oproepen__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: var(--border-width-thin) solid var(--color-grey-light);
+}
+
+.klant-oproepen__item-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.klant-oproepen__item-title {
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-label);
+}
+
+.klant-oproepen__item-meta {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}
+
+@media (min-width: 768px) {
+    .klant-oproepen {
+        max-width: var(--width-form-tablet);
+    }
+}
+
+@media (min-width: 1024px) {
+    .klant-oproepen {
+        max-width: var(--width-list-desktop);
+    }
+}
