@@ -49,7 +49,7 @@ $activeCalls = [
 <body>
     <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
 
-    <main class="wrapper admin-page admin-dashboard">
+    <main class="wrapper admin-page">
         <h1>Overzicht</h1>
 
         <!-- Filters zijn voorlopig alleen visueel -->

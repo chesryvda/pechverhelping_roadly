@@ -24,12 +24,12 @@ $vehicle = [
 $callNumber = 2;
 $callsIncluded = 3;
 
-// De icoontjes staan in klant-pech-melden.css (klant-pech-melden__icon--...)
+// De icoontjes staan in klant-pech-melden.css. Zonder 'icon' krijgt de tegel het standaardicoon (drie puntjes).
 $breakdownTypes = [
     ['value' => 'battery', 'label' => 'Batterij leeg', 'icon' => 'battery'],
     ['value' => 'tyre', 'label' => 'Lekke band', 'icon' => 'tyre'],
     ['value' => 'engine', 'label' => 'Motorpanne', 'icon' => 'engine'],
-    ['value' => 'other', 'label' => 'Iets anders', 'icon' => 'other'],
+    ['value' => 'other', 'label' => 'Iets anders', 'icon' => ''],
 ];
 
 // Wat de klant al invulde blijft staan, bv. na K05b
@@ -63,7 +63,7 @@ $showOffline = $reportState === 'geen-verbinding';
                 <p class="note note--primary"><strong>In gevaar? Bel 112.</strong></p>
             </section>
         <?php else: ?>
-            <section class="form form--compact klant-pech-melden" aria-labelledby="report-title">
+            <section class="form form--compact" aria-labelledby="report-title">
                 <h1 id="report-title">Waar sta je?</h1>
 
                 <!-- Verwerkt nog niets: later maakt een klasse de oproep aan en gaat de klant naar pech-bevestiging.php -->
@@ -121,7 +121,7 @@ $showOffline = $reportState === 'geen-verbinding';
                         <?php foreach ($breakdownTypes as $index => $type): ?>
                             <label class="choice-tile">
                                 <input class="choice-tile__input" type="radio" name="breakdown_type" value="<?php echo $type['value']; ?>"<?php if ($formValues['breakdownType'] === $type['value']) echo ' checked'; ?><?php if ($index === 0) echo ' required'; ?>>
-                                <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--<?php echo $type['icon']; ?>" aria-hidden="true"></span>
+                                <span class="choice-tile__icon klant-pech-melden__icon<?php if ($type['icon'] !== '') echo ' klant-pech-melden__icon--' . $type['icon']; ?>" aria-hidden="true"></span>
                                 <span class="choice-tile__label"><?php echo htmlspecialchars($type['label'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </label>
                         <?php endforeach; ?>
