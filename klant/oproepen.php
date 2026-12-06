@@ -15,17 +15,17 @@
             <section class="klant-oproepen__period" aria-labelledby="period-current">
                 <h2 class="klant-oproepen__period-title" id="period-current">14/03/2026 tot 13/03/2027 · 2 van 3 gebruikt</h2>
                 <ul class="klant-oproepen__list">
-                    <li class="klant-oproepen__item">
-                        <div class="klant-oproepen__item-text">
-                            <p class="klant-oproepen__item-title">02/12/2026 · Batterij leeg</p>
-                            <p class="klant-oproepen__item-meta">E17, 9052 Zwijnaarde · inbegrepen</p>
+                    <li class="list-item">
+                        <div class="list-item__text">
+                            <p class="list-item__title">02/12/2026 · Batterij leeg</p>
+                            <p class="list-item__meta">E17, 9052 Zwijnaarde · inbegrepen</p>
                         </div>
                         <span class="status-badge status-badge--positive">Opgelost</span>
                     </li>
-                    <li class="klant-oproepen__item">
-                        <div class="klant-oproepen__item-text">
-                            <p class="klant-oproepen__item-title">12/04/2026 · Lekke band</p>
-                            <p class="klant-oproepen__item-meta">E40, 9070 Destelbergen · inbegrepen</p>
+                    <li class="list-item">
+                        <div class="list-item__text">
+                            <p class="list-item__title">12/04/2026 · Lekke band</p>
+                            <p class="list-item__meta">E40, 9070 Destelbergen · inbegrepen</p>
                         </div>
                         <span class="status-badge status-badge--positive">Opgelost</span>
                     </li>
@@ -35,17 +35,17 @@
             <section class="klant-oproepen__period" aria-labelledby="period-previous">
                 <h2 class="klant-oproepen__period-title" id="period-previous">14/03/2025 tot 13/03/2026</h2>
                 <ul class="klant-oproepen__list">
-                    <li class="klant-oproepen__item">
-                        <div class="klant-oproepen__item-text">
-                            <p class="klant-oproepen__item-title">21/01/2026 · Motor slaat af</p>
-                            <p class="klant-oproepen__item-meta">Geannuleerd voor aankomst · niet meegeteld</p>
+                    <li class="list-item">
+                        <div class="list-item__text">
+                            <p class="list-item__title">21/01/2026 · Motor slaat af</p>
+                            <p class="list-item__meta">Geannuleerd voor aankomst · niet meegeteld</p>
                         </div>
                         <span class="status-badge status-badge--neutral">Geannuleerd</span>
                     </li>
-                    <li class="klant-oproepen__item">
-                        <div class="klant-oproepen__item-text">
-                            <p class="klant-oproepen__item-title">08/10/2025 · Koppeling</p>
-                            <p class="klant-oproepen__item-meta">Naar een garage in 9000 Gent · inbegrepen</p>
+                    <li class="list-item">
+                        <div class="list-item__text">
+                            <p class="list-item__title">08/10/2025 · Koppeling</p>
+                            <p class="list-item__meta">Naar een garage in 9000 Gent · inbegrepen</p>
                         </div>
                         <span class="status-badge status-badge--garage">Doorverwezen naar garage</span>
                     </li>
