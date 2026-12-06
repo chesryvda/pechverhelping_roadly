@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="form form--compact pechverhelper-profiel">
+        <section class="form form--compact">
             <h1>Je profiel</h1>
 
             <section class="card">
@@ -38,7 +38,7 @@
 
             <button class="button button--secondary button--large" type="button">Gegevens aanpassen</button>
 
-            <form class="pechverhelper-profiel__logout" action="" method="post">
+            <form action="" method="post">
                 <button class="button button--tertiary" type="submit" name="action" value="logout">Afmelden</button>
             </form>
         </section>

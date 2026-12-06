@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="form form--compact pechverhelper-login">
+        <section class="form form--compact">
             <h1>Aanmelden als pechverhelper</h1>
 
             <form class="form__fields" action="" method="post">

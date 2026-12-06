@@ -9,6 +9,11 @@
     background-color: var(--color-grey-lightest);
 }
 
+.empty-state__icon {
+    width: var(--icon-size-lg);
+    height: var(--icon-size-lg);
+}
+
 /* Zelfde grootte op alle schermen, zoals in Figma */
 .empty-state__title {
     font-size: var(--fs-h2-mobile);

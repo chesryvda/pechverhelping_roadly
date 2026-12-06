@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="form" aria-labelledby="welcome-title">
+        <section class="form klant-account" aria-labelledby="welcome-title">
             <h1 id="welcome-title">Welkom bij Roadly</h1>
 
             <div class="klant-account__summary"></div>

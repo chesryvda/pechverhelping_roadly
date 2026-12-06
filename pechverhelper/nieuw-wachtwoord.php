@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="form form--compact pechverhelper-nieuw-wachtwoord">
+        <section class="form form--compact">
             <div class="progress">
                 <p class="progress__label">Stap 1 van 2</p>
                 <div class="progress__bar" aria-hidden="true">

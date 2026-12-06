@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="form form--compact pechverhelper-profiel-aanvullen">
+        <section class="form form--compact">
             <div class="progress">
                 <p class="progress__label">Stap 2 van 2</p>
                 <div class="progress__bar" aria-hidden="true">

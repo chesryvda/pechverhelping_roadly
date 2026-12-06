@@ -26,7 +26,7 @@
 @import url("components/card.css");
 @import url("components/switch.css");
 @import url("components/badge.css");
-@import url("components/lege-staat.css");
+@import url("components/empty-state.css");
 @import url("components/counter-tile.css");
 
 /* COMPONENTS – KLANT */
@@ -44,8 +44,8 @@
 /* COMPONENTS – ADMIN */
 @import url("components/admin/admin-page.css");
 @import url("components/admin/admin-filter.css");
-@import url("components/admin/admin-tabel.css");
-@import url("components/admin/admin-paginering.css");
+@import url("components/admin/admin-table.css");
+@import url("components/admin/admin-pagination.css");
 @import url("components/admin/admin-dashboard.css");
 
 /* UTILITIES */

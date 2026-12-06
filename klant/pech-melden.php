@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <section class="form form--compact" aria-labelledby="report-title">
+        <section class="form form--compact klant-pech-melden" aria-labelledby="report-title">
             <h1 id="report-title">Waar sta je?</h1>
 
             <form class="form__fields form__fields--compact" action="pech-bevestiging.php" method="post">
@@ -29,25 +29,25 @@
 
                     <label class="choice-tile">
                         <input class="choice-tile__input" type="radio" name="breakdown_type" value="battery" required>
-                        <span class="choice-tile__icon klant-pech-melden__icon--battery" aria-hidden="true"></span>
+                        <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--battery" aria-hidden="true"></span>
                         <span class="choice-tile__label">Batterij leeg</span>
                     </label>
 
                     <label class="choice-tile">
                         <input class="choice-tile__input" type="radio" name="breakdown_type" value="tyre">
-                        <span class="choice-tile__icon klant-pech-melden__icon--tyre" aria-hidden="true"></span>
+                        <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--tyre" aria-hidden="true"></span>
                         <span class="choice-tile__label">Lekke band</span>
                     </label>
 
                     <label class="choice-tile">
                         <input class="choice-tile__input" type="radio" name="breakdown_type" value="engine">
-                        <span class="choice-tile__icon klant-pech-melden__icon--engine" aria-hidden="true"></span>
+                        <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--engine" aria-hidden="true"></span>
                         <span class="choice-tile__label">Motorpanne</span>
                     </label>
 
                     <label class="choice-tile">
                         <input class="choice-tile__input" type="radio" name="breakdown_type" value="other">
-                        <span class="choice-tile__icon klant-pech-melden__icon--other" aria-hidden="true"></span>
+                        <span class="choice-tile__icon klant-pech-melden__icon klant-pech-melden__icon--other" aria-hidden="true"></span>
                         <span class="choice-tile__label">Iets anders</span>
                     </label>
                 </fieldset>

@@ -8,7 +8,7 @@
 </head>
 <body>
     <main class="wrapper">
-        <div class="form form--compact pechverhelper-afsluiten">
+        <div class="form form--compact">
             <h1>Doorverwezen naar garage</h1>
             <p>De auto kan niet ter plaatse hersteld worden.</p>
 
