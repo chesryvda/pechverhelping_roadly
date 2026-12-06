@@ -1,0 +1,47 @@
+/* Overzicht */
+.summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    font-size: var(--fs-label-mobile);
+    line-height: var(--lh-label);
+}
+
+.summary--subtle {
+    background-color: var(--color-grey-lightest);
+}
+
+.summary--outline {
+    border: var(--border-width-thin) solid var(--color-grey-light);
+}
+
+.summary__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.summary__label {
+    color: var(--color-grey-dark);
+}
+
+.summary__label--strong {
+    color: var(--color-off-black);
+    font-weight: var(--fw-bold);
+}
+
+.summary__value {
+    margin: 0;
+    color: var(--color-off-black);
+    font-weight: var(--fw-bold);
+    text-align: right;
+}
+
+.summary__value--regular {
+    font-weight: var(--fw-regular);
+}
