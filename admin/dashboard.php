@@ -12,10 +12,11 @@ $incomeFilters = [
     ['label' => 'Extra oproepen', 'isActive' => false],
 ];
 
+// \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
 $kpis = [
-    ['label' => 'Inkomsten', 'value' => '€ 31.120', 'caption' => '150 abonnementen € 30.000 + 14 extra oproepen € 1.120'],
-    ['label' => 'Kosten', 'value' => '€ 21.200', 'caption' => '212 opgeloste oproepen × € 100'],
-    ['label' => 'Winst', 'value' => '€ 9.920', 'caption' => 'Inkomsten min kosten'],
+    ['label' => 'Inkomsten', 'value' => "€\u{00A0}31.120", 'caption' => "150 abonnementen €\u{00A0}30.000 + 14 extra oproepen €\u{00A0}1.120"],
+    ['label' => 'Kosten', 'value' => "€\u{00A0}21.200", 'caption' => "212 opgeloste oproepen × €\u{00A0}100"],
+    ['label' => 'Winst', 'value' => "€\u{00A0}9.920", 'caption' => 'Inkomsten min kosten'],
     ['label' => 'Per klant', 'value' => '1,7', 'caption' => 'Gemiddeld aantal oproepen: 253 afgehandeld / 150 klanten'],
 ];
 
@@ -52,7 +53,7 @@ $activeCalls = [
         <h1>Overzicht</h1>
 
         <!-- Filters zijn voorlopig alleen visueel -->
-        <nav class="filter-group" aria-label="Periode">
+        <nav class="filter-group filter-group--divided" aria-label="Periode">
             <?php foreach ($periodFilters as $filter): ?>
                 <a href="#" class="filter-group__item<?php if ($filter['isActive']) echo ' filter-group__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
             <?php endforeach; ?>

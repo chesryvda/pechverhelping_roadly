@@ -5,6 +5,12 @@
     gap: var(--space-2);
 }
 
+/* Lijn onder een groep om ze visueel te scheiden (afwijking van Figma, bewust gekozen) */
+.filter-group--divided {
+    padding-bottom: var(--space-4);
+    border-bottom: var(--border-width-thin) solid var(--color-grey-light);
+}
+
 .filter-group__item {
     display: inline-flex;
     align-items: center;
@@ -34,4 +40,11 @@
     background-color: var(--color-blue);
     color: var(--color-white);
     font-weight: var(--fw-bold);
+}
+
+/* Zelfde afstand als de ruimte tussen de blokken op desktop, zodat de lijn in het midden staat */
+@media (min-width: 1024px) {
+    .filter-group--divided {
+        padding-bottom: var(--space-6);
+    }
 }
