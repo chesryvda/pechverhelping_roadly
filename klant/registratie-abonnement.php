@@ -1,4 +1,29 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later haalt een klasse de abonnementen en voertuigtypes uit de database en controleert ze het formulier.
+$hasErrors = false;
+// $hasErrors = true; // Haal // weg om de foutstaat K02b te zien
+
+// Een abonnement dat nog niet beschikbaar is, toont "Binnenkort" en nooit een prijs
+$plans = [
+    ['value' => 'basis', 'name' => 'Roadly Basis', 'price' => "€\u{00A0}242 per jaar", 'description' => "3 oproepen per periode, daarna €\u{00A0}96,80 per oproep. Prijzen met btw.", 'isAvailable' => true],
+    ['value' => 'plus', 'name' => 'Roadly Plus', 'price' => '', 'description' => '', 'isAvailable' => false],
+    ['value' => 'gezin', 'name' => 'Roadly Gezin', 'price' => '', 'description' => '', 'isAvailable' => false],
+];
+
+$vehicleTypes = [
+    'personenwagen' => 'Personenwagen',
+    'bestelwagen' => 'Bestelwagen tot 3,5 ton',
+    'motorfiets' => 'Motorfiets',
+];
+
+$formValues = ['plan' => 'basis', 'licensePlate' => '', 'vehicleType' => 'personenwagen', 'buildYear' => ''];
+$errors = [];
+
+if ($hasErrors) {
+    $formValues = ['plan' => 'basis', 'licensePlate' => '1-ABC-234', 'vehicleType' => 'personenwagen', 'buildYear' => '2019'];
+    $errors = ['licensePlate' => 'Deze nummerplaat hoort al bij een ander abonnement. Klopt dat niet? Bel Roadly.'];
+}
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -23,40 +48,34 @@
             <h1 id="plan-title">Kies je abonnement</h1>
             <p class="note">Alle velden zijn verplicht, tenzij anders vermeld.</p>
 
-            <form class="form__fields form__fields--compact" action="registratie-betalen.php" method="post">
+            <!-- Verwerkt nog niets: later controleert een klasse of de nummerplaat nog vrij is. Klopt alles, dan gaat de klant naar stap 3. -->
+            <form class="form__fields form__fields--compact" action="registratie-abonnement.php" method="post">
                 <div class="form__fields form__fields--compact" role="radiogroup" aria-labelledby="plan-title">
-                    <label class="choice-card">
-                        <input class="choice-card__input" type="radio" name="plan" value="basis" checked>
-                        <span class="choice-card__content">
-                            <span class="choice-card__top">
-                                <span>Roadly Basis</span>
-                                <span>€ 242 per jaar</span>
-                            </span>
-                            <span class="choice-card__text">3 oproepen per periode, daarna € 96,80 per oproep. Prijzen met btw.</span>
-                        </span>
-                    </label>
-
-                    <label class="choice-card choice-card--disabled">
-                        <input class="choice-card__input" type="radio" name="plan" value="plus" disabled>
-                        <span class="choice-card__content">
-                            <span class="choice-card__top">
-                                <span>Roadly Plus</span>
-                                <span>Binnenkort</span>
-                            </span>
-                        </span>
-                    </label>
-                    <button class="button button--secondary form__button" type="button" disabled>Binnenkort beschikbaar</button>
-
-                    <label class="choice-card choice-card--disabled">
-                        <input class="choice-card__input" type="radio" name="plan" value="gezin" disabled>
-                        <span class="choice-card__content">
-                            <span class="choice-card__top">
-                                <span>Roadly Gezin</span>
-                                <span>Binnenkort</span>
-                            </span>
-                        </span>
-                    </label>
-                    <button class="button button--secondary form__button" type="button" disabled>Binnenkort beschikbaar</button>
+                    <?php foreach ($plans as $plan): ?>
+                        <?php if ($plan['isAvailable']): ?>
+                            <label class="choice-card">
+                                <input class="choice-card__input" type="radio" name="plan" value="<?php echo $plan['value']; ?>"<?php if ($formValues['plan'] === $plan['value']) echo ' checked'; ?>>
+                                <span class="choice-card__content">
+                                    <span class="choice-card__top">
+                                        <span><?php echo htmlspecialchars($plan['name'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <span><?php echo htmlspecialchars($plan['price'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                    </span>
+                                    <span class="choice-card__text"><?php echo htmlspecialchars($plan['description'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                </span>
+                            </label>
+                        <?php else: ?>
+                            <label class="choice-card choice-card--disabled">
+                                <input class="choice-card__input" type="radio" name="plan" value="<?php echo $plan['value']; ?>" disabled>
+                                <span class="choice-card__content">
+                                    <span class="choice-card__top">
+                                        <span><?php echo htmlspecialchars($plan['name'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <span>Binnenkort</span>
+                                    </span>
+                                </span>
+                            </label>
+                            <button class="button button--secondary form__button" type="button" disabled>Binnenkort beschikbaar</button>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                 </div>
 
                 <p class="form__text">Je abonnement verlengt automatisch na een jaar. De verlenging kun je altijd uitzetten in je dashboard. Ongebruikte oproepen vervallen aan het einde van elke periode.</p>
@@ -65,19 +84,29 @@
 
                 <div class="input">
                     <label class="input__label" for="license-plate">Nummerplaat</label>
-                    <div class="input__box">
-                        <input class="input__control" id="license-plate" name="license_plate" type="text" autocapitalize="characters" aria-describedby="license-plate-hint" required>
-                    </div>
-                    <p class="input__hint" id="license-plate-hint">1 nummerplaat per abonnement. Je kunt ze 1 keer per periode wijzigen.</p>
+                    <?php if (isset($errors['licensePlate'])): ?>
+                        <div class="input__box input__box--error">
+                            <input class="input__control" id="license-plate" name="license_plate" type="text" autocapitalize="characters" value="<?php echo htmlspecialchars($formValues['licensePlate'], ENT_QUOTES, 'UTF-8'); ?>" aria-invalid="true" aria-describedby="license-plate-hint" required>
+                        </div>
+                        <p class="input__hint input__hint--error" id="license-plate-hint">
+                            <img class="input__hint-icon" src="../assets/icons/alert-triangle.svg" alt="" width="16" height="16">
+                            <?php echo htmlspecialchars($errors['licensePlate'], ENT_QUOTES, 'UTF-8'); ?>
+                        </p>
+                    <?php else: ?>
+                        <div class="input__box">
+                            <input class="input__control" id="license-plate" name="license_plate" type="text" autocapitalize="characters" value="<?php echo htmlspecialchars($formValues['licensePlate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
+                        </div>
+                        <p class="input__hint" id="license-plate-hint">1 nummerplaat per abonnement. Je kunt ze 1 keer per periode wijzigen.</p>
+                    <?php endif; ?>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="vehicle-type">Type voertuig</label>
                     <div class="input__box input__box--select">
                         <select class="input__control input__control--select" id="vehicle-type" name="vehicle_type" required>
-                            <option value="personenwagen">Personenwagen</option>
-                            <option value="bestelwagen">Bestelwagen tot 3,5 ton</option>
-                            <option value="motorfiets">Motorfiets</option>
+                            <?php foreach ($vehicleTypes as $value => $label): ?>
+                                <option value="<?php echo $value; ?>"<?php if ($formValues['vehicleType'] === $value) echo ' selected'; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>
@@ -85,7 +114,7 @@
                 <div class="input">
                     <label class="input__label" for="build-year">Bouwjaar</label>
                     <div class="input__box">
-                        <input class="input__control" id="build-year" name="build_year" type="text" inputmode="numeric" required>
+                        <input class="input__control" id="build-year" name="build_year" type="text" inputmode="numeric" value="<?php echo htmlspecialchars($formValues['buildYear'], ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 
