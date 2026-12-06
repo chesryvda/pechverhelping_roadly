@@ -27,9 +27,9 @@
 
             <!-- Invoerveld Werkregio (postcode), hulptekst "Bijvoorbeeld 9300 voor Aalst." (bouwt teamgenoot) -->
 
-            <div class="notice notice--info" role="status">
-                <img class="notice__icon" src="../assets/icons/info-circle-blue.svg" alt="" width="20" height="20">
-                <p class="notice__text">Na het aanmaken krijgt de verhelper een welkomstmail met het tijdelijke wachtwoord firstLogin. Bij de eerste aanmelding kiest hij een eigen wachtwoord.</p>
+            <div class="alert alert--info" role="status">
+                <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
+                <p class="alert__text">Na het aanmaken krijgt de verhelper een welkomstmail met het tijdelijke wachtwoord firstLogin. Bij de eerste aanmelding kiest hij een eigen wachtwoord.</p>
             </div>
 
             <button type="submit" class="button button--primary">Account aanmaken</button>

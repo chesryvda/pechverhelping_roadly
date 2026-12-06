@@ -17,9 +17,9 @@ $loginFailed = false;
         <h1>Aanmelden als beheerder</h1>
 
         <?php if ($loginFailed): ?>
-            <div class="notice notice--error" role="alert">
-                <img class="notice__icon" src="../assets/icons/alert-triangle-red.svg" alt="" width="20" height="20">
-                <p class="notice__text">E-mail of wachtwoord klopt niet.</p>
+            <div class="alert alert--error" role="alert">
+                <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                <p class="alert__text">E-mail of wachtwoord klopt niet.</p>
             </div>
         <?php endif; ?>
 
