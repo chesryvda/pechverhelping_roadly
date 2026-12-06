@@ -1,0 +1,117 @@
+/* Opbouw van het dashboard: mobiel eerst. De algemene opbouw komt uit admin-page.css */
+.dashboard__active-meta {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: 1.125rem; /* 18px */
+}
+
+/* Kerncijfers: 2 kolommen op mobiel en tablet, 4 op desktop */
+.dashboard__kpis {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-2);
+}
+
+/* Oproepen per status en Nu actief: onder elkaar, naast elkaar op desktop */
+.dashboard__panels {
+    display: grid;
+    gap: var(--space-6);
+}
+
+/* Oproepen per status */
+.dashboard__statuses {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.dashboard__status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.dashboard__status-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.dashboard__status-count {
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: 1.375rem; /* 22px */
+}
+
+/* <progress> zelf vormgeven: de browserstijl eerst uitzetten */
+.dashboard__bar {
+    appearance: none;
+    width: 100%;
+    height: var(--space-2);
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--color-grey-lighter);
+    overflow: hidden;
+}
+
+.dashboard__bar::-webkit-progress-bar {
+    background-color: var(--color-grey-lighter);
+}
+
+.dashboard__bar::-webkit-progress-value {
+    border-radius: var(--space-1);
+    background-color: var(--color-blue);
+}
+
+.dashboard__bar::-moz-progress-bar {
+    border-radius: var(--space-1);
+    background-color: var(--color-blue);
+}
+
+/* Nu actief: op mobiel staat het label onder de tekst */
+.dashboard__active-call {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: 0.625rem 0; /* 10px */
+    border-top: var(--border-width-thin) solid var(--color-grey-light);
+}
+
+.dashboard__active-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.dashboard__active-title {
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: 1.375rem; /* 22px */
+}
+
+@media (min-width: 768px) {
+    .dashboard__kpis {
+        gap: var(--space-4);
+    }
+
+    .dashboard__active-call {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-3) 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .dashboard__kpis {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .dashboard__panels {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-12);
+    }
+}

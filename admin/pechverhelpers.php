@@ -1,0 +1,67 @@
+<?php
+// Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
+$helpers = [
+    ['name' => 'Kevin Claes', 'employeeNumber' => 'V-0142', 'region' => '9000', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Beschikbaar', 'availabilityBadge' => 'beschikbaar', 'handledCalls' => 87, 'isActive' => true],
+    ['name' => 'Ruben Peeters', 'employeeNumber' => 'V-0157', 'region' => '9800', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Niet beschikbaar', 'availabilityBadge' => 'niet-beschikbaar', 'handledCalls' => 64, 'isActive' => true],
+    ['name' => 'Nora Vermeulen', 'employeeNumber' => 'V-0163', 'region' => '9100', 'account' => 'Gedeactiveerd', 'accountBadge' => 'gedeactiveerd', 'availability' => 'Niet beschikbaar', 'availabilityBadge' => 'niet-beschikbaar', 'handledCalls' => 12, 'isActive' => false],
+];
+?><!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadly | Admin pechverhelpers</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
+    <main class="wrapper admin-page">
+        <h1>Pechverhelpers</h1>
+
+        <a href="pechverhelper-toevoegen.php" class="button button--primary admin-page__action admin-page__action--full-mobile">Verhelper toevoegen</a>
+
+        <p class="admin-page__note">Een nieuwe verhelper krijgt een bedrijfs-e-mail en meldt de eerste keer aan met firstLogin. Zet een account op Gedeactiveerd om aanmelden te blokkeren.</p>
+
+        <div class="admin-table">
+            <table class="admin-table__table">
+                <thead class="admin-table__head">
+                    <tr>
+                        <th class="admin-table__heading" scope="col">Naam</th>
+                        <th class="admin-table__heading" scope="col">Personeelsnr.</th>
+                        <th class="admin-table__heading" scope="col">Werkregio</th>
+                        <th class="admin-table__heading admin-table__heading--status" scope="col">Account</th>
+                        <th class="admin-table__heading admin-table__heading--status admin-table__heading--hide-tablet" scope="col">Beschikbaarheid</th>
+                        <th class="admin-table__heading admin-table__heading--hide-tablet" scope="col">Afgehandeld</th>
+                        <th class="admin-table__heading admin-table__heading--action" scope="col">Actie</th>
+                    </tr>
+                </thead>
+                <tbody class="admin-table__body">
+                    <?php foreach ($helpers as $helper): ?>
+                        <!-- De naam is de link; met CSS wordt de hele rij klikbaar. Later: pechverhelper-detail.php?id=... -->
+                        <tr class="admin-table__row admin-table__row--link">
+                            <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="pechverhelper-detail.php" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></a></th>
+                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="pechverhelper-detail.php" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
+                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Personeelsnr."><?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="admin-table__cell" data-label="Werkregio"><?php echo htmlspecialchars($helper['region'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="admin-table__cell" data-label="Account"><span class="badge badge--<?php echo $helper['accountBadge']; ?>"><?php echo htmlspecialchars($helper['account'], ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Beschikbaarheid"><span class="badge badge--<?php echo $helper['availabilityBadge']; ?>"><?php echo htmlspecialchars($helper['availability'], ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Afgehandeld"><?php echo $helper['handledCalls']; ?></td>
+                            <td class="admin-table__cell admin-table__cell--action">
+                                <!-- Werkt nog niet: de dialoog (A07) en het formulier komen later -->
+                                <?php if ($helper['isActive']): ?>
+                                    <button type="button" class="button button--danger">Deactiveren</button>
+                                <?php else: ?>
+                                    <button type="button" class="button button--secondary">Activeren</button>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Plaats voor de include van de footer -->
+</body>
+</html>

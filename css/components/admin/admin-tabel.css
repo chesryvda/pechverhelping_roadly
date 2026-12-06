@@ -1,0 +1,215 @@
+/* Admin-tabel: op mobiel wordt elke rij een kaart, vanaf tablet een echte tabel */
+
+/* Mobiel: alles onder elkaar als kaarten */
+.admin-table__table,
+.admin-table__body,
+.admin-table__row,
+.admin-table__cell {
+    display: block;
+}
+
+.admin-table__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* De kolomkoppen zijn niet nodig: elke cel toont zijn eigen label */
+.admin-table__head {
+    display: none;
+}
+
+.admin-table__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.admin-table__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-width-thin) solid var(--color-grey-light);
+    border-radius: 1rem; /* 16px, nog geen variabele voor */
+}
+
+.admin-table__cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--fs-label-mobile);
+    line-height: 1.375rem; /* 22px */
+    text-align: right;
+}
+
+/* Label van de cel, uit het data-label attribuut */
+.admin-table__cell::before {
+    content: attr(data-label);
+    color: var(--color-grey-dark);
+    text-align: left;
+}
+
+/* Cel met een knop: op mobiel zonder label, knop links onderaan de kaart */
+.admin-table__cell--action {
+    justify-content: flex-start;
+}
+
+.admin-table__cell--action::before {
+    content: none;
+}
+
+/* Titel van de kaart (klant · nummerplaat), alleen op mobiel */
+.admin-table__cell--title {
+    font-weight: var(--fw-bold);
+    text-align: left;
+}
+
+.admin-table__cell--title::before {
+    content: none;
+}
+
+.admin-table__cell--hide-mobile {
+    display: none;
+}
+
+/* Klikbare rij zonder JS: de link in de naamcel krijgt een onzichtbare laag over de hele rij.
+   Op mobiel staat de link in de kaarttitel, vanaf tablet in de cel Naam (de andere is verborgen). */
+.admin-table__row--link {
+    position: relative;
+    cursor: pointer;
+}
+
+.admin-table__row--link:hover {
+    background-color: var(--color-grey-lightest);
+}
+
+.admin-table__link {
+    color: inherit;
+}
+
+.admin-table__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.admin-table__row--link:hover .admin-table__link {
+    text-decoration: underline;
+}
+
+/* De focusrand komt rond de hele rij, niet alleen rond de naam */
+.admin-table__link:focus-visible {
+    outline: none;
+}
+
+.admin-table__link:focus-visible::after {
+    outline: var(--outline-width) solid var(--color-off-black);
+    outline-offset: calc(-1 * var(--outline-width));
+}
+
+/* Een knop in een klikbare rij ligt boven de onzichtbare laag, zodat hij klikbaar blijft */
+.admin-table__row--link .button {
+    position: relative;
+    z-index: 1;
+}
+
+/* Sorteerknop in de kolomkop */
+.admin-table__sort {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    color: inherit;
+}
+
+.admin-table__sort:focus-visible {
+    outline: var(--outline-width) solid var(--color-off-black);
+    outline-offset: var(--outline-offset);
+}
+
+/* Tablet en desktop: een echte tabel */
+@media (min-width: 768px) {
+    .admin-table {
+        border: var(--border-width-thin) solid var(--color-grey-light);
+        border-radius: 1rem; /* 16px */
+        overflow: hidden;
+    }
+
+    .admin-table__table {
+        display: table;
+        table-layout: fixed;
+    }
+
+    .admin-table__head {
+        display: table-header-group;
+        background-color: var(--color-grey-lightest);
+    }
+
+    .admin-table__body {
+        display: table-row-group;
+    }
+
+    .admin-table__row {
+        display: table-row;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .admin-table__heading,
+    .admin-table__cell {
+        display: table-cell;
+        padding: 0.875rem var(--space-4); /* 14px 16px */
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .admin-table__heading {
+        padding-block: 0.625rem; /* 10px */
+        color: var(--color-grey-dark);
+        font-size: var(--fs-caption);
+        font-weight: var(--fw-regular);
+        line-height: 1.125rem; /* 18px */
+    }
+
+    .admin-table__heading--status {
+        width: 14.375rem; /* 230px, zoals in Figma */
+    }
+
+    /* Breed genoeg voor de knop "Deactiveren" */
+    .admin-table__heading--action {
+        width: 10rem; /* 160px */
+    }
+
+    .admin-table__cell {
+        border-top: var(--border-width-thin) solid var(--color-grey-light);
+    }
+
+    .admin-table__cell::before {
+        content: none;
+    }
+
+    .admin-table__cell--title {
+        display: none;
+    }
+
+    /* Op tablet zijn er minder kolommen */
+    .admin-table__heading--hide-tablet,
+    .admin-table__cell--hide-tablet {
+        display: none;
+    }
+}
+
+@media (min-width: 1024px) {
+    .admin-table__cell {
+        font-size: var(--fs-label-desktop);
+        line-height: 1.25rem; /* 20px */
+    }
+
+    .admin-table__heading--hide-tablet,
+    .admin-table__cell--hide-tablet {
+        display: table-cell;
+    }
+}

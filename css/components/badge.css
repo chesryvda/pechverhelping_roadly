@@ -1,0 +1,47 @@
+/* Statuslabel: gebruik altijd samen met een status, bv. class="badge badge--onderweg" */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.625rem; /* 3px 10px, zoals in Figma */
+    border-radius: 999px;        /* volledig rond */
+    font-size: var(--fs-badge);
+    font-weight: var(--fw-badge);
+    line-height: 1.125rem;       /* 18px */
+    white-space: nowrap;
+}
+
+.badge--wachten,
+.badge--openstaand {
+    background-color: var(--color-yellow-light);
+    color: var(--color-yellow-dark);
+}
+
+.badge--onderweg {
+    background-color: var(--color-blue-light);
+    color: var(--color-blue);
+}
+
+.badge--opgelost,
+.badge--betaald,
+.badge--actief,
+.badge--beschikbaar {
+    background-color: var(--color-green-light);
+    color: var(--color-green);
+}
+
+.badge--garage {
+    background-color: var(--color-teal-light);
+    color: var(--color-teal);
+}
+
+.badge--geannuleerd,
+.badge--gedeactiveerd,
+.badge--niet-beschikbaar {
+    background-color: var(--color-grey-lighter);
+    color: var(--color-grey-darker);
+}
+
+.badge--te-laat {
+    background-color: var(--color-red-light);
+    color: var(--color-red);
+}

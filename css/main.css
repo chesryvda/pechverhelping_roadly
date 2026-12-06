@@ -25,3 +25,14 @@
 @import url("components/emergency-button.css");
 @import url("components/card.css");
 @import url("components/switch.css");
+@import url("components/badge.css");
+@import url("components/lege-staat.css");
+@import url("components/melding.css");
+
+/* COMPONENTS – ADMIN */
+@import url("components/admin/admin-page.css");
+@import url("components/admin/admin-filter.css");
+@import url("components/admin/admin-kaart.css");
+@import url("components/admin/admin-tabel.css");
+@import url("components/admin/admin-paginering.css");
+@import url("components/admin/admin-dashboard.css");
