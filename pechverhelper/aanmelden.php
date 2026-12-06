@@ -11,27 +11,27 @@
         <section class="pechverhelper-column pechverhelper-login">
             <h1>Aanmelden als pechverhelper</h1>
 
-            <form class="form" action="" method="post">
+            <form class="form__fields" action="" method="post">
                 <div class="input">
                     <label class="input__label" for="email">Bedrijfs-e-mail</label>
-                    <div class="input__control">
-                        <input class="input__field" id="email" name="email" type="email" autocomplete="email" required>
+                    <div class="input__box">
+                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" required>
                     </div>
                 </div>
 
-                <div class="input input--password">
+                <div class="input">
                     <label class="input__label" for="password">Wachtwoord</label>
-                    <div class="input__control">
-                        <input class="input__field" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-help" required>
+                    <div class="input__box input__box--password">
+                        <input class="input__control" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-help" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
-                            <img src="../assets/icons/eye.svg" alt="" width="24" height="24">
+                            <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
                     </div>
-                    <p class="input__help" id="password-help">Eerste keer? Gebruik firstLogin uit je welkomstmail.</p>
+                    <p class="input__hint" id="password-help">Eerste keer? Gebruik firstLogin uit je welkomstmail.</p>
                 </div>
 
                 <button class="button button--primary pechverhelper-button-large" type="submit">Aanmelden</button>
-                <a class="button button--tertiary form__link" href="#">Wachtwoord vergeten?</a>
+                <a class="button button--tertiary" href="#">Wachtwoord vergeten?</a>
             </form>
         </section>
     </main>

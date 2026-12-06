@@ -27,7 +27,7 @@
                     <li>
                         <article class="pechverhelper-oproepkaart">
                             <div class="pechverhelper-oproepkaart__header">
-                                <span class="badge badge--waiting">Wachten op hulp</span>
+                                <span class="badge badge--wachten">Wachten op hulp</span>
                                 <time class="pechverhelper-oproepkaart__time" datetime="PT12M">12 min</time>
                             </div>
                             <h2 class="pechverhelper-oproepkaart__title">Batterij leeg</h2>
@@ -39,7 +39,7 @@
                     <li>
                         <article class="pechverhelper-oproepkaart">
                             <div class="pechverhelper-oproepkaart__header">
-                                <span class="badge badge--waiting">Wachten op hulp</span>
+                                <span class="badge badge--wachten">Wachten op hulp</span>
                                 <time class="pechverhelper-oproepkaart__time" datetime="PT4M">4 min</time>
                             </div>
                             <h2 class="pechverhelper-oproepkaart__title">Lekke band</h2>
@@ -51,7 +51,7 @@
                     <li>
                         <article class="pechverhelper-oproepkaart">
                             <div class="pechverhelper-oproepkaart__header">
-                                <span class="badge badge--waiting">Wachten op hulp</span>
+                                <span class="badge badge--wachten">Wachten op hulp</span>
                                 <time class="pechverhelper-oproepkaart__time" datetime="PT1M">1 min</time>
                             </div>
                             <h2 class="pechverhelper-oproepkaart__title">Sleutels in de auto</h2>

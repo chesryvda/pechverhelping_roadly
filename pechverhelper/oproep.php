@@ -10,7 +10,7 @@
     <main class="wrapper">
         <div class="pechverhelper-oproep">
             <section class="pechverhelper-oproep__details">
-                <span class="badge badge--underway pechverhelper-oproep__status">Onderweg</span>
+                <span class="badge badge--onderweg pechverhelper-oproep__status">Onderweg</span>
                 <h1>Batterij leeg</h1>
 
                 <div class="pechverhelper-oproep__counters">

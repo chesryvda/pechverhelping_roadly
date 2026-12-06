@@ -14,7 +14,7 @@
             <section class="card">
                 <div class="card__header">
                     <h2 class="card__title">Kevin Claes</h2>
-                    <span class="badge badge--active">Actief</span>
+                    <span class="badge badge--actief">Actief</span>
                 </div>
                 <dl class="summary">
                     <div class="summary__row">
