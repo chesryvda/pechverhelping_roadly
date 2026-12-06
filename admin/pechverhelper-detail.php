@@ -1,27 +1,29 @@
 <?php
-// Nepdata van één pechverhelper: later haalt een klasse de verhelper op via pechverhelper-detail.php?id=...
-// De velden volgen Figma: A06 Verhelper toevoegen, V08 Profiel, V04 Inbox (beschikbaarheid) en A07b (lopende oproep).
+// Nepdata van één pechverhelper: later haalt een klasse de pechverhelper op via pechverhelper-detail.php?id=...
+// De velden volgen Figma: A06 Pechverhelper toevoegen, V08 Profiel en V04 Inbox (beschikbaarheid).
+// Elke rij heeft 1 veld, of 2 velden naast elkaar zoals in de registratie.
 $helperName = 'Kevin Claes';
 
 $helperSections = [
     [
         'title' => 'Gegevens',
-        'fields' => [
-            ['label' => 'Voornaam', 'value' => 'Kevin'],
-            ['label' => 'Familienaam', 'value' => 'Claes'],
-            ['label' => 'Personeelsnummer', 'value' => 'V-0142'],
-            ['label' => 'Bedrijfs-e-mail', 'value' => 'kevin.claes@roadly.be'],
-            ['label' => 'Bedrijfstelefoon', 'value' => '09 123 45 67'],
+        'rows' => [
+            ['stackMobile' => true, 'fields' => [
+                ['id' => 'first-name', 'label' => 'Voornaam', 'value' => 'Kevin'],
+                ['id' => 'last-name', 'label' => 'Familienaam', 'value' => 'Claes'],
+            ]],
+            ['fields' => [['id' => 'employee-number', 'label' => 'Personeelsnummer', 'value' => 'V-0142']]],
+            ['fields' => [['id' => 'email', 'label' => 'Bedrijfs-e-mail', 'value' => 'kevin.claes@roadly.be']]],
+            ['fields' => [['id' => 'phone', 'label' => 'Bedrijfstelefoon', 'value' => '09 123 45 67']]],
         ],
     ],
     [
         'title' => 'Werk',
-        'fields' => [
-            ['label' => 'Werkregio (postcode)', 'value' => '9000'],
-            ['label' => 'Account', 'value' => 'Actief'],
-            ['label' => 'Beschikbaarheid', 'value' => 'Beschikbaar'],
-            ['label' => 'Afgehandelde oproepen', 'value' => '87'],
-            ['label' => 'Lopende oproep', 'value' => 'Batterij leeg · 1-ABC-234 (onderweg)'],
+        'rows' => [
+            ['fields' => [['id' => 'region', 'label' => 'Werkregio (postcode)', 'value' => '9000']]],
+            ['fields' => [['id' => 'account', 'label' => 'Account', 'value' => 'Actief']]],
+            ['fields' => [['id' => 'availability', 'label' => 'Beschikbaarheid', 'value' => 'Beschikbaar']]],
+            ['fields' => [['id' => 'handled-calls', 'label' => 'Afgehandelde oproepen', 'value' => '87']]],
         ],
     ],
 ];
@@ -36,20 +38,38 @@ $helperSections = [
 <body>
     <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
 
-    <main class="wrapper admin-page admin-page--narrow">
-        <h1><?php echo htmlspecialchars($helperName, ENT_QUOTES, 'UTF-8'); ?></h1>
+    <main class="wrapper">
+        <section class="form form--compact" aria-labelledby="helper-title">
+            <h1 id="helper-title"><?php echo htmlspecialchars($helperName, ENT_QUOTES, 'UTF-8'); ?></h1>
+            <p class="note">Alleen lezen. Gegevens aanpassen kan nog niet vanuit dit scherm.</p>
 
-        <?php foreach ($helperSections as $section): ?>
-            <section class="admin-page__section">
-                <h2><?php echo htmlspecialchars($section['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
+            <div class="form__fields form__fields--compact">
+                <?php foreach ($helperSections as $section): ?>
+                    <h2><?php echo htmlspecialchars($section['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
 
-                <?php foreach ($section['fields'] as $field): ?>
-                    <!-- Invoerveld "<?php echo htmlspecialchars($field['label'], ENT_QUOTES, 'UTF-8'); ?>" met de waarde uit $field['value'], disabled (bouwt teamgenoot) -->
+                    <?php foreach ($section['rows'] as $row): ?>
+                        <?php if (count($row['fields']) > 1): ?>
+                            <div class="form__row<?php if (!empty($row['stackMobile'])) echo ' form__row--stack-mobile'; ?>">
+                        <?php endif; ?>
+
+                        <?php foreach ($row['fields'] as $field): ?>
+                            <div class="input<?php if (!empty($field['small'])) echo ' form__field-small'; ?>">
+                                <label class="input__label" for="<?php echo $field['id']; ?>"><?php echo htmlspecialchars($field['label'], ENT_QUOTES, 'UTF-8'); ?></label>
+                                <div class="input__box input__box--disabled">
+                                    <input class="input__control" id="<?php echo $field['id']; ?>" type="text" value="<?php echo htmlspecialchars($field['value'], ENT_QUOTES, 'UTF-8'); ?>" disabled>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+
+                        <?php if (count($row['fields']) > 1): ?>
+                            </div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                 <?php endforeach; ?>
-            </section>
-        <?php endforeach; ?>
+            </div>
 
-        <a href="pechverhelpers.php" class="button button--secondary">Terug naar pechverhelpers</a>
+            <a class="button button--secondary form__button" href="pechverhelpers.php">Terug naar pechverhelpers</a>
+        </section>
     </main>
 
     <!-- Plaats voor de include van de footer -->
