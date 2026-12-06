@@ -28,6 +28,14 @@
 @import url("components/badge.css");
 @import url("components/lege-staat.css");
 
+/* COMPONENTS – PECHVERHELPER */
+@import url("components/pechverhelper/pechverhelper-column.css");
+@import url("components/pechverhelper/pechverhelper-button-large.css");
+@import url("components/pechverhelper/pechverhelper-oproepkaart.css");
+@import url("components/pechverhelper/pechverhelper-inbox.css");
+@import url("components/pechverhelper/pechverhelper-oproep.css");
+@import url("components/pechverhelper/pechverhelper-afsluiten.css");
+
 /* COMPONENTS – ADMIN */
 @import url("components/admin/admin-page.css");
 @import url("components/admin/admin-filter.css");
