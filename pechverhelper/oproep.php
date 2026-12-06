@@ -1,77 +1,123 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later haalt een klasse de lopende oproep van de aangemelde pechverhelper uit de database.
+// Klant en voertuig ziet alleen de pechverhelper die de oproep accepteerde.
+$call = [
+    'id' => 101,
+    'title' => 'Batterij leeg',
+    'acceptedAt' => '14:41',
+    'minutesSinceCall' => 12,
+    'customerName' => 'Sofie Peeters',
+    'customerFirstName' => 'Sofie',
+    'customerPhone' => '0478 12 34 56',
+    'customerPhoneLink' => '+32478123456',
+    'road' => 'E17 richting Antwerpen, km 52,3',
+    'place' => '9052 Zwijnaarde',
+    'description' => 'Start niet meer na tankbeurt.',
+    'vehicle' => [
+        'Nummerplaat' => '1-ABC-234',
+        'Soort' => 'Personenwagen',
+        'Bouwjaar' => '2019',
+    ],
+];
+
+// Later zet de klasse dit op true als het dossier al afgesloten is (V06c), bv. na een dubbele klik
+$callClosed = false;
+// $callClosed = true; // Haal // weg om de toestand V06c te zien
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Roadly | Mijn oproep</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/pechverhelper/pechverhelper.css">
-    <link rel="stylesheet" href="../css/pechverhelper/pechverhelper-oproep.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
     <main class="wrapper">
         <div class="pechverhelper-oproep">
             <section class="pechverhelper-oproep__details">
-                <span class="badge badge--underway pechverhelper-oproep__status">Onderweg</span>
-                <h1>Batterij leeg</h1>
+                <?php if ($callClosed): ?>
+                    <span class="badge badge--opgelost pechverhelper-oproep__status">Opgelost</span>
+                <?php else: ?>
+                    <span class="badge badge--onderweg pechverhelper-oproep__status">Onderweg</span>
+                <?php endif; ?>
+                <h1><?php echo htmlspecialchars($call['title'], ENT_QUOTES, 'UTF-8'); ?></h1>
 
                 <div class="pechverhelper-oproep__counters">
                     <div class="counter-tile">
-                        <p class="counter-tile__value"><time datetime="14:41">14:41</time></p>
+                        <p class="counter-tile__value"><time datetime="<?php echo $call['acceptedAt']; ?>"><?php echo $call['acceptedAt']; ?></time></p>
                         <p class="counter-tile__label">geaccepteerd om</p>
                     </div>
                     <div class="counter-tile">
-                        <p class="counter-tile__value">12 min</p>
+                        <p class="counter-tile__value"><?php echo $call['minutesSinceCall']; ?> min</p>
                         <p class="counter-tile__label">sinds de oproep</p>
                     </div>
                 </div>
 
                 <section class="card">
                     <h2 class="card__label">Klant</h2>
-                    <p class="card__title">Sofie Peeters</p>
-                    <p class="card__text">0478 12 34 56</p>
-                    <a class="button button--secondary pechverhelper-button-large" href="tel:+32478123456">Bel Sofie</a>
+                    <p class="card__title"><?php echo htmlspecialchars($call['customerName'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="card__body"><?php echo htmlspecialchars($call['customerPhone'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <a class="button button--secondary button--large" href="tel:<?php echo $call['customerPhoneLink']; ?>">Bel <?php echo htmlspecialchars($call['customerFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
                 </section>
 
                 <section class="card">
                     <h2 class="card__label">Locatie</h2>
-                    <p class="card__title">E17 richting Antwerpen, km 52,3</p>
-                    <p class="card__text">9052 Zwijnaarde</p>
+                    <p class="card__title"><?php echo htmlspecialchars($call['road'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="card__body"><?php echo htmlspecialchars($call['place'], ENT_QUOTES, 'UTF-8'); ?></p>
                 </section>
 
                 <section class="card">
                     <h2 class="card__label">Beschrijving van de klant</h2>
-                    <p class="card__text">Start niet meer na tankbeurt.</p>
+                    <p class="card__body"><?php echo htmlspecialchars($call['description'], ENT_QUOTES, 'UTF-8'); ?></p>
                 </section>
 
                 <section class="card">
                     <h2 class="card__label">Voertuig</h2>
-                    <dl class="summary">
-                        <div class="summary__row">
-                            <dt class="summary__label">Nummerplaat</dt>
-                            <dd class="summary__value">1-ABC-234</dd>
-                        </div>
-                        <div class="summary__row">
-                            <dt class="summary__label">Soort</dt>
-                            <dd class="summary__value">Personenwagen</dd>
-                        </div>
-                        <div class="summary__row">
-                            <dt class="summary__label">Bouwjaar</dt>
-                            <dd class="summary__value">2019</dd>
-                        </div>
+                    <dl class="summary summary--plain">
+                        <?php foreach ($call['vehicle'] as $label => $value): ?>
+                            <div class="summary__row">
+                                <dt class="summary__label"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></dt>
+                                <dd class="summary__value"><?php echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); ?></dd>
+                            </div>
+                        <?php endforeach; ?>
                     </dl>
                 </section>
             </section>
 
             <section class="pechverhelper-oproep__actions">
                 <h2>Dossier afsluiten</h2>
-                <form class="pechverhelper-oproep__form" action="" method="post">
-                    <button class="button button--primary pechverhelper-button-large" type="submit" name="status" value="opgelost">Opgelost</button>
+
+                <?php if ($callClosed): ?>
+                    <div class="alert alert--info" role="status" id="call-closed-info">
+                        <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
+                        <p class="alert__text">Deze oproep is al afgesloten. Er is niets dubbel aangerekend.</p>
+                    </div>
+                <?php endif; ?>
+
+                <!-- Verwerkt nog niets: later sluit de klasse het dossier af en verlaagt ze de teller van de klant -->
+                <form class="pechverhelper-oproep__form" action="oproep.php" method="post">
+                    <input type="hidden" name="call_id" value="<?php echo $call['id']; ?>">
+                    <?php if ($callClosed): ?>
+                        <button class="button button--primary button--large" type="submit" name="status" value="opgelost" disabled aria-describedby="call-closed-info">Opgelost</button>
+                    <?php else: ?>
+                        <button class="button button--primary button--large" type="submit" name="status" value="opgelost">Opgelost</button>
+                    <?php endif; ?>
                 </form>
-                <a class="button button--secondary pechverhelper-button-large" href="afsluiten.php">Doorverwezen naar garage</a>
-                <p class="pechverhelper-oproep__hint">Je kunt een aanvaarde oproep niet annuleren. Alleen de klant kan annuleren, zolang niemand de oproep heeft aangenomen.</p>
+
+                <?php if ($callClosed): ?>
+                    <!-- Een link kan niet disabled zijn: zonder href en met aria-disabled werkt hij niet meer -->
+                    <a class="button button--secondary button--large" aria-disabled="true" aria-describedby="call-closed-info">Doorverwezen naar garage</a>
+                <?php else: ?>
+                    <a class="button button--secondary button--large" href="afsluiten.php">Doorverwezen naar garage</a>
+                <?php endif; ?>
+
+                <p class="note note--small">Je kunt een aanvaarde oproep niet annuleren. Alleen de klant kan annuleren, zolang niemand de oproep heeft aangenomen.</p>
             </section>
         </div>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

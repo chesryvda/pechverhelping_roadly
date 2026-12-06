@@ -17,11 +17,11 @@
     min-height: var(--space-12);
     padding: 0 var(--space-4);
     border: var(--border-width-thin) solid var(--color-grey-light);
-    border-radius: 999px; /* volledig rond */
+    border-radius: var(--radius-full);
     background-color: var(--color-white);
     color: var(--color-off-black);
     font-size: var(--fs-label-mobile);
-    line-height: 1.375rem; /* 22px */
+    line-height: var(--lh-label);
     white-space: nowrap;
 }
 

@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+
     <main class="wrapper">
         <section class="form" aria-labelledby="forgot-title">
             <h1 id="forgot-title">Wachtwoord vergeten</h1>
@@ -27,5 +29,7 @@
             <a class="button button--tertiary" href="aanmelden.php">Terug naar aanmelden</a>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

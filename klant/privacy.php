@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacyvoorwaarden - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/components/klant/klant-privacy.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+
     <main class="wrapper">
         <article class="klant-privacy" aria-labelledby="privacy-title">
             <h1 id="privacy-title">Privacyvoorwaarden</h1>
-            <p class="klant-privacy__updated">Laatst bijgewerkt op 02/12/2026.</p>
+            <p class="note note--small">Laatst bijgewerkt op 02/12/2026.</p>
 
             <section class="klant-privacy__section" aria-labelledby="privacy-who">
                 <h2 id="privacy-who">Wie zijn wij?</h2>
@@ -46,5 +47,7 @@
             <a class="button button--secondary klant-privacy__button" href="index.php">Terug</a>
         </article>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

@@ -1,31 +1,9 @@
 /* Gedeelde opbouw van elke admin-pagina: blokken onder elkaar, mobiel eerst.
-   Een formulier op de pagina zet zijn velden en knoppen op dezelfde manier onder elkaar. */
-.admin-page,
-.admin-page__form {
+   Formulierpagina's gebruiken .form (form.css) in plaats van deze opbouw. */
+.admin-page {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-}
-
-/* Blok met een titel (h2) en de velden eronder, bv. "Adres" op de klantdetailpagina */
-.admin-page__section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-
-/* Kleine grijze uitleg, bv. "Bedragen zonder btw." of "150 klanten" */
-.admin-page__note {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-caption);
-    line-height: 1.125rem; /* 18px */
-}
-
-/* Korte uitleg boven een formulier, bv. "Alle velden zijn verplicht." */
-.admin-page__intro {
-    color: var(--color-grey-dark);
-    font-size: var(--fs-label-mobile);
-    line-height: 1.375rem; /* 22px */
 }
 
 /* Een losse knop mag niet de volle breedte van de kolom innemen */
@@ -42,23 +20,10 @@
     .admin-page__action--full-mobile {
         align-self: flex-start;
     }
-
-    /* Smalle kolom in het midden, bv. voor een formulier: 560px op tablet */
-    .admin-page--narrow > * {
-        width: 100%;
-        max-width: 35rem; /* 560px */
-        margin-inline: auto;
-    }
 }
 
 @media (min-width: 1024px) {
-    .admin-page,
-    .admin-page__form,
-    .admin-page__section {
+    .admin-page {
         gap: var(--space-6);
-    }
-
-    .admin-page--narrow > * {
-        max-width: 40rem; /* 640px */
     }
 }

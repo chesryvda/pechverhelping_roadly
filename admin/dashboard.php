@@ -49,7 +49,7 @@ $activeCalls = [
 <body>
     <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
 
-    <main class="wrapper admin-page dashboard">
+    <main class="wrapper admin-page admin-dashboard">
         <h1>Overzicht</h1>
 
         <!-- Filters zijn voorlopig alleen visueel -->
@@ -65,46 +65,46 @@ $activeCalls = [
             <?php endforeach; ?>
         </nav>
 
-        <p class="admin-page__note">Bedragen zonder btw.</p>
+        <p class="note note--small">Bedragen zonder btw.</p>
 
-        <section class="dashboard__kpis" aria-label="Kerncijfers">
+        <section class="admin-dashboard__kpis" aria-label="Kerncijfers">
             <?php foreach ($kpis as $kpi): ?>
-                <article class="admin-card admin-card--kpi">
-                    <h2 class="admin-card__label"><?php echo htmlspecialchars($kpi['label'], ENT_QUOTES, 'UTF-8'); ?></h2>
-                    <p class="admin-card__value"><?php echo htmlspecialchars($kpi['value'], ENT_QUOTES, 'UTF-8'); ?></p>
-                    <p class="admin-card__caption"><?php echo htmlspecialchars($kpi['caption'], ENT_QUOTES, 'UTF-8'); ?></p>
+                <article class="counter-tile counter-tile--kpi">
+                    <h2 class="counter-tile__title"><?php echo htmlspecialchars($kpi['label'], ENT_QUOTES, 'UTF-8'); ?></h2>
+                    <p class="counter-tile__value"><?php echo htmlspecialchars($kpi['value'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="counter-tile__label"><?php echo htmlspecialchars($kpi['caption'], ENT_QUOTES, 'UTF-8'); ?></p>
                 </article>
             <?php endforeach; ?>
         </section>
 
-        <div class="dashboard__panels">
-            <section class="admin-card admin-card--panel">
-                <h2 class="admin-card__title">Oproepen per status</h2>
-                <p class="admin-card__caption">Hoeveel oproepen staan waar? <?php echo $totalCalls; ?> in totaal.</p>
+        <div class="admin-dashboard__panels">
+            <section class="card card--panel">
+                <h2>Oproepen per status</h2>
+                <p class="card__text">Hoeveel oproepen staan waar? <?php echo $totalCalls; ?> in totaal.</p>
 
-                <ul class="dashboard__statuses">
+                <ul class="admin-dashboard__statuses">
                     <?php foreach ($callsPerStatus as $statusRow): ?>
-                        <li class="dashboard__status">
-                            <div class="dashboard__status-head">
+                        <li class="admin-dashboard__status">
+                            <div class="admin-dashboard__status-head">
                                 <span class="badge badge--<?php echo $statusRow['badge']; ?>"><?php echo htmlspecialchars($statusRow['status'], ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span class="dashboard__status-count"><?php echo $statusRow['count']; ?></span>
+                                <span class="admin-dashboard__status-count"><?php echo $statusRow['count']; ?></span>
                             </div>
-                            <progress class="dashboard__bar" value="<?php echo $statusRow['count']; ?>" max="<?php echo $highestStatusCount; ?>" aria-label="<?php echo htmlspecialchars($statusRow['status'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo $statusRow['count']; ?> oproepen</progress>
+                            <progress class="admin-dashboard__bar" value="<?php echo $statusRow['count']; ?>" max="<?php echo $highestStatusCount; ?>" aria-label="<?php echo htmlspecialchars($statusRow['status'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo $statusRow['count']; ?> oproepen</progress>
                         </li>
                     <?php endforeach; ?>
                 </ul>
             </section>
 
-            <section class="admin-card admin-card--panel">
-                <h2 class="admin-card__title">Nu actief</h2>
-                <p class="admin-card__caption">Oproepen die nog niet afgesloten zijn.</p>
+            <section class="card card--panel">
+                <h2>Nu actief</h2>
+                <p class="card__text">Oproepen die nog niet afgesloten zijn.</p>
 
-                <ul class="dashboard__active-list">
+                <ul>
                     <?php foreach ($activeCalls as $call): ?>
-                        <li class="dashboard__active-call">
-                            <div class="dashboard__active-text">
-                                <p class="dashboard__active-title"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <p class="dashboard__active-meta"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?> · verhelper: <?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></p>
+                        <li class="admin-dashboard__active-call">
+                            <div class="admin-dashboard__active-text">
+                                <p class="admin-dashboard__active-title"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                <p class="note note--small"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?> · pechverhelper: <?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></p>
                             </div>
                             <span class="badge badge--<?php echo $call['badge']; ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                         </li>

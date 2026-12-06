@@ -26,12 +26,27 @@
 @import url("components/card.css");
 @import url("components/switch.css");
 @import url("components/badge.css");
-@import url("components/lege-staat.css");
+@import url("components/empty-state.css");
+@import url("components/counter-tile.css");
+
+/* COMPONENTS – KLANT */
+@import url("components/klant/klant-home.css");
+@import url("components/klant/klant-dashboard.css");
+@import url("components/klant/klant-pech-melden.css");
+@import url("components/klant/klant-oproepen.css");
+@import url("components/klant/klant-abonnement.css");
+@import url("components/klant/klant-privacy.css");
+
+/* COMPONENTS – PECHVERHELPER */
+@import url("components/pechverhelper/pechverhelper-inbox.css");
+@import url("components/pechverhelper/pechverhelper-oproep.css");
 
 /* COMPONENTS – ADMIN */
 @import url("components/admin/admin-page.css");
 @import url("components/admin/admin-filter.css");
-@import url("components/admin/admin-kaart.css");
-@import url("components/admin/admin-tabel.css");
-@import url("components/admin/admin-paginering.css");
+@import url("components/admin/admin-table.css");
+@import url("components/admin/admin-pagination.css");
 @import url("components/admin/admin-dashboard.css");
+
+/* UTILITIES */
+@import url("base/utilities.css");

@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+
     <main class="wrapper">
         <section class="form" aria-labelledby="vehicle-title">
             <h1 id="vehicle-title">Voertuig wijzigen</h1>
@@ -49,5 +51,7 @@
             </form>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

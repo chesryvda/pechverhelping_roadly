@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Je abonnement - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/components/klant/klant-abonnement.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
     <main class="wrapper">
         <div class="klant-abonnement">
             <div class="klant-abonnement__main">
@@ -40,5 +41,7 @@
             </div>
         </div>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

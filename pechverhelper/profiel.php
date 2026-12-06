@@ -1,48 +1,54 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later haalt een klasse de gegevens van de aangemelde pechverhelper uit de database.
+$helper = [
+    'name' => 'Kevin Claes',
+    'account' => 'Actief',
+    'accountBadge' => 'actief',
+    'details' => [
+        'Personeelsnummer' => 'V-0142',
+        'Bedrijfs-e-mail' => 'kevin.claes@roadly.be',
+        'Bedrijfstelefoon' => '09 123 45 67',
+        'Werkregio' => '9000',
+    ],
+];
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Roadly | Je profiel</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/pechverhelper/pechverhelper.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
     <main class="wrapper">
-        <section class="pechverhelper-column pechverhelper-profiel">
+        <section class="form form--compact">
             <h1>Je profiel</h1>
 
             <section class="card">
                 <div class="card__header">
-                    <h2 class="card__title">Kevin Claes</h2>
-                    <span class="badge badge--active">Actief</span>
+                    <h2 class="card__title"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></h2>
+                    <span class="badge badge--<?php echo $helper['accountBadge']; ?>"><?php echo htmlspecialchars($helper['account'], ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
                 <dl class="summary">
-                    <div class="summary__row">
-                        <dt class="summary__label">Personeelsnummer</dt>
-                        <dd class="summary__value">V-0142</dd>
-                    </div>
-                    <div class="summary__row">
-                        <dt class="summary__label">Bedrijfs-e-mail</dt>
-                        <dd class="summary__value">kevin.claes@roadly.be</dd>
-                    </div>
-                    <div class="summary__row">
-                        <dt class="summary__label">Bedrijfstelefoon</dt>
-                        <dd class="summary__value">09 123 45 67</dd>
-                    </div>
-                    <div class="summary__row">
-                        <dt class="summary__label">Werkregio</dt>
-                        <dd class="summary__value">9000</dd>
-                    </div>
+                    <?php foreach ($helper['details'] as $label => $value): ?>
+                        <div class="summary__row">
+                            <dt class="summary__label"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></dt>
+                            <dd class="summary__value"><?php echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); ?></dd>
+                        </div>
+                    <?php endforeach; ?>
                 </dl>
             </section>
 
-            <button class="button button--secondary pechverhelper-button-large" type="button">Gegevens aanpassen</button>
+            <button class="button button--secondary button--large" type="button">Gegevens aanpassen</button>
 
-            <form class="pechverhelper-profiel__logout" action="" method="post">
+            <form action="profiel.php" method="post">
                 <button class="button button--tertiary" type="submit" name="action" value="logout">Afmelden</button>
             </form>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

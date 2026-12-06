@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+
     <main class="wrapper">
         <section class="form" aria-labelledby="new-password-title">
             <h1 id="new-password-title">Nieuw wachtwoord kiezen</h1>
@@ -32,5 +34,7 @@
             </form>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

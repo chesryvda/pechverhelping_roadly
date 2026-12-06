@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
     <main class="wrapper">
         <section class="form form--compact" aria-labelledby="profile-title">
             <h1 id="profile-title">Je gegevens</h1>
@@ -105,5 +107,7 @@
             <a class="button button--tertiary" href="aanmelden.php">Afmelden</a>
         </section>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>

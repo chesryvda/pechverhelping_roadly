@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Roadly - Pechverhelping in Vlaanderen</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/components/klant/klant-home.css">
 </head>
 <body>
     <main class="wrapper klant-home">
@@ -68,5 +67,7 @@
 
         <p class="note klant-home__note">In gevaar op de weg? Bel eerst 112.</p>
     </main>
+
+    <!-- Plaats voor de include van de footer -->
 </body>
 </html>
