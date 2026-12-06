@@ -33,7 +33,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
 <body>
     <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
 
-    <main class="wrapper calls">
+    <main class="wrapper admin-page">
         <h1>Oproepen</h1>
 
         <!-- Filters zijn voorlopig alleen visueel -->
@@ -49,9 +49,9 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
                 <h2 class="empty-state__title">Geen geannuleerde oproepen</h2>
                 <p class="empty-state__text">Er zijn geen geannuleerde oproepen. Kies een andere status.</p>
             </div>
-            <a href="#" class="button button--tertiary calls__reset">Filters wissen</a>
+            <a href="#" class="button button--tertiary admin-page__action">Filters wissen</a>
         <?php else: ?>
-            <p class="calls__note">Enkel een opgeloste oproep kost het bedrijf €&nbsp;100.</p>
+            <p class="admin-page__note">Enkel een opgeloste oproep kost het bedrijf €&nbsp;100.</p>
 
             <div class="admin-table">
                 <table class="admin-table__table">

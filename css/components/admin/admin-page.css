@@ -1,0 +1,24 @@
+/* Gedeelde opbouw van elke admin-pagina: blokken onder elkaar, mobiel eerst */
+.admin-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* Kleine grijze uitleg, bv. "Bedragen zonder btw." of "150 klanten" */
+.admin-page__note {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: 1.125rem; /* 18px */
+}
+
+/* Een losse knop mag niet de volle breedte van de kolom innemen */
+.admin-page__action {
+    align-self: flex-start;
+}
+
+@media (min-width: 1024px) {
+    .admin-page {
+        gap: var(--space-6);
+    }
+}

@@ -17,10 +17,9 @@
 @import url("components/lege-staat.css");
 
 /* COMPONENTS – ADMIN */
+@import url("components/admin/admin-page.css");
 @import url("components/admin/admin-filter.css");
 @import url("components/admin/admin-kaart.css");
 @import url("components/admin/admin-tabel.css");
 @import url("components/admin/admin-paginering.css");
 @import url("components/admin/admin-dashboard.css");
-@import url("components/admin/admin-oproepen.css");
-@import url("components/admin/admin-klanten.css");

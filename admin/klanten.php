@@ -30,7 +30,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
 <body>
     <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
 
-    <main class="wrapper customers">
+    <main class="wrapper admin-page">
         <h1>Klanten</h1>
 
         <!-- Hier komt later het opgemaakte inputveld "Zoeken" (placeholder: Naam of nummerplaat). Een ander teamlid bouwt dit component. -->
@@ -42,7 +42,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
             <?php endforeach; ?>
         </nav>
 
-        <p class="customers__note"><?php echo $totalCustomers; ?> klanten</p>
+        <p class="admin-page__note"><?php echo $totalCustomers; ?> klanten</p>
 
         <div class="admin-table">
             <table class="admin-table__table">

@@ -49,7 +49,7 @@ $activeCalls = [
 <body>
     <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
 
-    <main class="wrapper dashboard">
+    <main class="wrapper admin-page dashboard">
         <h1>Overzicht</h1>
 
         <!-- Filters zijn voorlopig alleen visueel -->
@@ -65,7 +65,7 @@ $activeCalls = [
             <?php endforeach; ?>
         </nav>
 
-        <p class="dashboard__note">Bedragen zonder btw.</p>
+        <p class="admin-page__note">Bedragen zonder btw.</p>
 
         <section class="dashboard__kpis" aria-label="Kerncijfers">
             <?php foreach ($kpis as $kpi): ?>
