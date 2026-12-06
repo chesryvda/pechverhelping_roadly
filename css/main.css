@@ -28,6 +28,14 @@
 @import url("components/badge.css");
 @import url("components/lege-staat.css");
 
+/* COMPONENTS – KLANT */
+@import url("components/klant/klant-home.css");
+@import url("components/klant/klant-dashboard.css");
+@import url("components/klant/klant-pech-melden.css");
+@import url("components/klant/klant-oproepen.css");
+@import url("components/klant/klant-abonnement.css");
+@import url("components/klant/klant-privacy.css");
+
 /* COMPONENTS – PECHVERHELPER */
 @import url("components/pechverhelper/pechverhelper-column.css");
 @import url("components/pechverhelper/pechverhelper-button-large.css");
