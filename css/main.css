@@ -14,11 +14,13 @@
 /* COMPONENTS */
 @import url("components/button.css");
 @import url("components/badge.css");
-@import url("components/admin-filter.css");
-@import url("components/admin-kaart.css");
-@import url("components/admin-dashboard.css");
 @import url("components/lege-staat.css");
-@import url("components/admin-tabel.css");
-@import url("components/admin-paginering.css");
-@import url("components/admin-oproepen.css");
-@import url("components/admin-klanten.css");
+
+/* COMPONENTS – ADMIN */
+@import url("components/admin/admin-filter.css");
+@import url("components/admin/admin-kaart.css");
+@import url("components/admin/admin-tabel.css");
+@import url("components/admin/admin-paginering.css");
+@import url("components/admin/admin-dashboard.css");
+@import url("components/admin/admin-oproepen.css");
+@import url("components/admin/admin-klanten.css");
