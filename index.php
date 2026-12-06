@@ -1,14 +1,5 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Roadly | Home</title>
-    <link rel="stylesheet" href="css/main.css">
-</head>
-<body>
-    <main class="wrapper">
-        <!-- Hier komen de verschillende sections -->
-    </main>
-</body>
-</html>
+<?php
+// De startpagina van Roadly is de homepagina van de klant (K00).
+// Wie de hoofdmap opent, gaat meteen naar klant/index.php.
+header('Location: klant/index.php');
+exit;
