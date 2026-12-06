@@ -1,4 +1,9 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later haalt een klasse het e-mailadres op dat bij de link uit de mail hoort.
+// Is de link verlopen, dan stuurt de klasse door naar wachtwoord-vergeten.php (K00g).
+// Na het opslaan gaat de klant naar aanmelden.php met de groene melding (K00i).
+$email = 'sofie.peeters@telenet.be';
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -15,10 +20,11 @@
 
             <div class="alert alert--info" role="status">
                 <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                <p class="alert__text">Kies een nieuw wachtwoord.</p>
+                <p class="alert__text">Kies een nieuw wachtwoord voor <?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>.</p>
             </div>
 
-            <form class="form__fields" action="#" method="post">
+            <!-- Verwerkt nog niets: later slaat een klasse het nieuwe wachtwoord op met password_hash() -->
+            <form class="form__fields" action="nieuw-wachtwoord.php" method="post">
                 <div class="input">
                     <label class="input__label" for="new-password">Nieuw wachtwoord</label>
                     <div class="input__box input__box--password">
