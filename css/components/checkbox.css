@@ -31,7 +31,7 @@
 .checkbox__input:checked {
     border-color: var(--color-blue);
     background-color: var(--color-blue);
-    background-image: url("../../images/icons/check.svg");
+    background-image: url("../../assets/icons/check.svg");
     background-position: center;
     background-repeat: no-repeat;
     background-size: var(--icon-size-checkbox);

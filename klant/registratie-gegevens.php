@@ -68,7 +68,7 @@
                     <div class="input__box input__box--password">
                         <input class="input__control" id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
-                            <img class="input__toggle-icon" src="../images/icons/eye.svg" alt="" width="24" height="24">
+                            <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
                     </div>
                     <p class="input__hint" id="password-hint">Minstens 8 tekens. Plakken en een wachtwoordmanager mogen.</p>

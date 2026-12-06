@@ -12,7 +12,7 @@
             <h1 id="new-password-title">Nieuw wachtwoord kiezen</h1>
 
             <div class="alert alert--info" role="status">
-                <img class="alert__icon" src="../images/icons/alert-info.svg" alt="" width="20" height="20">
+                <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
                 <p class="alert__text">Kies een nieuw wachtwoord voor sofie.peeters@telenet.be.</p>
             </div>
 
@@ -22,7 +22,7 @@
                     <div class="input__box input__box--password">
                         <input class="input__control" id="new-password" name="new_password" type="password" autocomplete="new-password" aria-describedby="new-password-hint" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
-                            <img class="input__toggle-icon" src="../images/icons/eye.svg" alt="" width="24" height="24">
+                            <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
                     </div>
                     <p class="input__hint" id="new-password-hint">Minstens 8 tekens. Plakken en een wachtwoordmanager mogen.</p>

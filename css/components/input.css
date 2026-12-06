@@ -90,7 +90,7 @@
     align-self: stretch;
     padding-right: var(--space-8);
     appearance: none;
-    background-image: url("../../images/icons/chevron-down.svg");
+    background-image: url("../../assets/icons/chevron-down.svg");
     background-position: right center;
     background-repeat: no-repeat;
     background-size: var(--icon-size-lg);
@@ -125,5 +125,5 @@
 }
 
 .input__control--select:disabled {
-    background-image: url("../../images/icons/chevron-down-disabled.svg");
+    background-image: url("../../assets/icons/chevron-down-disabled.svg");
 }
