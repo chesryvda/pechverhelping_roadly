@@ -50,6 +50,15 @@
     text-align: left;
 }
 
+/* Cel met een knop: op mobiel zonder label, knop links onderaan de kaart */
+.admin-table__cell--action {
+    justify-content: flex-start;
+}
+
+.admin-table__cell--action::before {
+    content: none;
+}
+
 /* Titel van de kaart (klant · nummerplaat), alleen op mobiel */
 .admin-table__cell--title {
     font-weight: var(--fw-bold);
@@ -125,6 +134,11 @@
 
     .admin-table__heading--status {
         width: 14.375rem; /* 230px, zoals in Figma */
+    }
+
+    /* Breed genoeg voor de knop "Deactiveren" */
+    .admin-table__heading--action {
+        width: 10rem; /* 160px */
     }
 
     .admin-table__cell {

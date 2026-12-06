@@ -17,6 +17,17 @@
     align-self: flex-start;
 }
 
+/* Hoofdknop van de pagina: op mobiel over de volle breedte */
+.admin-page__action--full-mobile {
+    align-self: stretch;
+}
+
+@media (min-width: 768px) {
+    .admin-page__action--full-mobile {
+        align-self: flex-start;
+    }
+}
+
 @media (min-width: 1024px) {
     .admin-page {
         gap: var(--space-6);

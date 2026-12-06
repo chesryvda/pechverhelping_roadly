@@ -22,7 +22,9 @@
 }
 
 .badge--opgelost,
-.badge--betaald {
+.badge--betaald,
+.badge--actief,
+.badge--beschikbaar {
     background-color: var(--color-green-light);
     color: var(--color-green);
 }
@@ -32,7 +34,9 @@
     color: var(--color-teal);
 }
 
-.badge--geannuleerd {
+.badge--geannuleerd,
+.badge--gedeactiveerd,
+.badge--niet-beschikbaar {
     background-color: var(--color-grey-lighter);
     color: var(--color-grey-darker);
 }
