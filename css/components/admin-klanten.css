@@ -1,0 +1,18 @@
+/* Opbouw van de pagina Klanten: mobiel eerst */
+.customers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.customers__note {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: 1.125rem; /* 18px */
+}
+
+@media (min-width: 1024px) {
+    .customers {
+        gap: var(--space-6);
+    }
+}

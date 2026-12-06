@@ -1,0 +1,95 @@
+<?php
+// Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
+$paymentFilters = [
+    ['label' => 'Alle', 'isActive' => true],
+    ['label' => 'Betaald', 'isActive' => false],
+    ['label' => 'Openstaand', 'isActive' => false],
+    ['label' => 'Te laat', 'isActive' => false],
+];
+
+$totalCustomers = 150;
+
+$customers = [
+    ['name' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'email' => 'sofie.peeters@telenet.be', 'periodEnd' => '13/03/2027', 'calls' => '2 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
+    ['name' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'email' => 'jonas.maes@gmail.com', 'periodEnd' => '04/09/2027', 'calls' => '1 van 3', 'payment' => 'Openstaand', 'badge' => 'openstaand'],
+    ['name' => 'Lotte De Smet', 'licensePlate' => '1-TRV-402', 'email' => 'lotte.desmet@outlook.be', 'periodEnd' => '21/01/2027', 'calls' => '3 + 1 extra', 'payment' => 'Betaald', 'badge' => 'betaald'],
+    ['name' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'email' => 'ahmed.elidrissi@proximus.be', 'periodEnd' => '30/06/2027', 'calls' => '1 van 3', 'payment' => 'Te laat', 'badge' => 'te-laat'],
+    ['name' => 'Emma Janssens', 'licensePlate' => '2-BCD-311', 'email' => 'emma.janssens@telenet.be', 'periodEnd' => '11/02/2027', 'calls' => '0 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
+    ['name' => 'Thomas Wouters', 'licensePlate' => '1-ZRA-560', 'email' => 'thomas.wouters@telenet.be', 'periodEnd' => '07/08/2027', 'calls' => '1 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
+];
+
+$pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious' => false, 'hasNext' => true];
+?><!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadly | Admin klanten</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+
+    <main class="wrapper customers">
+        <h1>Klanten</h1>
+
+        <!-- Hier komt later het opgemaakte inputveld "Zoeken" (placeholder: Naam of nummerplaat). Een ander teamlid bouwt dit component. -->
+
+        <!-- Filters zijn voorlopig alleen visueel -->
+        <nav class="admin-filter" aria-label="Betaling">
+            <?php foreach ($paymentFilters as $filter): ?>
+                <a href="#" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+            <?php endforeach; ?>
+        </nav>
+
+        <p class="customers__note"><?php echo $totalCustomers; ?> klanten</p>
+
+        <div class="admin-table">
+            <table class="admin-table__table">
+                <thead class="admin-table__head">
+                    <tr>
+                        <th class="admin-table__heading" scope="col">Naam</th>
+                        <th class="admin-table__heading" scope="col">Nummerplaat</th>
+                        <th class="admin-table__heading admin-table__heading--hide-tablet" scope="col">E-mail</th>
+                        <th class="admin-table__heading" scope="col">Periode tot</th>
+                        <th class="admin-table__heading" scope="col">Oproepen</th>
+                        <th class="admin-table__heading" scope="col">Betaling</th>
+                    </tr>
+                </thead>
+                <tbody class="admin-table__body">
+                    <?php foreach ($customers as $customer): ?>
+                        <tr class="admin-table__row">
+                            <th class="admin-table__cell admin-table__cell--title" scope="row"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></th>
+                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Nummerplaat"><?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="E-mail"><?php echo htmlspecialchars($customer['email'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="admin-table__cell" data-label="Periode tot"><?php echo htmlspecialchars($customer['periodEnd'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="admin-table__cell" data-label="Oproepen"><?php echo htmlspecialchars($customer['calls'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="admin-table__cell" data-label="Betaling"><span class="badge badge--<?php echo $customer['badge']; ?>"><?php echo htmlspecialchars($customer['payment'], ENT_QUOTES, 'UTF-8'); ?></span></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginering is voorlopig alleen visueel -->
+        <nav class="admin-pagination" aria-label="Paginering">
+            <?php if ($pagination['hasPrevious']): ?>
+                <a href="#" class="button button--secondary">Vorige</a>
+            <?php else: ?>
+                <a class="button button--secondary" role="link" aria-disabled="true">Vorige</a>
+            <?php endif; ?>
+
+            <p class="admin-pagination__count"><?php echo $pagination['from']; ?>–<?php echo $pagination['to']; ?> van <?php echo $pagination['total']; ?></p>
+
+            <?php if ($pagination['hasNext']): ?>
+                <a href="#" class="button button--secondary">Volgende</a>
+            <?php else: ?>
+                <a class="button button--secondary" role="link" aria-disabled="true">Volgende</a>
+            <?php endif; ?>
+        </nav>
+    </main>
+
+    <!-- Plaats voor de include van de footer -->
+</body>
+</html>
