@@ -1,5 +1,7 @@
-/* Gedeelde opbouw van elke admin-pagina: blokken onder elkaar, mobiel eerst */
-.admin-page {
+/* Gedeelde opbouw van elke admin-pagina: blokken onder elkaar, mobiel eerst.
+   Een formulier op de pagina zet zijn velden en knoppen op dezelfde manier onder elkaar. */
+.admin-page,
+.admin-page__form {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -10,6 +12,13 @@
     color: var(--color-grey-dark);
     font-size: var(--fs-caption);
     line-height: 1.125rem; /* 18px */
+}
+
+/* Korte uitleg boven een formulier, bv. "Alle velden zijn verplicht." */
+.admin-page__intro {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-label-mobile);
+    line-height: 1.375rem; /* 22px */
 }
 
 /* Een losse knop mag niet de volle breedte van de kolom innemen */
@@ -26,10 +35,22 @@
     .admin-page__action--full-mobile {
         align-self: flex-start;
     }
+
+    /* Smalle kolom in het midden, bv. voor een formulier: 560px op tablet */
+    .admin-page--narrow > * {
+        width: 100%;
+        max-width: 35rem; /* 560px */
+        margin-inline: auto;
+    }
 }
 
 @media (min-width: 1024px) {
-    .admin-page {
+    .admin-page,
+    .admin-page__form {
         gap: var(--space-6);
+    }
+
+    .admin-page--narrow > * {
+        max-width: 40rem; /* 640px */
     }
 }
