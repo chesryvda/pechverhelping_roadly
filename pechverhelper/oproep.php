@@ -44,7 +44,7 @@
 
                 <section class="card">
                     <h2 class="card__label">Voertuig</h2>
-                    <dl class="summary">
+                    <dl class="summary summary--plain">
                         <div class="summary__row">
                             <dt class="summary__label">Nummerplaat</dt>
                             <dd class="summary__value">1-ABC-234</dd>

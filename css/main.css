@@ -27,6 +27,7 @@
 @import url("components/switch.css");
 @import url("components/badge.css");
 @import url("components/lege-staat.css");
+@import url("components/counter-tile.css");
 
 /* COMPONENTS – KLANT */
 @import url("components/klant/klant-home.css");
@@ -51,3 +52,6 @@
 @import url("components/admin/admin-tabel.css");
 @import url("components/admin/admin-paginering.css");
 @import url("components/admin/admin-dashboard.css");
+
+/* UTILITIES */
+@import url("base/utilities.css");

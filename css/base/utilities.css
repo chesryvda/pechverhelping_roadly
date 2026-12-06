@@ -1,0 +1,14 @@
+/* Hulpklassen: staan als laatste in main.css zodat ze altijd winnen */
+
+/* Onzichtbaar op het scherm, maar een schermlezer leest het wel voor (bv. een h1 die het ontwerp niet toont) */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

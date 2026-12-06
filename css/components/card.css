@@ -21,6 +21,14 @@
     min-height: var(--space-12);
 }
 
+/* Klein grijs label boven de inhoud, bv. "Klant" of "Locatie" */
+.card__label {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-caption);
+}
+
 .card__title {
     color: var(--color-off-black);
     font-size: var(--fs-label-mobile);
