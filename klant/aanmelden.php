@@ -1,4 +1,35 @@
-<!DOCTYPE html>
+<?php
+// Nepdata: later bepaalt de aanmeldklasse de toestand na het versturen van het formulier.
+// Toestanden (Figma):
+//   'leeg'                 K00b eerste keer op de pagina
+//   'fout'                 K00d e-mail of wachtwoord klopt niet
+//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld
+//   'wachtwoord-gewijzigd' K00i de klant heeft net een nieuw wachtwoord gekozen
+$loginState = 'leeg';
+
+// Bij een melding staat het e-mailadres al ingevuld. Het wachtwoord nooit, om veiligheidsredenen.
+$email = '';
+$message = '';
+$messageType = '';
+
+if ($loginState === 'fout') {
+    $email = 'sofie.peeters@telenet.be';
+    $message = 'E-mail of wachtwoord klopt niet. Probeer opnieuw of kies Wachtwoord vergeten.';
+    $messageType = 'error';
+}
+
+if ($loginState === 'sessie-verlopen') {
+    $email = 'sofie.peeters@telenet.be';
+    $message = 'Je was een tijd niet actief en bent veilig afgemeld. Meld je opnieuw aan.';
+    $messageType = 'info';
+}
+
+if ($loginState === 'wachtwoord-gewijzigd') {
+    $email = 'sofie.peeters@telenet.be';
+    $message = 'Je wachtwoord is gewijzigd. Meld je aan met je nieuwe wachtwoord.';
+    $messageType = 'success';
+}
+?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
@@ -13,11 +44,20 @@
         <section class="form" aria-labelledby="login-title">
             <h1 id="login-title">Aanmelden</h1>
 
-            <form class="form__fields" action="#" method="post">
+            <?php if ($message !== ''): ?>
+                <!-- Een fout krijgt role="alert", info en succes krijgen role="status" -->
+                <div class="alert alert--<?php echo $messageType; ?>" role="<?php echo $messageType === 'error' ? 'alert' : 'status'; ?>">
+                    <img class="alert__icon" src="../assets/icons/alert-<?php echo $messageType; ?>.svg" alt="" width="20" height="20">
+                    <p class="alert__text"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
+            <?php endif; ?>
+
+            <!-- Verwerkt nog niets: het aanmelden met een klasse komt later -->
+            <form class="form__fields" action="aanmelden.php" method="post">
                 <div class="input">
                     <label class="input__label" for="email">E-mail</label>
                     <div class="input__box">
-                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" aria-describedby="email-hint" required>
+                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
                     </div>
                     <p class="input__hint" id="email-hint">Het adres waarmee je klant werd.</p>
                 </div>
@@ -38,7 +78,7 @@
 
             <a class="button button--tertiary" href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a>
             <p class="note">Nog geen klant?</p>
-            <a class="button button--tertiary" href="#">Word klant</a>
+            <a class="button button--tertiary" href="registratie-gegevens.php">Word klant</a>
         </section>
     </main>
 
