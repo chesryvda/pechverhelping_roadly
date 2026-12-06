@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Je gegevens - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
-    <link rel="stylesheet" href="../css/components/klant/klant-registratie.css">
 </head>
 <body>
     <main class="wrapper">
@@ -23,7 +22,7 @@
             <p class="note">Alle velden zijn verplicht, tenzij anders vermeld.</p>
 
             <form class="form__fields form__fields--compact" action="registratie-abonnement.php" method="post">
-                <div class="klant-registratie__row klant-registratie__row--stack-mobile">
+                <div class="form__row form__row--stack-mobile">
                     <div class="input">
                         <label class="input__label" for="first-name">Voornaam</label>
                         <div class="input__box">
@@ -76,7 +75,7 @@
 
                 <h2>Adres</h2>
 
-                <div class="klant-registratie__row">
+                <div class="form__row">
                     <div class="input">
                         <label class="input__label" for="street">Straat</label>
                         <div class="input__box">
@@ -84,7 +83,7 @@
                         </div>
                     </div>
 
-                    <div class="input klant-registratie__field-small">
+                    <div class="input form__field-small">
                         <label class="input__label" for="house-number">Huisnummer</label>
                         <div class="input__box">
                             <input class="input__control" id="house-number" name="house_number" type="text" required>
@@ -92,7 +91,7 @@
                     </div>
                 </div>
 
-                <div class="klant-registratie__row">
+                <div class="form__row">
                     <div class="input">
                         <label class="input__label" for="postal-code">Postcode</label>
                         <div class="input__box">
