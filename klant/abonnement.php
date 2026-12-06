@@ -30,7 +30,7 @@
                         <h2 class="card__title" id="vehicle-title">Je voertuig</h2>
                     </div>
                     <dl class="summary summary--plain"></dl>
-                    <a class="button button--secondary" href="#">Nummerplaat wijzigen</a>
+                    <a class="button button--secondary" href="voertuig-wijzigen.php">Nummerplaat wijzigen</a>
                 </section>
 
                 <section class="klant-abonnement__invoices" aria-labelledby="invoices-title">
