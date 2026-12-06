@@ -1,0 +1,49 @@
+/* Pechknop */
+.emergency-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--size-emergency-button);
+    padding: var(--space-2) var(--space-4);
+    border: var(--border-width-thin) solid transparent;
+    border-radius: var(--radius-md);
+    background-color: var(--color-blue);
+    color: var(--color-white);
+    font-size: var(--fs-button-emergency);
+    font-weight: var(--fw-button);
+    line-height: var(--lh-button-emergency);
+    cursor: pointer;
+}
+
+.emergency-button__icon {
+    flex-shrink: 0;
+    width: var(--icon-size-lg);
+    height: var(--icon-size-lg);
+}
+
+/* Hover */
+.emergency-button:hover {
+    background-color: var(--color-blue-dark);
+}
+
+/* Focus */
+.emergency-button:focus-visible {
+    outline: var(--border-width-focus) solid var(--color-off-black);
+    outline-offset: calc(-1 * var(--border-width-focus));
+}
+
+.emergency-button:active {
+    transform: scale(0.98);
+}
+
+/* Disabled */
+.emergency-button:disabled,
+.emergency-button[aria-disabled="true"] {
+    border-color: var(--color-grey-light);
+    background-color: transparent;
+    color: var(--color-grey-dark);
+    cursor: not-allowed;
+    transform: none;
+}

@@ -1,0 +1,53 @@
+/* Schakelaar */
+.switch {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--size-switch-width);
+    height: var(--size-switch-height);
+    margin: 0;
+    border: var(--border-width) solid var(--color-grey);
+    border-radius: var(--radius-full);
+    background-color: var(--color-grey-lighter);
+    appearance: none;
+    cursor: pointer;
+}
+
+.switch::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: var(--border-width);
+    width: var(--size-switch-knob);
+    height: var(--size-switch-knob);
+    border-radius: 50%;
+    background-color: var(--color-grey-dark);
+    transform: translateY(-50%);
+}
+
+/* Aan */
+.switch:checked {
+    border-color: var(--color-blue);
+    background-color: var(--color-blue);
+}
+
+.switch:checked::before {
+    left: calc(100% - var(--size-switch-knob) - var(--border-width));
+    background-color: var(--color-white);
+}
+
+/* Focus */
+.switch:focus-visible {
+    outline: var(--border-width-focus) solid var(--color-off-black);
+    outline-offset: 0;
+}
+
+/* Disabled */
+.switch:disabled {
+    border-color: var(--color-grey-light);
+    background-color: var(--color-grey-lightest);
+    cursor: not-allowed;
+}
+
+.switch:disabled::before {
+    background-color: var(--color-grey-light);
+}

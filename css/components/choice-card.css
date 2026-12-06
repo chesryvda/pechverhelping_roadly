@@ -1,0 +1,83 @@
+/* Keuzekaart */
+.choice-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--size-choice-card);
+    padding: var(--space-4);
+    border: var(--border-width-thin) solid var(--color-grey);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-white);
+    color: var(--color-off-black);
+    cursor: pointer;
+}
+
+.choice-card__input {
+    flex-shrink: 0;
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+    margin: 0;
+    border: var(--border-width-strong) solid var(--color-grey);
+    border-radius: 50%;
+    background-color: var(--color-white);
+    appearance: none;
+    cursor: inherit;
+}
+
+.choice-card__input:focus-visible {
+    outline: none;
+}
+
+.choice-card__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    min-width: 0;
+}
+
+.choice-card__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-label);
+}
+
+.choice-card__text {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}
+
+/* Geselecteerd */
+.choice-card:has(.choice-card__input:checked) {
+    border-color: var(--color-blue);
+    box-shadow: inset 0 0 0 var(--border-width-thin) var(--color-blue);
+    background-color: var(--color-blue-light);
+}
+
+.choice-card__input:checked {
+    border: var(--border-width-heavy) solid var(--color-blue);
+}
+
+/* Focus */
+.choice-card:has(.choice-card__input:focus-visible) {
+    border-color: var(--color-off-black);
+    box-shadow: inset 0 0 0 calc(var(--border-width-focus) - var(--border-width-thin)) var(--color-off-black);
+}
+
+/* Disabled */
+.choice-card--disabled {
+    border-color: var(--color-grey-light);
+    background-color: var(--color-grey-lightest);
+    color: var(--color-grey-dark);
+    cursor: not-allowed;
+}
+
+.choice-card__input:disabled {
+    border: var(--border-width) solid var(--color-grey-light);
+}

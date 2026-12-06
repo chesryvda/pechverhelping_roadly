@@ -1,0 +1,30 @@
+/* Abonnement */
+.klant-abonnement,
+.klant-abonnement__main,
+.klant-abonnement__aside,
+.klant-abonnement__invoices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.klant-abonnement {
+    width: 100%;
+    margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+    .klant-abonnement {
+        max-width: var(--width-form-tablet);
+    }
+}
+
+@media (min-width: 1024px) {
+    .klant-abonnement {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        column-gap: var(--space-12);
+        max-width: none;
+    }
+}
