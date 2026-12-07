@@ -1,4 +1,9 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'klant';
+// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
+$headerType = 'main';
+
 // Nepdata: later haalt een klasse het abonnement, het voertuig en de facturen uit de database.
 // Toestanden (Figma):
 //   'beheren'               K11  gewone toestand, verlenging staat aan
@@ -79,9 +84,9 @@ $vehicleRows = [
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <div class="klant-abonnement">
             <div class="klant-abonnement__main">
                 <h1>Je abonnement</h1>
@@ -177,6 +182,6 @@ $vehicleRows = [
         </dialog>
     <?php endif; ?>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

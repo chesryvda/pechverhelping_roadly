@@ -1,3 +1,11 @@
+<?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'klant';
+// Kop van deze pagina: homepage: logo en Aanmelden
+$headerType = 'public';
+// Homepage: Figma toont de footer hier ook op mobiel en tablet
+$footerIsAlwaysVisible = true;
+?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -7,9 +15,9 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (met Aanmelden, zonder navigatie, want je bent nog niet aangemeld) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper klant-home">
+    <main id="main" tabindex="-1" class="wrapper klant-home">
         <section class="klant-home__intro" aria-labelledby="home-title">
             <h1 id="home-title">Pechverhelping in Vlaanderen voor € 242 per jaar</h1>
             <p>Sta je stil met je auto? Met één knop meld je pech en een pechverhelper uit je regio komt naar je toe.</p>
@@ -70,6 +78,6 @@
         <p class="note klant-home__note">In gevaar op de weg? Bel eerst 112.</p>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

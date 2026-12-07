@@ -1,4 +1,9 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'pechverhelper';
+// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
+$headerType = 'main';
+
 // Nepdata: later haalt een klasse de lopende oproep van de aangemelde pechverhelper uit de database.
 // Klant en voertuig ziet alleen de pechverhelper die de oproep accepteerde.
 $call = [
@@ -32,9 +37,9 @@ $callClosed = false;
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <div class="pechverhelper-oproep">
             <section class="pechverhelper-oproep__details">
                 <?php if ($callClosed): ?>
@@ -118,6 +123,6 @@ $callClosed = false;
         </div>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,4 +1,11 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'klant';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Aanmelden';
+$headerBackPage = 'index.php';
+
 // Nepdata: later bepaalt de aanmeldklasse de toestand na het versturen van het formulier.
 // Toestanden (Figma):
 //   'leeg'                 K00b eerste keer op de pagina
@@ -38,9 +45,9 @@ if ($loginState === 'wachtwoord-gewijzigd') {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form" aria-labelledby="login-title">
             <h1 id="login-title">Aanmelden</h1>
 
@@ -82,6 +89,6 @@ if ($loginState === 'wachtwoord-gewijzigd') {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

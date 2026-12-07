@@ -1,4 +1,11 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'klant';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Word klant';
+$headerBackPage = 'registratie-abonnement.php';
+
 // Nepdata: later berekent een klasse het bedrag en bepaalt ze de toestand na de betaling.
 // Toestanden (Figma):
 //   'leeg'              K03  eerste keer op de pagina
@@ -43,9 +50,9 @@ if ($paymentState === 'niet-ontvangen') {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact" aria-labelledby="payment-title">
             <div class="progress">
                 <p class="progress__label">Stap 3 van 3</p>
@@ -123,6 +130,6 @@ if ($paymentState === 'niet-ontvangen') {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

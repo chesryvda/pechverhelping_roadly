@@ -1,4 +1,11 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'klant';
+// Kop van deze pagina: Terug en een titel, op desktop met de topnavigatie erboven
+$headerType = 'main-sub';
+$headerTitle = 'Pech melden';
+$headerBackPage = 'dashboard.php';
+
 // Nepdata: later zoekt het toestel de locatie (navigator.geolocation) en maakt een klasse de oproep aan.
 // Toestanden (Figma):
 //   'formulier'             K05  de locatie is automatisch gevonden
@@ -46,9 +53,9 @@ $showOffline = $reportState === 'geen-verbinding';
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk; op desktop ook de topnavigatie (geen tabbalk, zodat de klant zich op de melding focust) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <?php if ($showOffline): ?>
             <!-- K05b: de ingevulde gegevens blijven later bewaard en worden opnieuw verstuurd -->
             <section class="form" aria-labelledby="offline-title">
@@ -151,6 +158,6 @@ $showOffline = $reportState === 'geen-verbinding';
         <?php endif; ?>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

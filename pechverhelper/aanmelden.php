@@ -1,4 +1,9 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'pechverhelper';
+// Kop van deze pagina: aanmelden: logo en de rol
+$headerType = 'login';
+
 // Nepdata: later bepaalt de aanmeldklasse de toestand na het versturen van het formulier.
 // Toestanden (Figma):
 //   'leeg'                V01  eerste keer op de pagina
@@ -34,9 +39,9 @@ if ($loginState === 'firstlogin-gebruikt') {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact">
             <h1>Aanmelden als pechverhelper</h1>
 
@@ -74,6 +79,6 @@ if ($loginState === 'firstlogin-gebruikt') {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

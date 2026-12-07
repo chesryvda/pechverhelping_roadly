@@ -1,4 +1,11 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'klant';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Voertuig wijzigen';
+$headerBackPage = 'abonnement.php';
+
 // Nepdata: later controleert een klasse of de nummerplaat nog vrij is en slaat ze het voertuig op.
 // Toestanden:
 //   'leeg'       eerste keer op de pagina, de velden zijn leeg (niet in Figma)
@@ -38,9 +45,9 @@ if ($vehicleState === 'in-gebruik') {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form" aria-labelledby="vehicle-title">
             <h1 id="vehicle-title">Voertuig wijzigen</h1>
 
@@ -102,6 +109,6 @@ if ($vehicleState === 'in-gebruik') {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

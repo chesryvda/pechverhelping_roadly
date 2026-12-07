@@ -1,4 +1,9 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'admin';
+// Kop van deze pagina: aanmelden: logo en de rol
+$headerType = 'login';
+
 // Nepdata: later zet de aanmeldklasse dit op true als e-mail of wachtwoord niet klopt.
 $loginFailed = false;
 // $loginFailed = true; // Haal // weg om de foutstaat A01b te zien
@@ -18,9 +23,9 @@ if ($loginFailed) {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder admin-navigatie, want je bent nog niet aangemeld) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form" aria-labelledby="login-title">
             <h1 id="login-title">Aanmelden als beheerder</h1>
 
@@ -57,6 +62,6 @@ if ($loginFailed) {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

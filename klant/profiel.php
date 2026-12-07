@@ -1,4 +1,9 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'klant';
+// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
+$headerType = 'main';
+
 // Nepdata: later haalt een klasse de gegevens van de aangemelde klant uit de database en slaat ze wijzigingen op.
 $isSaved = false;
 // $isSaved = true; // Haal // weg om de bevestiging K12b te zien
@@ -25,9 +30,9 @@ $customer = [
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact" aria-labelledby="profile-title">
             <h1 id="profile-title">Je gegevens</h1>
 
@@ -135,6 +140,6 @@ $customer = [
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,4 +1,9 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'admin';
+// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
+$headerType = 'main';
+
 // Nepdata: later zet de klasse dit op true als het bedrijfs-e-mailadres al bestaat.
 $emailInUse = false;
 // $emailInUse = true; // Haal // weg om de foutstaat A06b te zien
@@ -18,9 +23,9 @@ if ($emailInUse) {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form" aria-labelledby="add-helper-title">
             <h1 id="add-helper-title">Pechverhelper toevoegen</h1>
             <p class="note">Alle velden zijn verplicht.</p>
@@ -86,6 +91,6 @@ if ($emailInUse) {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,3 +1,11 @@
+<?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'pechverhelper';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Eerste aanmelding';
+$headerBackPage = 'nieuw-wachtwoord.php';
+?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -7,9 +15,9 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact">
             <div class="progress">
                 <p class="progress__label">Stap 2 van 2</p>
@@ -49,6 +57,6 @@
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

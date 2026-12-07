@@ -1,3 +1,11 @@
+<?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'klant';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Privacy';
+$headerBackPage = 'index.php';
+?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -7,9 +15,9 @@
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <article class="klant-privacy" aria-labelledby="privacy-title">
             <h1 id="privacy-title">Privacyvoorwaarden</h1>
             <p class="note note--small">Laatst bijgewerkt op 02/12/2026.</p>
@@ -48,6 +56,6 @@
         </article>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

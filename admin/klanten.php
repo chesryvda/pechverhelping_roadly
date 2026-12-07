@@ -1,4 +1,9 @@
 <?php
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'admin';
+// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
+$headerType = 'main';
+
 // Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
 $paymentFilters = [
     ['label' => 'Alle', 'isActive' => true],
@@ -28,9 +33,9 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper admin-page">
+    <main id="main" tabindex="-1" class="wrapper admin-page">
         <h1>Klanten</h1>
 
         <!-- Zoeken werkt nog niet: later filtert een klasse de klanten op naam of nummerplaat. Enter verstuurt het formulier. -->
@@ -99,6 +104,6 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
         </nav>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>
