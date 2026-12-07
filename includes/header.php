@@ -19,7 +19,7 @@ $header = new Header(
 
 <header class="site-header">
     <?php if ($header->showsPublicBar()): ?>
-        <div class="app-bar">
+        <div class="app-bar app-bar--public">
             <div class="app-bar__inner">
                 <a class="app-bar__logo-link" href="<?php echo htmlspecialchars($header->getPublicHomeUrl(), ENT_QUOTES, 'UTF-8'); ?>">
                     <img class="app-bar__logo" src="<?php echo htmlspecialchars($header->getLogoUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly home" width="113" height="32">
@@ -108,7 +108,13 @@ $header = new Header(
                            href="<?php echo htmlspecialchars($link['url'], ENT_QUOTES, 'UTF-8'); ?>"
                            <?php if ($link['isCurrentPage']): ?>aria-current="page"<?php elseif ($link['isActive']): ?>aria-current="true"<?php endif; ?>>
                             <?php echo $link['icon']; // Niet escapen: SVG-code uit onze eigen map assets/icons, geen invoer van een gebruiker ?>
-                            <span class="tab-bar__label"><?php echo htmlspecialchars($link['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <?php if ($link['shortLabel'] !== $link['label']): ?>
+                                <!-- Kort label op het scherm, het volledige label voor schermlezers -->
+                                <span class="tab-bar__label" aria-hidden="true"><?php echo htmlspecialchars($link['shortLabel'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="visually-hidden"><?php echo htmlspecialchars($link['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <?php else: ?>
+                                <span class="tab-bar__label"><?php echo htmlspecialchars($link['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <?php endif; ?>
                         </a>
                     </li>
                 <?php endforeach; ?>

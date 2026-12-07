@@ -251,6 +251,28 @@ body:has(.tab-bar) {
     outline-offset: calc(-1 * var(--border-width-focus));
 }
 
+/* Zelfde zijmarge als .wrapper, zodat logo en acties gelijk staan met de inhoud (Figma tablet: 32px) */
+@media (min-width: 577px) {
+    .app-bar__inner,
+    .sub-bar__inner {
+        padding-inline: var(--space-8);
+    }
+}
+
+@media (min-width: 769px) {
+    .app-bar__inner,
+    .sub-bar__inner {
+        padding-inline: var(--space-12);
+    }
+}
+
+@media (min-width: 993px) {
+    .app-bar__inner,
+    .sub-bar__inner {
+        padding-inline: var(--space-16);
+    }
+}
+
 @media (min-width: 1024px) {
     .app-bar--mobile-only,
     .tab-bar {
@@ -284,6 +306,20 @@ body:has(.tab-bar) {
     .header-badge,
     .sub-bar__title {
         font-size: var(--fs-label-desktop);
+    }
+
+    /* Desktop: logo even groot als in de topnavigatie en de balk even hoog (Figma: Appbalk Hoofd desktop) */
+    .app-bar__logo {
+        height: 2rem; /* 32px */
+    }
+
+    .app-bar__inner {
+        min-height: 4.5rem; /* 72px */
+    }
+
+    /* Publieke header is lager (Figma: Header publiek, 56px) */
+    .app-bar--public .app-bar__inner {
+        min-height: 3.5rem; /* 56px */
     }
 }
 

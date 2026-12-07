@@ -26,8 +26,14 @@ class Navigation
             'dashboard' => ['Dashboard', 'dashboard.php', 'layout-dashboard'],
             'oproepen' => ['Oproepen', 'oproepen.php', 'list-details'],
             'klanten' => ['Klanten', 'klanten.php', 'users'],
-            'verhelpers' => ['Verhelpers', 'pechverhelpers.php', 'truck'],
+            'verhelpers' => ['Pechverhelpers', 'pechverhelpers.php', 'truck'],
         ],
+    ];
+
+    // Kortere labels voor de tabbalk, waar 4 items naast elkaar op 360px moeten passen (zoals in Figma).
+    // Een schermlezer leest nog altijd het volledige label voor.
+    private const SHORT_LABELS = [
+        'Pechverhelpers' => 'Verhelpers',
     ];
 
     // Pagina's die niet zelf in het menu staan, maar wel bij een sectie horen
@@ -61,7 +67,7 @@ class Navigation
         $this->currentPage = $currentPage;
     }
 
-    // Geeft per link: label, url, icon (SVG-code), isActive (sectie) en isCurrentPage (precies deze pagina)
+    // Geeft per link: label, shortLabel (tabbalk), url, icon (SVG-code), isActive (sectie) en isCurrentPage (precies deze pagina)
     public function getLinks(): array
     {
         $activeSection = $this->getActiveSection();
@@ -70,6 +76,7 @@ class Navigation
         foreach (self::LINKS[$this->role] as $section => [$label, $page, $icon]) {
             $links[] = [
                 'label' => $label,
+                'shortLabel' => self::SHORT_LABELS[$label] ?? $label,
                 'url' => $this->getPageUrl($page),
                 'icon' => $this->getIconSvg($icon),
                 'isActive' => $section === $activeSection,
