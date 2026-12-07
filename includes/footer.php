@@ -3,7 +3,7 @@
 //   $role = 'klant';                  // of 'pechverhelper' of 'admin'
 //   $footerIsAlwaysVisible = true;    // optioneel, alleen op de homepage
 //   include __DIR__ . '/../includes/footer.php';
-require_once __DIR__ . '/../classes/Footer.php';
+require_once __DIR__ . '/../classes/View/Footer.php';
 
 $footer = new Footer($role ?? '', $footerIsAlwaysVisible ?? false);
 ?>

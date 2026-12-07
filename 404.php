@@ -2,8 +2,8 @@
 // Algemene 404: Apache toont deze pagina voor elk adres dat niet bestaat (zie .htaccess).
 // Staat niet in Figma: zelfde opbouw als K99 (klant/fout.php), maar voor iedereen.
 // We weten niet wie de bezoeker is, daarom de publieke header (logo en Aanmelden).
-require_once __DIR__ . '/classes/SitePath.php';
-require_once __DIR__ . '/classes/RoadlyContact.php';
+require_once __DIR__ . '/classes/View/SitePath.php';
+require_once __DIR__ . '/classes/View/RoadlyContact.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';

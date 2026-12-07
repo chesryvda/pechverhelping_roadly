@@ -103,7 +103,7 @@ class Navigation
     // de tekstkleur van de link over (blauw als actief, grijs als niet actief)
     private function getIconSvg(string $icon): string
     {
-        $iconPath = __DIR__ . '/../assets/icons/nav-' . $icon . '.svg';
+        $iconPath = __DIR__ . '/../../assets/icons/nav-' . $icon . '.svg';
 
         return is_file($iconPath) ? file_get_contents($iconPath) : '';
     }

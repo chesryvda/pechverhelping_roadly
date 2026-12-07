@@ -13,7 +13,7 @@ class SitePath
     // We halen de map van de webserver (htdocs) van de projectmap af.
     private static function getBasePath(): string
     {
-        $projectRoot = str_replace('\\', '/', realpath(__DIR__ . '/..'));
+        $projectRoot = str_replace('\\', '/', realpath(__DIR__ . '/../..'));
         $documentRoot = rtrim(str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
 
         // Geen webservermap gevonden: nooit een schijfpad zoals 'C:/xampp/...' in een link zetten.

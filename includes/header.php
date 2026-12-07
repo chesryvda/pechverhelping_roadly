@@ -5,7 +5,7 @@
 //   $headerTitle = 'Pech melden';            // alleen bij 'sub' en 'main-sub'
 //   $headerBackPage = 'dashboard.php';       // alleen bij 'sub' en 'main-sub'
 //   include __DIR__ . '/../includes/header.php';
-require_once __DIR__ . '/../classes/Header.php';
+require_once __DIR__ . '/../classes/View/Header.php';
 
 $header = new Header(
     $role ?? '',
