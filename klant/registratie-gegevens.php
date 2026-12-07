@@ -57,7 +57,7 @@ if ($hasErrors) {
             <?php if (!empty($errors)): ?>
                 <div class="alert alert--error" role="alert">
                     <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
-                    <p class="alert__text">Controleer de <?php echo count($errors); ?> velden met een fout.</p>
+                    <p class="alert__text">Controleer de <?php echo htmlspecialchars(count($errors), ENT_QUOTES, 'UTF-8'); ?> velden met een fout.</p>
                 </div>
             <?php endif; ?>
 

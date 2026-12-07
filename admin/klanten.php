@@ -55,7 +55,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
             <?php endforeach; ?>
         </nav>
 
-        <p class="note note--small"><?php echo $totalCustomers; ?> klanten</p>
+        <p class="note note--small"><?php echo htmlspecialchars($totalCustomers, ENT_QUOTES, 'UTF-8'); ?> klanten</p>
 
         <div class="admin-table">
             <table class="admin-table__table">
@@ -79,7 +79,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
                             <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="E-mail"><?php echo htmlspecialchars($customer['email'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Periode tot"><?php echo htmlspecialchars($customer['periodEnd'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Oproepen"><?php echo htmlspecialchars($customer['calls'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="admin-table__cell" data-label="Betaling"><span class="badge badge--<?php echo $customer['badge']; ?>"><?php echo htmlspecialchars($customer['payment'], ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td class="admin-table__cell" data-label="Betaling"><span class="badge badge--<?php echo htmlspecialchars($customer['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($customer['payment'], ENT_QUOTES, 'UTF-8'); ?></span></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -94,7 +94,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
                 <a class="button button--secondary" role="link" aria-disabled="true">Vorige</a>
             <?php endif; ?>
 
-            <p class="admin-pagination__count"><?php echo $pagination['from']; ?>–<?php echo $pagination['to']; ?> van <?php echo $pagination['total']; ?></p>
+            <p class="admin-pagination__count"><?php echo htmlspecialchars($pagination['from'], ENT_QUOTES, 'UTF-8'); ?>–<?php echo htmlspecialchars($pagination['to'], ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($pagination['total'], ENT_QUOTES, 'UTF-8'); ?></p>
 
             <?php if ($pagination['hasNext']): ?>
                 <a href="#" class="button button--secondary">Volgende</a>

@@ -34,7 +34,7 @@ $helper = [
             <section class="card">
                 <div class="card__header">
                     <h2 class="card__title"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></h2>
-                    <span class="badge badge--<?php echo $helper['accountBadge']; ?>"><?php echo htmlspecialchars($helper['account'], ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="badge badge--<?php echo htmlspecialchars($helper['accountBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($helper['account'], ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
                 <dl class="summary">
                     <?php foreach ($helper['details'] as $label => $value): ?>

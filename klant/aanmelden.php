@@ -53,8 +53,8 @@ if ($loginState === 'wachtwoord-gewijzigd') {
 
             <?php if ($message !== ''): ?>
                 <!-- Een fout krijgt role="alert", info en succes krijgen role="status" -->
-                <div class="alert alert--<?php echo $messageType; ?>" role="<?php echo $messageType === 'error' ? 'alert' : 'status'; ?>">
-                    <img class="alert__icon" src="../assets/icons/alert-<?php echo $messageType; ?>.svg" alt="" width="20" height="20">
+                <div class="alert alert--<?php echo htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>" role="<?php echo $messageType === 'error' ? 'alert' : 'status'; ?>">
+                    <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
                     <p class="alert__text"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             <?php endif; ?>

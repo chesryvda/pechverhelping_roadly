@@ -85,16 +85,16 @@ $activeCalls = [
         <div class="admin-dashboard__panels">
             <section class="card card--panel">
                 <h2>Oproepen per status</h2>
-                <p class="card__text">Hoeveel oproepen staan waar? <?php echo $totalCalls; ?> in totaal.</p>
+                <p class="card__text">Hoeveel oproepen staan waar? <?php echo htmlspecialchars($totalCalls, ENT_QUOTES, 'UTF-8'); ?> in totaal.</p>
 
                 <ul class="admin-dashboard__statuses">
                     <?php foreach ($callsPerStatus as $statusRow): ?>
                         <li class="admin-dashboard__status">
                             <div class="admin-dashboard__status-head">
-                                <span class="badge badge--<?php echo $statusRow['badge']; ?>"><?php echo htmlspecialchars($statusRow['status'], ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span class="admin-dashboard__status-count"><?php echo $statusRow['count']; ?></span>
+                                <span class="badge badge--<?php echo htmlspecialchars($statusRow['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($statusRow['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="admin-dashboard__status-count"><?php echo htmlspecialchars($statusRow['count'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </div>
-                            <progress class="admin-dashboard__bar" value="<?php echo $statusRow['count']; ?>" max="<?php echo $highestStatusCount; ?>" aria-label="<?php echo htmlspecialchars($statusRow['status'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo $statusRow['count']; ?> oproepen</progress>
+                            <progress class="admin-dashboard__bar" value="<?php echo htmlspecialchars($statusRow['count'], ENT_QUOTES, 'UTF-8'); ?>" max="<?php echo htmlspecialchars($highestStatusCount, ENT_QUOTES, 'UTF-8'); ?>" aria-label="<?php echo htmlspecialchars($statusRow['status'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($statusRow['count'], ENT_QUOTES, 'UTF-8'); ?> oproepen</progress>
                         </li>
                     <?php endforeach; ?>
                 </ul>
@@ -111,7 +111,7 @@ $activeCalls = [
                                 <p class="admin-dashboard__active-title"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></p>
                                 <p class="note note--small"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?> · pechverhelper: <?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></p>
                             </div>
-                            <span class="badge badge--<?php echo $call['badge']; ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                         </li>
                     <?php endforeach; ?>
                 </ul>

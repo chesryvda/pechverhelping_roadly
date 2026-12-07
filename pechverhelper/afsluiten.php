@@ -43,7 +43,7 @@ $callsIncluded = 3;
                     <p class="input__hint" id="garage-help">De klant ziet dit in zijn historiek.</p>
                 </div>
 
-                <p class="note note--small">Deze oproep telt voor de klant als <?php echo $callNumber; ?> van <?php echo $callsIncluded; ?> in de periode.</p>
+                <p class="note note--small">Deze oproep telt voor de klant als <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($callsIncluded, ENT_QUOTES, 'UTF-8'); ?> in de periode.</p>
                 <button class="button button--primary button--large" type="submit">Dossier afsluiten</button>
             </form>
 

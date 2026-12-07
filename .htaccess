@@ -1,0 +1,4 @@
+# Elk adres dat niet bestaat toont onze eigen 404-pagina in plaats van die van Apache.
+# Het pad moet beginnen vanaf htdocs. Dit klopt als je het project installeert zoals in de README
+# (htdocs/pechverhelping_roadly). Staat het project in een andere map, pas dan dit pad aan.
+ErrorDocument 404 /pechverhelping_roadly/404.php

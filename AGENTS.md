@@ -3,18 +3,64 @@
 ## Over dit project
 - Dit is een beginnersproject in PHP dat door studenten wordt gebouwd met gewone PHP en MySQL, en zonder frameworks tenzij iemand anders aangeeft.
 - De gebruiker is een beginner die OOP en een werkwijze met AI leert. Leg in eenvoudige taal uit wat je verandert en waarom. Werk liever in kleine stappen dan met grote herschrijvingen. Pas alleen bestanden aan die bij het issue horen.
+- Functionaliteit, prijzen en regels staan in [PRD.md](PRD.md).
+- Het ontwerp staat in Figma: https://www.figma.com/design/EfATRyyyWXhL1sEAYd0qaw/Pechverhelping_Roadly
+
+## Testaccounts
+Deze accounts werken pas zodra de database en het aanmelden gebouwd zijn. Gebruik ze dan als seed-data.
+
+| Rol | E-mail | Wachtwoord |
+|-----|--------|------------|
+| Medewerker (admin) | admin@admin.com | Admin |
+| Klant | user@user.com | User |
+| Pechverhelper | helper@helper.com | Helper |
 
 ## Codestijl
 - Geef variabelen en functies namen waaruit hun doel duidelijk blijkt.
 - Zet alleen een commentaar bij logica die moeilijk te volgen is, en hou het kort.
 - Scheid PHP-logica zo veel als praktisch mogelijk is van HTML-uitvoer.
 
+### Taal
+- Code is Engels: variabelen, array-sleutels, tabellen en kolommen.
+- Inhoud is Nederlands: wat de gebruiker te zien krijgt.
+- Tabellen en kolommen in `snake_case` (`first_name`), PHP in `camelCase` (`firstName`). Zet de namen op één plek om, in de klasse, en niet in elke pagina.
+
 ## Database
 - Ontwerp tabellen met normalisatie in gedachten (1NF, 2NF en 3NF).
 - Als een tabel te veel kolommen krijgt, verdeel je die in kleinere tabellen die via foreign keys met elkaar verbonden zijn.
-- Geef alles duidelijke en consistente namen, bijvoorbeeld in `snake_case`. Enkelvoud of meervoud maakt niet uit, zolang je één keuze maakt en die aanhoudt.
+- Geef alles duidelijke en consistente namen in `snake_case` (zie Taal). Enkelvoud of meervoud maakt niet uit, zolang je één keuze maakt en die aanhoudt.
 - Elke tabel heeft een primary key.
 - Definieer altijd een foreign key wanneer tabellen aan elkaar gerelateerd zijn.
+
+### Database instellen
+- Database en tabellen in `utf8mb4` met collation `utf8mb4_unicode_ci`, anders gaan "België", "één" en "€" stuk.
+- PDO-verbinding met `charset=utf8mb4`, bv. `mysql:host=localhost;dbname=roadly;charset=utf8mb4`.
+- Zet bovenaan `date_default_timezone_set('Europe/Brussels');`.
+
+### Gegevens, geen zinnen
+| In de nepdata | In de database |
+|---------------|----------------|
+| `'14/03/2026 tot 13/03/2027'` | `start_date` en `end_date` als `DATE` |
+| `"€\u{00A0}242,00"` | `price_cents` als `INT` (24200) of `DECIMAL(10,2)`, nooit `FLOAT` |
+| `'2 van 3 gebruikt'` | niet opslaan, tellen met `COUNT(*)` |
+| btw-bedrag | niet opslaan, berekenen uit de prijs zonder btw |
+| telefoonnummer | `VARCHAR` in de vorm `+32478123456` (geen getal, anders verdwijnt de 0) |
+
+Datums (dd/mm/jjjj) en bedragen (€ met vaste spatie) maak je op in één hulpmethode, niet op elke pagina.
+
+### Statussen
+- Een status in de database is een korte, vaste code, gelijk aan de badge-klasse: `onderweg`, `opgelost`, `garage`, `geannuleerd`…
+- Het Nederlandse label ("Doorverwezen naar garage") staat op één plek in een klasse, bv. `getStatusLabel()`.
+
+## Van nepdata naar database (tijdelijk)
+Deze sectie is tijdelijk: ze legt alleen uit hoe we de database en de klassen moeten bouwen. Schrap ze zodra de pagina's echte gegevens gebruiken.
+
+- De pagina's van klant, pechverhelper en admin gebruiken nu nepdata: PHP-arrays en een toestandsvariabele bovenaan elke pagina. Zoek in het project op `Nepdata` om alle plaatsen te vinden waar later een klasse de gegevens levert.
+- Paginatoestanden zoals `$dashboardState` zijn geen kolommen. Een klasse berekent ze uit de echte gegevens.
+- De HTML blijft gelijk:
+  - Een klasse geeft arrays terug met dezelfde sleutels als de nepdata (`$customer['firstName']`, `$call['badge']`…). Dan hoeft de HTML niet te veranderen.
+  - Queries staan in een klasse, nooit in een bestand dat HTML toont.
+  - Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
 
 ## Beveiliging
 - Hou geheimen en gevoelige gegevens buiten commits, zoals wachtwoorden, API-sleutels, privésleutels en databasegegevens.
@@ -22,8 +68,9 @@
 - Bescherm tegen SQL-injectie door elke keer parameterized queries (PDO prepared statements) te gebruiken.
   - Variabelen mogen nooit rechtstreeks in een SQL-string terechtkomen.
   - Voorbeeld: `$stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email');`
-- Bescherm tegen XSS door alles wat een gebruiker kan beïnvloeden door `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` te halen voordat je het toont.
+- Bescherm tegen XSS door elke waarde die je toont door `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` te halen, bij elke `echo`. Dat geldt ook voor foutmeldingen, waarden uit de database en waarden uit een klasse.
 - Maak wachtwoordhashes met `password_hash()` en controleer ze met `password_verify()`. Wachtwoorden in platte tekst, MD5 en SHA1 zijn niet toegestaan.
+- Controleer elk formulier ook op de server. `required` in de HTML is niet genoeg.
 
 ## Red flags
 Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveiliging". Schrijf zelf nooit code met een red flag. Zie je er een in bestaande code, waarschuw dan de student, leg uit waarom het een probleem is en stel een oplossing voor. Pas code buiten het issue niet aan zonder toestemming.
@@ -34,7 +81,14 @@ Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveilig
 
 ## Eerst een issue
 - Begin nooit met coderen zonder issuenummer. Geeft de student er geen, vraag er dan naar. Bestaat er nog geen issue, vraag de student om er een aan te maken op GitHub met de issue-template. Maak zelf geen issues aan.
+- Een issue is een user story ("Als <rol> wil ik <doel> zodat <nut>") of een opruimtaak met `[Chore]` in de titel, en heeft minstens één controleerbaar criterium als `- [ ] …` onder "Wanneer is het klaar?".
 - Elke commit verwijst naar het issue: `Refs #N` terwijl je eraan werkt, `Fixes #N` wanneer het issue klaar is.
+
+## Pull requests
+- Commit nooit rechtstreeks op `main`. Werk op de branch van het issue.
+- Breng een branch in `main` via een pull request, niet via een lokale merge.
+- Zet `Closes #N` in de beschrijving van de pull request.
+- Een teamgenoot reviewt de pull request (Approve of Comment) voordat hij gemerged wordt.
 
 ## Commits
 Schrijf elke commit als een conventional commit volgens het patroon `Type: Onderwerp`.

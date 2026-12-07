@@ -63,7 +63,7 @@ $showOffline = $reportState === 'geen-verbinding';
                 <h1 id="offline-title">Geen verbinding</h1>
                 <p>Je oproep is nog niet verstuurd. We proberen het opnieuw zodra je bereik hebt. Je ingevulde gegevens blijven bewaard.</p>
                 <a class="button button--primary form__button" href="pech-melden.php">Opnieuw proberen</a>
-                <a class="button button--secondary form__button" href="tel:<?php echo $roadlyPhoneLink; ?>">
+                <a class="button button--secondary form__button" href="tel:<?php echo htmlspecialchars($roadlyPhoneLink, ENT_QUOTES, 'UTF-8'); ?>">
                     <img src="../assets/icons/phone.svg" alt="" width="20" height="20">
                     Bel Roadly
                 </a>
@@ -127,8 +127,8 @@ $showOffline = $reportState === 'geen-verbinding';
 
                         <?php foreach ($breakdownTypes as $index => $type): ?>
                             <label class="choice-tile">
-                                <input class="choice-tile__input" type="radio" name="breakdown_type" value="<?php echo $type['value']; ?>"<?php if ($formValues['breakdownType'] === $type['value']) echo ' checked'; ?><?php if ($index === 0) echo ' required'; ?>>
-                                <span class="choice-tile__icon klant-pech-melden__icon<?php if ($type['icon'] !== '') echo ' klant-pech-melden__icon--' . $type['icon']; ?>" aria-hidden="true"></span>
+                                <input class="choice-tile__input" type="radio" name="breakdown_type" value="<?php echo htmlspecialchars($type['value'], ENT_QUOTES, 'UTF-8'); ?>"<?php if ($formValues['breakdownType'] === $type['value']) echo ' checked'; ?><?php if ($index === 0) echo ' required'; ?>>
+                                <span class="choice-tile__icon klant-pech-melden__icon<?php if ($type['icon'] !== '') echo ' klant-pech-melden__icon--' . htmlspecialchars($type['icon'], ENT_QUOTES, 'UTF-8'); ?>" aria-hidden="true"></span>
                                 <span class="choice-tile__label"><?php echo htmlspecialchars($type['label'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </label>
                         <?php endforeach; ?>
@@ -152,7 +152,7 @@ $showOffline = $reportState === 'geen-verbinding';
                         Pech melden
                     </button>
 
-                    <p class="note note--primary" id="call-count">Dit is oproep <?php echo $callNumber; ?> van <?php echo $callsIncluded; ?> in deze periode. Inbegrepen in je abonnement.</p>
+                    <p class="note note--primary" id="call-count">Dit is oproep <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($callsIncluded, ENT_QUOTES, 'UTF-8'); ?> in deze periode. Inbegrepen in je abonnement.</p>
                 </form>
             </section>
         <?php endif; ?>

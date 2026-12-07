@@ -61,7 +61,7 @@ if ($hasErrors) {
                     <?php foreach ($plans as $plan): ?>
                         <?php if ($plan['isAvailable']): ?>
                             <label class="choice-card">
-                                <input class="choice-card__input" type="radio" name="plan" value="<?php echo $plan['value']; ?>"<?php if ($formValues['plan'] === $plan['value']) echo ' checked'; ?>>
+                                <input class="choice-card__input" type="radio" name="plan" value="<?php echo htmlspecialchars($plan['value'], ENT_QUOTES, 'UTF-8'); ?>"<?php if ($formValues['plan'] === $plan['value']) echo ' checked'; ?>>
                                 <span class="choice-card__content">
                                     <span class="choice-card__top">
                                         <span><?php echo htmlspecialchars($plan['name'], ENT_QUOTES, 'UTF-8'); ?></span>
@@ -72,7 +72,7 @@ if ($hasErrors) {
                             </label>
                         <?php else: ?>
                             <label class="choice-card choice-card--disabled">
-                                <input class="choice-card__input" type="radio" name="plan" value="<?php echo $plan['value']; ?>" disabled>
+                                <input class="choice-card__input" type="radio" name="plan" value="<?php echo htmlspecialchars($plan['value'], ENT_QUOTES, 'UTF-8'); ?>" disabled>
                                 <span class="choice-card__content">
                                     <span class="choice-card__top">
                                         <span><?php echo htmlspecialchars($plan['name'], ENT_QUOTES, 'UTF-8'); ?></span>
@@ -112,7 +112,7 @@ if ($hasErrors) {
                     <div class="input__box input__box--select">
                         <select class="input__control input__control--select" id="vehicle-type" name="vehicle_type" required>
                             <?php foreach ($vehicleTypes as $value => $label): ?>
-                                <option value="<?php echo $value; ?>"<?php if ($formValues['vehicleType'] === $value) echo ' selected'; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <option value="<?php echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); ?>"<?php if ($formValues['vehicleType'] === $value) echo ' selected'; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

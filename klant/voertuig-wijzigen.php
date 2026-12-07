@@ -89,7 +89,7 @@ if ($vehicleState === 'in-gebruik') {
                     <div class="input__box input__box--select">
                         <select class="input__control input__control--select" id="vehicle-type" name="vehicle_type" required>
                             <?php foreach ($vehicleTypes as $value => $label): ?>
-                                <option value="<?php echo $value; ?>"<?php if ($formValues['vehicleType'] === $value) echo ' selected'; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
+                                <option value="<?php echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); ?>"<?php if ($formValues['vehicleType'] === $value) echo ' selected'; ?>><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

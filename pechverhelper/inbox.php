@@ -68,7 +68,7 @@ if ($inboxState === 'geen-oproepen') {
                         <div class="card__content">
                             <?php if ($isAvailable): ?>
                                 <label class="card__title" for="availability">Beschikbaar</label>
-                                <p class="card__text" id="availability-help">Je krijgt oproepen uit regio <?php echo $region; ?> en omgeving.</p>
+                                <p class="card__text" id="availability-help">Je krijgt oproepen uit regio <?php echo htmlspecialchars($region, ENT_QUOTES, 'UTF-8'); ?> en omgeving.</p>
                             <?php else: ?>
                                 <label class="card__title" for="availability">Niet beschikbaar</label>
                                 <p class="card__text" id="availability-help">Je krijgt geen oproepen.</p>
@@ -102,10 +102,10 @@ if ($inboxState === 'geen-oproepen') {
                         <div class="empty-state">
                             <img class="empty-state__icon" src="../assets/icons/info-circle.svg" alt="" width="24" height="24">
                             <h2 class="empty-state__title">Geen open oproepen</h2>
-                            <p class="empty-state__text">Er wacht nu niemand in regio <?php echo $region; ?> en omgeving. De lijst ververst vanzelf elke 15 seconden.</p>
+                            <p class="empty-state__text">Er wacht nu niemand in regio <?php echo htmlspecialchars($region, ENT_QUOTES, 'UTF-8'); ?> en omgeving. De lijst ververst vanzelf elke 15 seconden.</p>
                         </div>
                     <?php else: ?>
-                        <p class="note note--small"><?php echo count($calls); ?> in je regio. De lijst ververst vanzelf. Voertuiggegevens zie je na het accepteren.</p>
+                        <p class="note note--small"><?php echo htmlspecialchars(count($calls), ENT_QUOTES, 'UTF-8'); ?> in je regio. De lijst ververst vanzelf. Voertuiggegevens zie je na het accepteren.</p>
 
                         <ul class="pechverhelper-inbox__list">
                             <?php foreach ($calls as $call): ?>
@@ -113,7 +113,7 @@ if ($inboxState === 'geen-oproepen') {
                                     <article class="card">
                                         <div class="card__header">
                                             <span class="badge badge--wachten">Wachten op hulp</span>
-                                            <time class="card__meta" datetime="PT<?php echo $call['minutes']; ?>M"><?php echo $call['minutes']; ?> min</time>
+                                            <time class="card__meta" datetime="PT<?php echo htmlspecialchars($call['minutes'], ENT_QUOTES, 'UTF-8'); ?>M"><?php echo htmlspecialchars($call['minutes'], ENT_QUOTES, 'UTF-8'); ?> min</time>
                                         </div>
                                         <h2 class="card__title card__title--large"><?php echo htmlspecialchars($call['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
                                         <p class="card__body"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?></p>
@@ -121,7 +121,7 @@ if ($inboxState === 'geen-oproepen') {
 
                                         <!-- Verwerkt nog niets: later zet de klasse een lock op de oproep (V09 als een collega sneller was) -->
                                         <form action="inbox.php" method="post">
-                                            <input type="hidden" name="call_id" value="<?php echo $call['id']; ?>">
+                                            <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($call['id'], ENT_QUOTES, 'UTF-8'); ?>">
                                             <?php if ($hasActiveCall): ?>
                                                 <button class="button button--primary button--large" type="submit" disabled aria-describedby="active-call-info">Accepteren</button>
                                             <?php else: ?>

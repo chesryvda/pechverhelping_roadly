@@ -57,7 +57,7 @@ if ($callsState === 'leeg') {
                 <div class="empty-state">
                     <img class="empty-state__icon" src="../assets/icons/info-circle.svg" alt="" width="24" height="24">
                     <h2 class="empty-state__title">Nog geen oproepen</h2>
-                    <p class="empty-state__text">Hier zie je straks je oproepen, per abonnementsperiode. Je hebt er <?php echo $subscription['callsIncluded']; ?> inbegrepen tot <?php echo htmlspecialchars($subscription['endDate'], ENT_QUOTES, 'UTF-8'); ?>.</p>
+                    <p class="empty-state__text">Hier zie je straks je oproepen, per abonnementsperiode. Je hebt er <?php echo htmlspecialchars($subscription['callsIncluded'], ENT_QUOTES, 'UTF-8'); ?> inbegrepen tot <?php echo htmlspecialchars($subscription['endDate'], ENT_QUOTES, 'UTF-8'); ?>.</p>
                 </div>
             <?php else: ?>
                 <?php foreach ($periods as $period): ?>
@@ -72,7 +72,7 @@ if ($callsState === 'leeg') {
                                     <p class="list-row__title"><?php echo htmlspecialchars($call['title'], ENT_QUOTES, 'UTF-8'); ?></p>
                                     <p class="list-row__text"><?php echo htmlspecialchars($call['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                                 </div>
-                                <span class="badge badge--<?php echo $call['badge']; ?> list-row__badge"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?> list-row__badge"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </li>
                         <?php endforeach; ?>
                     </ul>
