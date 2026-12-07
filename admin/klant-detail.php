@@ -85,9 +85,9 @@ $customerSections = [
 
                         <?php foreach ($row['fields'] as $field): ?>
                             <div class="input<?php if (!empty($field['small'])) echo ' form__field-small'; ?>">
-                                <label class="input__label" for="<?php echo $field['id']; ?>"><?php echo htmlspecialchars($field['label'], ENT_QUOTES, 'UTF-8'); ?></label>
+                                <label class="input__label" for="<?php echo htmlspecialchars($field['id'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($field['label'], ENT_QUOTES, 'UTF-8'); ?></label>
                                 <div class="input__box input__box--disabled">
-                                    <input class="input__control" id="<?php echo $field['id']; ?>" type="text" value="<?php echo htmlspecialchars($field['value'], ENT_QUOTES, 'UTF-8'); ?>" disabled>
+                                    <input class="input__control" id="<?php echo htmlspecialchars($field['id'], ENT_QUOTES, 'UTF-8'); ?>" type="text" value="<?php echo htmlspecialchars($field['value'], ENT_QUOTES, 'UTF-8'); ?>" disabled>
                                 </div>
                             </div>
                         <?php endforeach; ?>

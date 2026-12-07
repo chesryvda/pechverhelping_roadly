@@ -101,7 +101,7 @@ $vehicleRows = [
                 <section class="card" aria-labelledby="plan-title">
                     <div class="card__header">
                         <h2 class="card__title" id="plan-title"><?php echo htmlspecialchars($subscription['plan'], ENT_QUOTES, 'UTF-8'); ?></h2>
-                        <span class="badge badge--<?php echo $subscription['paymentBadge']; ?>"><?php echo htmlspecialchars($subscription['paymentStatus'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span class="badge badge--<?php echo htmlspecialchars($subscription['paymentBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['paymentStatus'], ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
                     <dl class="summary summary--plain">
                         <?php foreach ($planRows as $label => $value): ?>
@@ -154,7 +154,7 @@ $vehicleRows = [
                                     <p class="list-row__title"><?php echo htmlspecialchars($invoice['title'], ENT_QUOTES, 'UTF-8'); ?></p>
                                     <p class="list-row__text"><?php echo htmlspecialchars($invoice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                                 </div>
-                                <span class="badge badge--<?php echo $invoice['badge']; ?> list-row__badge"><?php echo htmlspecialchars($invoice['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="badge badge--<?php echo htmlspecialchars($invoice['badge'], ENT_QUOTES, 'UTF-8'); ?> list-row__badge"><?php echo htmlspecialchars($invoice['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </li>
                         <?php endforeach; ?>
                     </ul>

@@ -51,11 +51,11 @@ $callClosed = false;
 
                 <div class="pechverhelper-oproep__counters">
                     <div class="counter-tile">
-                        <p class="counter-tile__value"><time datetime="<?php echo $call['acceptedAt']; ?>"><?php echo $call['acceptedAt']; ?></time></p>
+                        <p class="counter-tile__value"><time datetime="<?php echo htmlspecialchars($call['acceptedAt'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['acceptedAt'], ENT_QUOTES, 'UTF-8'); ?></time></p>
                         <p class="counter-tile__label">geaccepteerd om</p>
                     </div>
                     <div class="counter-tile">
-                        <p class="counter-tile__value"><?php echo $call['minutesSinceCall']; ?> min</p>
+                        <p class="counter-tile__value"><?php echo htmlspecialchars($call['minutesSinceCall'], ENT_QUOTES, 'UTF-8'); ?> min</p>
                         <p class="counter-tile__label">sinds de oproep</p>
                     </div>
                 </div>
@@ -64,7 +64,7 @@ $callClosed = false;
                     <h2 class="card__label">Klant</h2>
                     <p class="card__title"><?php echo htmlspecialchars($call['customerName'], ENT_QUOTES, 'UTF-8'); ?></p>
                     <p class="card__body"><?php echo htmlspecialchars($call['customerPhone'], ENT_QUOTES, 'UTF-8'); ?></p>
-                    <a class="button button--secondary button--large" href="tel:<?php echo $call['customerPhoneLink']; ?>">Bel <?php echo htmlspecialchars($call['customerFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
+                    <a class="button button--secondary button--large" href="tel:<?php echo htmlspecialchars($call['customerPhoneLink'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($call['customerFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
                 </section>
 
                 <section class="card">
@@ -103,7 +103,7 @@ $callClosed = false;
 
                 <!-- Verwerkt nog niets: later sluit de klasse het dossier af en verlaagt ze de teller van de klant -->
                 <form class="pechverhelper-oproep__form" action="oproep.php" method="post">
-                    <input type="hidden" name="call_id" value="<?php echo $call['id']; ?>">
+                    <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($call['id'], ENT_QUOTES, 'UTF-8'); ?>">
                     <?php if ($callClosed): ?>
                         <button class="button button--primary button--large" type="submit" name="status" value="opgelost" disabled aria-describedby="call-closed-info">Opgelost</button>
                     <?php else: ?>

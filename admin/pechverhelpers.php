@@ -49,9 +49,9 @@ $helpers = [
                             <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="pechverhelper-detail.php" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
                             <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Personeelsnr."><?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Werkregio"><?php echo htmlspecialchars($helper['region'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="admin-table__cell" data-label="Account"><span class="badge badge--<?php echo $helper['accountBadge']; ?>"><?php echo htmlspecialchars($helper['account'], ENT_QUOTES, 'UTF-8'); ?></span></td>
-                            <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Beschikbaarheid"><span class="badge badge--<?php echo $helper['availabilityBadge']; ?>"><?php echo htmlspecialchars($helper['availability'], ENT_QUOTES, 'UTF-8'); ?></span></td>
-                            <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Afgehandeld"><?php echo $helper['handledCalls']; ?></td>
+                            <td class="admin-table__cell" data-label="Account"><span class="badge badge--<?php echo htmlspecialchars($helper['accountBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($helper['account'], ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Beschikbaarheid"><span class="badge badge--<?php echo htmlspecialchars($helper['availabilityBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($helper['availability'], ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Afgehandeld"><?php echo htmlspecialchars($helper['handledCalls'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell admin-table__cell--action">
                                 <!-- Werkt nog niet: de dialoog (A07) en het formulier komen later -->
                                 <?php if ($helper['isActive']): ?>

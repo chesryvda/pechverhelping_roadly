@@ -66,8 +66,8 @@ if ($paymentState === 'niet-ontvangen') {
             <h1 id="payment-title">Betalen</h1>
 
             <?php if ($message !== ''): ?>
-                <div class="alert alert--<?php echo $messageType; ?>" role="alert">
-                    <img class="alert__icon" src="../assets/icons/alert-<?php echo $messageType; ?>.svg" alt="" width="20" height="20">
+                <div class="alert alert--<?php echo htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
                     <p class="alert__text"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             <?php endif; ?>
@@ -77,7 +77,7 @@ if ($paymentState === 'niet-ontvangen') {
                 <div class="form__fields form__fields--compact" role="radiogroup" aria-labelledby="payment-title">
                     <?php foreach ($paymentMethods as $method): ?>
                         <label class="choice-card">
-                            <input class="choice-card__input" type="radio" name="payment_method" value="<?php echo $method['value']; ?>"<?php if ($selectedMethod === $method['value']) echo ' checked'; ?>>
+                            <input class="choice-card__input" type="radio" name="payment_method" value="<?php echo htmlspecialchars($method['value'], ENT_QUOTES, 'UTF-8'); ?>"<?php if ($selectedMethod === $method['value']) echo ' checked'; ?>>
                             <span class="choice-card__content">
                                 <span class="choice-card__top">
                                     <span><?php echo htmlspecialchars($method['name'], ENT_QUOTES, 'UTF-8'); ?></span>

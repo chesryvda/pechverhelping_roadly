@@ -229,8 +229,8 @@ if ($dashboardState === 'garage') {
         <div class="klant-dashboard<?php if (!$showOverview && $callPhase === 'geen') echo ' klant-dashboard--single'; ?>">
             <div class="klant-dashboard__main">
                 <?php if ($notice !== null && $noticePosition === 'top'): ?>
-                    <div class="alert alert--<?php echo $notice['type']; ?>" role="alert">
-                        <img class="alert__icon" src="../assets/icons/alert-<?php echo $notice['type']; ?>.svg" alt="" width="20" height="20">
+                    <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="alert">
+                        <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
                         <p class="alert__text"><?php echo htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
                     <!-- De betaalpagina voor een openstaande factuur komt later -->
@@ -240,7 +240,7 @@ if ($dashboardState === 'garage') {
                 <?php if ($callPhase === 'geen'): ?>
                     <h1>Dag <?php echo htmlspecialchars($customer['firstName'], ENT_QUOTES, 'UTF-8'); ?></h1>
                 <?php elseif ($callPhase === 'afgesloten'): ?>
-                    <span class="badge badge--<?php echo $closedCall['badge']; ?> klant-dashboard__status"><?php echo htmlspecialchars($closedCall['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="badge badge--<?php echo htmlspecialchars($closedCall['badge'], ENT_QUOTES, 'UTF-8'); ?> klant-dashboard__status"><?php echo htmlspecialchars($closedCall['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                     <h1><?php echo htmlspecialchars($closedCall['title'], ENT_QUOTES, 'UTF-8'); ?></h1>
                     <p><?php echo htmlspecialchars($closedCall['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                     <h2 class="klant-dashboard__subtitle">Wat nu?</h2>
@@ -256,8 +256,8 @@ if ($dashboardState === 'garage') {
 
                 <?php if ($notice !== null && $noticePosition === 'after-title'): ?>
                     <!-- Een waarschuwing krijgt role="alert", info en succes krijgen role="status" -->
-                    <div class="alert alert--<?php echo $notice['type']; ?>" role="<?php echo $notice['type'] === 'warning' ? 'alert' : 'status'; ?>">
-                        <img class="alert__icon" src="../assets/icons/alert-<?php echo $notice['type']; ?>.svg" alt="" width="20" height="20">
+                    <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="<?php echo $notice['type'] === 'warning' ? 'alert' : 'status'; ?>">
+                        <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
                         <p class="alert__text"><?php echo htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
                 <?php endif; ?>
@@ -277,8 +277,8 @@ if ($dashboardState === 'garage') {
                 </div>
 
                 <?php if ($notice !== null && $noticePosition === 'after-counters'): ?>
-                    <div class="alert alert--<?php echo $notice['type']; ?>" role="status">
-                        <img class="alert__icon" src="../assets/icons/alert-<?php echo $notice['type']; ?>.svg" alt="" width="20" height="20">
+                    <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="status">
+                        <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
                         <p class="alert__text"><?php echo htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
                 <?php endif; ?>
@@ -286,12 +286,12 @@ if ($dashboardState === 'garage') {
                 <?php if ($callPhase === 'wachten'): ?>
                     <p>We zoeken een pechverhelper in je buurt. Je krijgt een sms zodra iemand je oproep aanneemt. Blijf achter de vangrail met je fluohesje aan.</p>
                 <?php elseif ($callPhase === 'onderweg'): ?>
-                    <p><?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> nam je oproep om <?php echo $activeCall['acceptedAt']; ?> aan en is onderweg. Hij belt je als hij in de buurt is. <?php echo htmlspecialchars($activeCall['location'], ENT_QUOTES, 'UTF-8'); ?>.</p>
+                    <p><?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> nam je oproep om <?php echo htmlspecialchars($activeCall['acceptedAt'], ENT_QUOTES, 'UTF-8'); ?> aan en is onderweg. Hij belt je als hij in de buurt is. <?php echo htmlspecialchars($activeCall['location'], ENT_QUOTES, 'UTF-8'); ?>.</p>
                 <?php endif; ?>
 
                 <?php if ($notice !== null && $noticePosition === 'after-text'): ?>
-                    <div class="alert alert--<?php echo $notice['type']; ?>" role="alert">
-                        <img class="alert__icon" src="../assets/icons/alert-<?php echo $notice['type']; ?>.svg" alt="" width="20" height="20">
+                    <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="alert">
+                        <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
                         <p class="alert__text"><?php echo htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
                 <?php endif; ?>
@@ -303,7 +303,7 @@ if ($dashboardState === 'garage') {
                     </form>
                     <p class="note note--primary" id="cancel-note">Kan zolang niemand je oproep heeft aangenomen. Een geannuleerde oproep telt niet mee.</p>
                 <?php elseif ($callPhase === 'onderweg'): ?>
-                    <a class="button button--secondary form__button" href="tel:<?php echo $activeCall['helperPhoneLink']; ?>">Bel <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
+                    <a class="button button--secondary form__button" href="tel:<?php echo htmlspecialchars($activeCall['helperPhoneLink'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
                     <button class="button button--secondary form__button" type="button" disabled aria-describedby="cancel-note">Oproep annuleren</button>
                     <p class="note note--primary" id="cancel-note">Annuleren kan niet meer: <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> heeft je oproep aangenomen.</p>
                 <?php endif; ?>
@@ -322,7 +322,7 @@ if ($dashboardState === 'garage') {
                 <?php endif; ?>
 
                 <?php if ($callPhase === 'wachten' || $callPhase === 'onderweg'): ?>
-                    <p class="note note--primary" id="emergency-note">1 oproep tegelijk. Die van <?php echo $activeCall['reportedAt']; ?> loopt nog.</p>
+                    <p class="note note--primary" id="emergency-note">1 oproep tegelijk. Die van <?php echo htmlspecialchars($activeCall['reportedAt'], ENT_QUOTES, 'UTF-8'); ?> loopt nog.</p>
                 <?php elseif ($callPhase === 'geen' && $showOverview): ?>
                     <p class="note note--primary" id="emergency-note">Daarna vragen we waar je staat en wat er gebeurd is.</p>
                 <?php endif; ?>
@@ -330,7 +330,7 @@ if ($dashboardState === 'garage') {
                 <?php if ($dashboardState === 'betaling-te-laat'): ?>
                     <div class="alert alert--info" role="status">
                         <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                        <p class="alert__text">Je abonnement verlengt op <?php echo $subscription['renewalDate']; ?>. Je krijgt dan een nieuwe factuur van <?php echo htmlspecialchars($subscription['invoiceAmount'], ENT_QUOTES, 'UTF-8'); ?>. Niet verlengen? Zet het uit bij Abonnement.</p>
+                        <p class="alert__text">Je abonnement verlengt op <?php echo htmlspecialchars($subscription['renewalDate'], ENT_QUOTES, 'UTF-8'); ?>. Je krijgt dan een nieuwe factuur van <?php echo htmlspecialchars($subscription['invoiceAmount'], ENT_QUOTES, 'UTF-8'); ?>. Niet verlengen? Zet het uit bij Abonnement.</p>
                     </div>
                 <?php endif; ?>
             </div>
@@ -348,7 +348,7 @@ if ($dashboardState === 'garage') {
 
                     <div class="alert alert--info" role="status">
                         <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                        <p class="alert__text">Je abonnement <?php echo htmlspecialchars($subscription['plan'], ENT_QUOTES, 'UTF-8'); ?> verlengt op <?php echo $subscription['renewalDate']; ?>.</p>
+                        <p class="alert__text">Je abonnement <?php echo htmlspecialchars($subscription['plan'], ENT_QUOTES, 'UTF-8'); ?> verlengt op <?php echo htmlspecialchars($subscription['renewalDate'], ENT_QUOTES, 'UTF-8'); ?>.</p>
                     </div>
                 </div>
             <?php elseif ($showOverview): ?>
@@ -358,7 +358,7 @@ if ($dashboardState === 'garage') {
                         <div class="card">
                             <div class="card__header">
                                 <p class="card__title"><?php echo htmlspecialchars($subscription['plan'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <span class="badge badge--<?php echo $subscription['paymentBadge']; ?>"><?php echo htmlspecialchars($subscription['paymentStatus'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="badge badge--<?php echo htmlspecialchars($subscription['paymentBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['paymentStatus'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </div>
                             <p class="card__text"><?php echo htmlspecialchars($subscription['period'], ENT_QUOTES, 'UTF-8'); ?>. <?php echo htmlspecialchars($subscription['periodText'], ENT_QUOTES, 'UTF-8'); ?></p>
                         </div>
@@ -369,7 +369,7 @@ if ($dashboardState === 'garage') {
                         <div class="card">
                             <div class="card__header">
                                 <p class="card__title"><?php echo htmlspecialchars($lastCall['date'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($lastCall['title'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <span class="badge badge--<?php echo $lastCall['badge']; ?>"><?php echo htmlspecialchars($lastCall['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="badge badge--<?php echo htmlspecialchars($lastCall['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($lastCall['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </div>
                             <p class="card__text"><?php echo htmlspecialchars($lastCall['location'], ENT_QUOTES, 'UTF-8'); ?></p>
                         </div>

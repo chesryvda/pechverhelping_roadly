@@ -58,8 +58,8 @@ http_response_code((int) $errorType);
             <h1 id="error-title"><?php echo htmlspecialchars($error['title'], ENT_QUOTES, 'UTF-8'); ?></h1>
             <p><?php echo htmlspecialchars($error['text'], ENT_QUOTES, 'UTF-8'); ?></p>
 
-            <a class="button button--primary form__button" href="<?php echo $error['buttonLink']; ?>"><?php echo htmlspecialchars($error['buttonText'], ENT_QUOTES, 'UTF-8'); ?></a>
-            <a class="button button--tertiary" href="tel:<?php echo $roadlyPhoneLink; ?>">
+            <a class="button button--primary form__button" href="<?php echo htmlspecialchars($error['buttonLink'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($error['buttonText'], ENT_QUOTES, 'UTF-8'); ?></a>
+            <a class="button button--tertiary" href="tel:<?php echo htmlspecialchars($roadlyPhoneLink, ENT_QUOTES, 'UTF-8'); ?>">
                 <img src="../assets/icons/phone.svg" alt="" width="20" height="20">
                 Bel Roadly
             </a>
