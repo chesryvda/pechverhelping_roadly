@@ -1,15 +1,13 @@
 <?php
 
 require_once __DIR__ . '/SitePath.php';
+require_once __DIR__ . '/RoadlyContact.php';
 
 // Bepaalt wat de footer toont. Klanten krijgen de klantvariant,
 // pechverhelpers en admins de interne variant (Figma: Footer desktop, Type=Klant / Type=Intern).
 class Footer
 {
     private const ROLES = ['klant', 'pechverhelper', 'admin'];
-
-    // Nepnummer, hetzelfde als op pech-melden.php en fout.php
-    private const ROADLY_PHONE_LINK = '+3290000000';
 
     private string $role;
     private bool $isAlwaysVisible;
@@ -47,7 +45,7 @@ class Footer
 
     public function getPhoneIconUrl(): string
     {
-        return SitePath::url('assets/icons/phone.svg');
+        return RoadlyContact::getPhoneIconUrl();
     }
 
     public function getPrivacyUrl(): string
@@ -57,7 +55,7 @@ class Footer
 
     public function getPhoneLink(): string
     {
-        return 'tel:' . self::ROADLY_PHONE_LINK;
+        return RoadlyContact::getPhoneLink();
     }
 
     public function getYear(): string

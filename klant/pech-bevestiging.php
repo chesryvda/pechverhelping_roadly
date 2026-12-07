@@ -1,6 +1,10 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Kop van deze pagina: Terug en een titel, op desktop met de topnavigatie erboven
+$headerType = 'main-sub';
+$headerTitle = 'Pech melden';
+$headerBackPage = 'pech-melden.php';
 
 // Nepdata: later telt een klasse de oproepen in deze periode en berekent ze de kost.
 // Welke oproep in de periode (Figma):
@@ -31,9 +35,9 @@ if ($extraCallsUsed > 0) {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk; op desktop ook de topnavigatie (geen tabbalk, zodat de klant zich op de melding focust) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact" aria-labelledby="confirm-title">
             <h1 id="confirm-title">Dit is je <?php echo $callNumber; ?>e oproep in deze periode</h1>
             <p><?php echo htmlspecialchars($usedText, ENT_QUOTES, 'UTF-8'); ?> Voor deze oproep krijg je een factuur via mail of post.</p>

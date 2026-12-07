@@ -1,3 +1,18 @@
+/* Footer altijd onderaan, ook als de pagina korter is dan het scherm:
+   de body is een kolom van minstens schermhoogte en <main> vult de lege ruimte op. */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh; /* telt de adresbalk op mobiel mee; oudere browsers gebruiken de regel erboven */
+}
+
+/* width: 100%, anders krimpt .wrapper (margin: 0 auto) in een flex-kolom tot de breedte van de inhoud */
+body > main {
+    flex: 1 0 auto;
+    width: 100%;
+}
+
 /* Footer (Figma: Footer desktop)
    Alleen zichtbaar vanaf desktop. De homepage zet .footer--always-visible:
    daar staat op mobiel en tablet een smalle footer met enkel de links. */

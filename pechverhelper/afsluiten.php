@@ -1,6 +1,10 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Dossier afsluiten';
+$headerBackPage = 'oproep.php';
 
 // Nepdata: later telt een klasse hoeveel oproepen de klant al gebruikte in de lopende abonnementsperiode.
 $callNumber = 2;
@@ -14,9 +18,9 @@ $callsIncluded = 3;
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <div class="form form--compact">
             <h1>Doorverwezen naar garage</h1>
             <p>De auto kan niet ter plaatse hersteld worden.</p>

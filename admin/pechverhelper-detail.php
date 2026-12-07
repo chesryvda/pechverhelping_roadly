@@ -1,6 +1,8 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
+// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
+$headerType = 'main';
 
 // Nepdata van één pechverhelper: later haalt een klasse de pechverhelper op via pechverhelper-detail.php?id=...
 // De velden volgen Figma: A06 Pechverhelper toevoegen, V08 Profiel en V04 Inbox (beschikbaarheid).
@@ -39,9 +41,9 @@ $helperSections = [
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact" aria-labelledby="helper-title">
             <h1 id="helper-title"><?php echo htmlspecialchars($helperName, ENT_QUOTES, 'UTF-8'); ?></h1>
             <p class="note">Alleen lezen. Gegevens aanpassen kan nog niet vanuit dit scherm.</p>

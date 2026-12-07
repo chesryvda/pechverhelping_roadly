@@ -1,6 +1,8 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
+// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
+$headerType = 'main';
 
 // Nepdata: later bepaalt een klasse de toestand en de oproepen uit de database. De HTML hieronder blijft dan gelijk.
 // Toestanden van de inbox (Figma):
@@ -48,9 +50,9 @@ if ($inboxState === 'geen-oproepen') {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <div class="pechverhelper-inbox<?php if (!$isAvailable) echo ' pechverhelper-inbox--uit'; ?>">
             <section class="pechverhelper-inbox__aside">
                 <?php if ($warning !== ''): ?>

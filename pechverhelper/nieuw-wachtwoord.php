@@ -1,6 +1,10 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Eerste aanmelding';
+$headerBackPage = 'aanmelden.php';
 
 // Nepdata: later zet de klasse dit op true als de 2 wachtwoorden niet gelijk zijn (V02b)
 $passwordsMismatch = false;
@@ -14,9 +18,9 @@ $passwordsMismatch = false;
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact">
             <div class="progress">
                 <p class="progress__label">Stap 1 van 2</p>

@@ -1,6 +1,10 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Voertuig wijzigen';
+$headerBackPage = 'abonnement.php';
 
 // Nepdata: later controleert een klasse of de nummerplaat nog vrij is en slaat ze het voertuig op.
 // Toestanden:
@@ -41,9 +45,9 @@ if ($vehicleState === 'in-gebruik') {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want het is een tussenstap) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form" aria-labelledby="vehicle-title">
             <h1 id="vehicle-title">Voertuig wijzigen</h1>
 

@@ -1,6 +1,10 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Wachtwoord vergeten';
+$headerBackPage = 'aanmelden.php';
 
 // Nepdata: later bepaalt een klasse de toestand na het versturen of na een klik op een oude link.
 // Toestanden (Figma):
@@ -33,9 +37,9 @@ if ($resetState === 'link-verlopen') {
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form" aria-labelledby="forgot-title">
             <h1 id="forgot-title">Wachtwoord vergeten</h1>
             <p>Geef het e-mailadres van je account. Je krijgt een link om een nieuw wachtwoord te kiezen. Geldt voor klanten en pechverhelpers.</p>

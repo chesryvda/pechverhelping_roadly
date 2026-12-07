@@ -1,6 +1,8 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
+$headerType = 'main';
 
 // Nepdata: later haalt een klasse het nieuwe abonnement en de betaalwijze uit de database.
 // Betaalwijzen (Figma):
@@ -37,9 +39,9 @@ $summaryRows = [
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de navigatie (appbalk, topnavigatie en tabbalk) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form" aria-labelledby="welcome-title">
             <?php if ($paidWithInvoice): ?>
                 <div class="alert alert--info" role="status">

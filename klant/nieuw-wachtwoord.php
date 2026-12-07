@@ -1,6 +1,10 @@
 <?php
-// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+// Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Kop van deze pagina: tussenstap: Terug en een titel
+$headerType = 'sub';
+$headerTitle = 'Nieuw wachtwoord kiezen';
+$headerBackPage = 'aanmelden.php';
 
 // Nepdata: later haalt een klasse het e-mailadres op dat bij de link uit de mail hoort.
 // Is de link verlopen, dan stuurt de klasse door naar wachtwoord-vergeten.php (K00g).
@@ -15,9 +19,9 @@ $email = 'sofie.peeters@telenet.be';
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
-    <!-- Plaats voor de include van de appbalk (zonder navigatie, want je bent nog niet aangemeld) -->
+    <?php include __DIR__ . "/../includes/header.php"; ?>
 
-    <main class="wrapper">
+    <main id="main" tabindex="-1" class="wrapper">
         <section class="form" aria-labelledby="new-password-title">
             <h1 id="new-password-title">Nieuw wachtwoord kiezen</h1>
 
