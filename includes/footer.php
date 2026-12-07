@@ -7,28 +7,28 @@ require_once __DIR__ . '/../classes/Footer.php';
 
 $footer = new Footer($role ?? '', $footerIsAlwaysVisible ?? false);
 ?>
-<footer class="<?php echo $footer->getCssClass(); ?>">
+<footer class="<?php echo htmlspecialchars($footer->getCssClass(), ENT_QUOTES, 'UTF-8'); ?>">
     <div class="footer__inner">
         <div class="footer__brand">
-            <img class="footer__logo" src="<?php echo $footer->getLogoUrl(); ?>" alt="Roadly" width="113" height="32">
-            <p class="footer__tagline"><?php echo $footer->getTagline(); ?></p>
+            <img class="footer__logo" src="<?php echo htmlspecialchars($footer->getLogoUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly" width="113" height="32">
+            <p class="footer__tagline"><?php echo htmlspecialchars($footer->getTagline(), ENT_QUOTES, 'UTF-8'); ?></p>
         </div>
 
         <div class="footer__meta">
             <ul class="footer__links">
                 <li>
-                    <a class="footer__link" href="<?php echo $footer->getPrivacyUrl(); ?>">Privacyvoorwaarden</a>
+                    <a class="footer__link" href="<?php echo htmlspecialchars($footer->getPrivacyUrl(), ENT_QUOTES, 'UTF-8'); ?>">Privacyvoorwaarden</a>
                 </li>
                 <?php if ($footer->isCustomerVersion()): ?>
                     <li>
-                        <a class="footer__link" href="<?php echo $footer->getPhoneLink(); ?>">
-                            <img src="<?php echo $footer->getPhoneIconUrl(); ?>" alt="" width="20" height="20">
+                        <a class="footer__link" href="<?php echo htmlspecialchars($footer->getPhoneLink(), ENT_QUOTES, 'UTF-8'); ?>">
+                            <img src="<?php echo htmlspecialchars($footer->getPhoneIconUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="" width="20" height="20">
                             Bel Roadly
                         </a>
                     </li>
                 <?php endif; ?>
             </ul>
-            <p class="footer__copyright">© <?php echo $footer->getYear(); ?> Roadly</p>
+            <p class="footer__copyright">© <?php echo htmlspecialchars($footer->getYear(), ENT_QUOTES, 'UTF-8'); ?> Roadly</p>
         </div>
     </div>
 </footer>
