@@ -1,0 +1,8 @@
+<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(-121 -25)">
+<path d="M124 33C124 32.2044 124.316 31.4413 124.879 30.8787C125.441 30.3161 126.204 30 127 30H139C139.796 30 140.559 30.3161 141.121 30.8787C141.684 31.4413 142 32.2044 142 33V41C142 41.7956 141.684 42.5587 141.121 43.1213C140.559 43.6839 139.796 44 139 44H127C126.204 44 125.441 43.6839 124.879 43.1213C124.316 42.5587 124 41.7956 124 41V33Z"/>
+<path d="M124 35H142"/>
+<path d="M128 40H128.01"/>
+<path d="M132 40H134"/>
+</g>
+</svg>

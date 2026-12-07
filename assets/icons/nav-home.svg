@@ -1,0 +1,7 @@
+<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(-25 -25)">
+<path d="M30 37H28L37 28L46 37H44"/>
+<path d="M30 37V44C30 44.5304 30.2107 45.0391 30.5858 45.4142C30.9609 45.7893 31.4696 46 32 46H42C42.5304 46 43.0391 45.7893 43.4142 45.4142C43.7893 45.0391 44 44.5304 44 44V37"/>
+<path d="M34 46V40C34 39.4696 34.2107 38.9609 34.5858 38.5858C34.9609 38.2107 35.4696 38 36 38H38C38.5304 38 39.0391 38.2107 39.4142 38.5858C39.7893 38.9609 40 39.4696 40 40V46"/>
+</g>
+</svg>

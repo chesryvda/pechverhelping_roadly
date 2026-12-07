@@ -98,6 +98,24 @@ $header = new Header(
         </div>
     <?php endif; ?>
 
+    <?php if ($header->showsTabBar()): ?>
+        <!-- Tabbalk: staat in de HTML bij de header, maar de CSS zet hem vast onderaan het scherm -->
+        <nav class="tab-bar" aria-label="Hoofdmenu">
+            <ul class="tab-bar__list">
+                <?php foreach ($header->getLinks() as $link): ?>
+                    <li class="tab-bar__item">
+                        <a class="tab-bar__link<?php echo $link['isActive'] ? ' tab-bar__link--active' : ''; ?>"
+                           href="<?php echo $link['url']; ?>"
+                           <?php if ($link['isCurrentPage']): ?>aria-current="page"<?php elseif ($link['isActive']): ?>aria-current="true"<?php endif; ?>>
+                            <?php echo $link['icon']; ?>
+                            <span class="tab-bar__label"><?php echo $link['label']; ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
+    <?php endif; ?>
+
     <?php if ($header->showsSubBar()): ?>
         <div class="sub-bar">
             <div class="sub-bar__inner">

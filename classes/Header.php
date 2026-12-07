@@ -68,6 +68,13 @@ class Header
         return $this->needsSubBar($this->type);
     }
 
+    // De tabbalk onderaan (mobiel en tablet). Niet bij tussenstappen en pech melden,
+    // zodat de gebruiker zich op die ene taak focust (zoals in Figma).
+    public function showsTabBar(): bool
+    {
+        return $this->type === 'main';
+    }
+
     public function isCustomer(): bool
     {
         return $this->role === 'klant';

@@ -8,24 +8,25 @@ class Navigation
 {
     public const ROLES = ['klant', 'pechverhelper', 'admin'];
 
-    // Per rol: sectie => [label, pagina]. De map van de pagina is de naam van de rol.
+    // Per rol: sectie => [label, pagina, icoon]. De map van de pagina is de naam van de rol.
+    // Het icoon is assets/icons/nav-{icoon}.svg (Tabler, zoals in Figma).
     private const LINKS = [
         'klant' => [
-            'home' => ['Home', 'dashboard.php'],
-            'oproepen' => ['Oproepen', 'oproepen.php'],
-            'abonnement' => ['Abonnement', 'abonnement.php'],
-            'profiel' => ['Profiel', 'profiel.php'],
+            'home' => ['Home', 'dashboard.php', 'home'],
+            'oproepen' => ['Oproepen', 'oproepen.php', 'list-details'],
+            'abonnement' => ['Abonnement', 'abonnement.php', 'credit-card'],
+            'profiel' => ['Profiel', 'profiel.php', 'user'],
         ],
         'pechverhelper' => [
-            'inbox' => ['Inbox', 'inbox.php'],
-            'oproep' => ['Mijn oproep', 'oproep.php'],
-            'profiel' => ['Profiel', 'profiel.php'],
+            'inbox' => ['Inbox', 'inbox.php', 'inbox'],
+            'oproep' => ['Mijn oproep', 'oproep.php', 'truck'],
+            'profiel' => ['Profiel', 'profiel.php', 'user'],
         ],
         'admin' => [
-            'dashboard' => ['Dashboard', 'dashboard.php'],
-            'oproepen' => ['Oproepen', 'oproepen.php'],
-            'klanten' => ['Klanten', 'klanten.php'],
-            'verhelpers' => ['Verhelpers', 'pechverhelpers.php'],
+            'dashboard' => ['Dashboard', 'dashboard.php', 'layout-dashboard'],
+            'oproepen' => ['Oproepen', 'oproepen.php', 'list-details'],
+            'klanten' => ['Klanten', 'klanten.php', 'users'],
+            'verhelpers' => ['Verhelpers', 'pechverhelpers.php', 'truck'],
         ],
     ];
 
@@ -60,16 +61,17 @@ class Navigation
         $this->currentPage = $currentPage;
     }
 
-    // Geeft per link: label, url, isActive (sectie) en isCurrentPage (precies deze pagina)
+    // Geeft per link: label, url, icon (SVG-code), isActive (sectie) en isCurrentPage (precies deze pagina)
     public function getLinks(): array
     {
         $activeSection = $this->getActiveSection();
         $links = [];
 
-        foreach (self::LINKS[$this->role] as $section => [$label, $page]) {
+        foreach (self::LINKS[$this->role] as $section => [$label, $page, $icon]) {
             $links[] = [
                 'label' => $label,
                 'url' => $this->getPageUrl($page),
+                'icon' => $this->getIconSvg($icon),
                 'isActive' => $section === $activeSection,
                 'isCurrentPage' => $page === $this->currentPage,
             ];
@@ -88,6 +90,15 @@ class Navigation
     public function getPageUrl(string $page): string
     {
         return SitePath::url($this->role . '/' . $page);
+    }
+
+    // De SVG komt inline in de HTML, niet via <img>: alleen zo neemt het icoon
+    // de tekstkleur van de link over (blauw als actief, grijs als niet actief)
+    private function getIconSvg(string $icon): string
+    {
+        $iconPath = __DIR__ . '/../assets/icons/nav-' . $icon . '.svg';
+
+        return is_file($iconPath) ? file_get_contents($iconPath) : '';
     }
 
     private function getActiveSection(): ?string

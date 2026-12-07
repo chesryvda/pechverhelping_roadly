@@ -1,5 +1,4 @@
-/* Header (Figma: Header publiek, Appbalk, Topnavigatie)
-   De tabbalk onderaan (mobiel en tablet) komt later. */
+/* Header (Figma: Header publiek, Appbalk, Topnavigatie, Navigatie = tabbalk) */
 
 /* Skiplink: onzichtbaar tot je met Tab de pagina binnenkomt (WCAG 2.4.1) */
 .skip-link {
@@ -185,9 +184,81 @@
     font-weight: var(--fw-bold);
 }
 
+/* Tabbalk: vast onderaan op mobiel en tablet */
+.tab-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5; /* onder de dialoog (10), zodat die er nog over valt */
+    padding-bottom: env(safe-area-inset-bottom); /* ruimte voor de thuisbalk op een iPhone */
+    border-top: var(--border-width-thin) solid var(--color-grey-light);
+    background-color: var(--color-white);
+}
+
+/* De pagina krijgt onderaan evenveel ruimte als de tabbalk hoog is, anders valt de inhoud erachter */
+body:has(.tab-bar) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.tab-bar__list {
+    display: flex;
+}
+
+.tab-bar__item {
+    flex: 1;
+}
+
+.tab-bar__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 4.5rem; /* 72px */
+    color: var(--color-grey-darker);
+    font-size: var(--fs-label-desktop);
+    line-height: var(--lh-label);
+}
+
+.tab-bar__link .icon {
+    width: var(--icon-size-lg);
+    height: var(--icon-size-lg);
+}
+
+/* Actief: blauw, vet én een streepje bovenaan, zodat het niet alleen aan de kleur te zien is */
+.tab-bar__link--active {
+    color: var(--color-blue);
+    font-weight: var(--fw-bold);
+}
+
+.tab-bar__link--active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2.5rem; /* 40px */
+    height: var(--border-width-focus);
+    border-radius: var(--radius-full);
+    background-color: var(--color-blue);
+    transform: translateX(-50%);
+}
+
+/* Focus naar binnen getekend, want de balk raakt de rand van het scherm */
+.tab-bar__link:focus-visible {
+    outline: var(--outline-width) solid var(--color-off-black);
+    outline-offset: calc(-1 * var(--border-width-focus));
+}
+
 @media (min-width: 1024px) {
-    .app-bar--mobile-only {
+    .app-bar--mobile-only,
+    .tab-bar {
         display: none;
+    }
+
+    body:has(.tab-bar) {
+        padding-bottom: 0;
     }
 
     .top-nav {
