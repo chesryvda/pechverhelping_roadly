@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later bepaalt een klasse de toestand uit het abonnement en de lopende oproep in de database.
 // De HTML hieronder blijft dan gelijk.
 // Toestanden (Figma):
@@ -393,6 +396,6 @@ if ($dashboardState === 'garage') {
         </dialog>
     <?php endif; ?>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'admin';
+
 // Nepdata: later zet de klasse dit op true als het bedrijfs-e-mailadres al bestaat.
 $emailInUse = false;
 // $emailInUse = true; // Haal // weg om de foutstaat A06b te zien
@@ -86,6 +89,6 @@ if ($emailInUse) {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'pechverhelper';
+
 // Nepdata: later haalt een klasse de gegevens van de aangemelde pechverhelper uit de database.
 $helper = [
     'name' => 'Kevin Claes',
@@ -49,6 +52,6 @@ $helper = [
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later haalt een klasse de oproepen van de klant uit de database, gegroepeerd per abonnementsperiode.
 // Toestanden (Figma):
 //   'historiek' K10  oproepen in de huidige en een vorige periode
@@ -76,6 +79,6 @@ if ($callsState === 'leeg') {
         </div>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

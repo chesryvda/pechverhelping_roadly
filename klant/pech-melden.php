@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later zoekt het toestel de locatie (navigator.geolocation) en maakt een klasse de oproep aan.
 // Toestanden (Figma):
 //   'formulier'             K05  de locatie is automatisch gevonden
@@ -151,6 +154,6 @@ $showOffline = $reportState === 'geen-verbinding';
         <?php endif; ?>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

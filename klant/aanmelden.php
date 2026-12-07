@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later bepaalt de aanmeldklasse de toestand na het versturen van het formulier.
 // Toestanden (Figma):
 //   'leeg'                 K00b eerste keer op de pagina
@@ -82,6 +85,6 @@ if ($loginState === 'wachtwoord-gewijzigd') {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

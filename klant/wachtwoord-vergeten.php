@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later bepaalt een klasse de toestand na het versturen of na een klik op een oude link.
 // Toestanden (Figma):
 //   'leeg'          K00c eerste keer op de pagina
@@ -61,6 +64,6 @@ if ($resetState === 'link-verlopen') {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later telt een klasse de oproepen in deze periode en berekent ze de kost.
 // Welke oproep in de periode (Figma):
 //   4  K06  de eerste extra oproep
@@ -63,6 +66,6 @@ if ($extraCallsUsed > 0) {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

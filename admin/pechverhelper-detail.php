@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'admin';
+
 // Nepdata van één pechverhelper: later haalt een klasse de pechverhelper op via pechverhelper-detail.php?id=...
 // De velden volgen Figma: A06 Pechverhelper toevoegen, V08 Profiel en V04 Inbox (beschikbaarheid).
 // Elke rij heeft 1 veld, of 2 velden naast elkaar zoals in de registratie.
@@ -72,6 +75,6 @@ $helperSections = [
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

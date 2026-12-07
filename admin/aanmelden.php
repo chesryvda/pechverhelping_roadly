@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'admin';
+
 // Nepdata: later zet de aanmeldklasse dit op true als e-mail of wachtwoord niet klopt.
 $loginFailed = false;
 // $loginFailed = true; // Haal // weg om de foutstaat A01b te zien
@@ -57,6 +60,6 @@ if ($loginFailed) {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

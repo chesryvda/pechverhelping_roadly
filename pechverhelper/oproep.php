@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'pechverhelper';
+
 // Nepdata: later haalt een klasse de lopende oproep van de aangemelde pechverhelper uit de database.
 // Klant en voertuig ziet alleen de pechverhelper die de oproep accepteerde.
 $call = [
@@ -118,6 +121,6 @@ $callClosed = false;
         </div>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later stuurt de server de klant hierheen bij een fout, met het juiste fouttype.
 // Fouttypes (Figma):
 //   '500' K97 er ging iets mis op de server
@@ -61,6 +64,6 @@ http_response_code((int) $errorType);
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

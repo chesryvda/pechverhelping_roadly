@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later controleert een klasse of de nummerplaat nog vrij is en slaat ze het voertuig op.
 // Toestanden:
 //   'leeg'       eerste keer op de pagina, de velden zijn leeg (niet in Figma)
@@ -102,6 +105,6 @@ if ($vehicleState === 'in-gebruik') {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

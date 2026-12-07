@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'admin';
+
 // Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
 $periodFilters = [
     ['label' => 'Dit jaar', 'isActive' => true],
@@ -114,6 +117,6 @@ $activeCalls = [
         </div>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

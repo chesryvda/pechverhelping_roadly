@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'pechverhelper';
+
 // Nepdata: later zet de klasse dit op true als de 2 wachtwoorden niet gelijk zijn (V02b)
 $passwordsMismatch = false;
 // $passwordsMismatch = true; // Haal // weg om de toestand V02b te zien
@@ -62,6 +65,6 @@ $passwordsMismatch = false;
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

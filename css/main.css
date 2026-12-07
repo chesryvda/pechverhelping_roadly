@@ -30,6 +30,7 @@
 @import url("components/counter-tile.css");
 @import url("components/dialog.css");
 @import url("components/list-row.css");
+@import url("components/footer.css");
 
 /* COMPONENTS – KLANT */
 @import url("components/klant/klant-home.css");

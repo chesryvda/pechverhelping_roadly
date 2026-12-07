@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later haalt een klasse het abonnement, het voertuig en de facturen uit de database.
 // Toestanden (Figma):
 //   'beheren'               K11  gewone toestand, verlenging staat aan
@@ -177,6 +180,6 @@ $vehicleRows = [
         </dialog>
     <?php endif; ?>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

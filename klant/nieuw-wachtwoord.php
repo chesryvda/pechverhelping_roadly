@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later haalt een klasse het e-mailadres op dat bij de link uit de mail hoort.
 // Is de link verlopen, dan stuurt de klasse door naar wachtwoord-vergeten.php (K00g).
 // Na het opslaan gaat de klant naar aanmelden.php met de groene melding (K00i).
@@ -41,6 +44,6 @@ $email = 'sofie.peeters@telenet.be';
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

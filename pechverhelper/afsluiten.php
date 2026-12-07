@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'pechverhelper';
+
 // Nepdata: later telt een klasse hoeveel oproepen de klant al gebruikte in de lopende abonnementsperiode.
 $callNumber = 2;
 $callsIncluded = 3;
@@ -44,6 +47,6 @@ $callsIncluded = 3;
         </div>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

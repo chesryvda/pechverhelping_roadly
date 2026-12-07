@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later controleert een klasse het formulier en vult ze $formValues en $errors.
 $hasErrors = false;
 // $hasErrors = true; // Haal // weg om de foutstaat K01b te zien
@@ -180,6 +183,6 @@ if ($hasErrors) {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

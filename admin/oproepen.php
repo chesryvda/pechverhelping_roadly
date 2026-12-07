@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'admin';
+
 // Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
 $statusFilters = [
     ['label' => 'Alle', 'isActive' => true],
@@ -107,6 +110,6 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
         <?php endif; ?>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

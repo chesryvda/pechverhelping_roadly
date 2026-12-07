@@ -1,0 +1,111 @@
+/* Footer (Figma: Footer desktop)
+   Alleen zichtbaar vanaf desktop. De homepage zet .footer--always-visible:
+   daar staat op mobiel en tablet een smalle footer met enkel de links. */
+.footer {
+    display: none;
+    border-top: var(--border-width-thin) solid var(--color-grey-light);
+    background-color: var(--color-grey-lightest);
+}
+
+.footer--always-visible {
+    display: block;
+}
+
+.footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-4);
+}
+
+/* Op mobiel toont de homepage geen logo in de footer */
+.footer__brand {
+    display: none;
+}
+
+.footer__tagline {
+    margin-top: var(--space-1);
+    color: var(--color-grey-dark);
+    font-size: var(--fs-label-desktop);
+    line-height: var(--lh-label);
+}
+
+.footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+}
+
+.footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-8);
+}
+
+/* flex, niet inline-flex: anders zet de browser de onderkant van het telefoonicoon
+   op de tekstlijn en schuift "Bel Roadly" omhoog.
+   min-height: klikvlak van minstens 24px (WCAG 2.5.8) */
+.footer__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--space-6);
+    color: var(--color-blue);
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+}
+
+.footer__link:hover {
+    color: var(--color-blue-dark);
+    text-decoration: underline;
+}
+
+.footer__link:focus-visible {
+    outline: var(--outline-width) solid var(--color-off-black);
+    outline-offset: var(--outline-offset);
+    border-radius: var(--radius-xs);
+}
+
+.footer__copyright {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-label-desktop);
+    line-height: var(--lh-label);
+}
+
+/* Op mobiel staat het copyright niet in het ontwerp van de homepage */
+.footer--always-visible .footer__copyright {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .footer {
+        display: block;
+    }
+
+    /* Zelfde zijmarge als .wrapper op desktop */
+    .footer__inner {
+        min-height: 6rem; /* 96px, zoals in Figma */
+        padding: var(--space-6) 120px;
+    }
+
+    .footer__brand,
+    .footer--always-visible .footer__copyright {
+        display: block;
+    }
+
+    .footer__link {
+        font-size: var(--fs-label-desktop);
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1200px) {
+    .footer__inner {
+        padding-inline: var(--space-16);
+    }
+}

@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later haalt een klasse de gegevens van de aangemelde klant uit de database en slaat ze wijzigingen op.
 $isSaved = false;
 // $isSaved = true; // Haal // weg om de bevestiging K12b te zien
@@ -135,6 +138,6 @@ $customer = [
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

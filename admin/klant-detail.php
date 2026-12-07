@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'admin';
+
 // Nepdata van één klant: later haalt een klasse de klant op via klant-detail.php?id=...
 // De velden volgen wat de klant invult bij de registratie (Figma K01–K03) en ziet bij Abonnement (K11).
 // Elke rij heeft 1 veld, of 2 velden naast elkaar zoals in de registratie (small = smal veld, bv. huisnummer).
@@ -98,6 +101,6 @@ $customerSections = [
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

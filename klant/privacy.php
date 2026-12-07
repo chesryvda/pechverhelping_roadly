@@ -1,3 +1,7 @@
+<?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -48,6 +52,6 @@
         </article>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

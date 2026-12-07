@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+
 // Nepdata: later berekent een klasse het bedrag en bepaalt ze de toestand na de betaling.
 // Toestanden (Figma):
 //   'leeg'              K03  eerste keer op de pagina
@@ -123,6 +126,6 @@ if ($paymentState === 'niet-ontvangen') {
         </section>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

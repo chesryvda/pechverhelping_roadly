@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'admin';
+
 // Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
 $helpers = [
     ['name' => 'Kevin Claes', 'employeeNumber' => 'V-0142', 'region' => '9000', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Beschikbaar', 'availabilityBadge' => 'beschikbaar', 'handledCalls' => 87, 'isActive' => true],
@@ -62,6 +65,6 @@ $helpers = [
         </div>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

@@ -1,4 +1,7 @@
 <?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'pechverhelper';
+
 // Nepdata: later bepaalt een klasse de toestand en de oproepen uit de database. De HTML hieronder blijft dan gelijk.
 // Toestanden van de inbox (Figma):
 //   'beschikbaar'      V04  open oproepen in je regio
@@ -133,6 +136,6 @@ if ($inboxState === 'geen-oproepen') {
         </div>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>

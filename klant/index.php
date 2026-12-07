@@ -1,3 +1,9 @@
+<?php
+// Rol van deze pagina: de footer (en later de navigatie) toont de juiste variant
+$role = 'klant';
+// Homepage: Figma toont de footer hier ook op mobiel en tablet
+$footerIsAlwaysVisible = true;
+?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -70,6 +76,6 @@
         <p class="note klant-home__note">In gevaar op de weg? Bel eerst 112.</p>
     </main>
 
-    <!-- Plaats voor de include van de footer -->
+    <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>
 </html>
