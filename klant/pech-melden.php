@@ -10,7 +10,7 @@ $headerBackPage = 'dashboard.php';
 // Toestanden (Figma):
 //   'formulier'             K05  de locatie is automatisch gevonden
 //   'geen-verbinding'       K05b de oproep kon niet verstuurd worden, de gegevens blijven bewaard
-//   'locatie-niet-gevonden' K05c het toestel deelt de locatie niet, de klant vult ze zelf in
+//   'locatie-niet-gevonden' K05c het toestel deelt de locatie niet: geen oproep mogelijk, uitleg hoe je ze aanzet (beslissing 08/12)
 //   'voertuig-kiezen'       de klant heeft 2 voertuigen en kiest eerst met welk (PRD K2.3)
 //   'oproep-loopt-al'       idem, maar voor een van de voertuigen loopt al een oproep
 $reportState = 'formulier';
@@ -55,7 +55,7 @@ $breakdownTypes = [
 ];
 
 // Wat de klant al invulde blijft staan, bv. na K05b
-$formValues = ['locationDetail' => '', 'street' => '', 'postalCode' => '', 'city' => '', 'breakdownType' => '', 'description' => ''];
+$formValues = ['locationDetail' => '', 'breakdownType' => '', 'description' => ''];
 
 $locationFound = $reportState !== 'locatie-niet-gevonden';
 $showOffline = $reportState === 'geen-verbinding';
@@ -125,54 +125,45 @@ $showOffline = $reportState === 'geen-verbinding';
             <section class="form form--compact" aria-labelledby="report-title">
                 <h1 id="report-title">Waar sta je?</h1>
 
+                <?php if (!$locationFound): ?>
+                    <!-- K05c: zonder locatie vindt niemand de klant, dus geen oproep en geen adres zelf typen (beslissing 08/12) -->
+                    <div class="alert alert--warning" role="alert">
+                        <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
+                        <p class="alert__text">Zonder locatie kan je geen oproep doen. Je toestel deelt je locatie nu niet.</p>
+                    </div>
+
+                    <h2 class="klant-pech-melden__subtitle">Zo zet je je locatie aan</h2>
+                    <ol class="klant-pech-melden__steps">
+                        <li>Tik op het slotje links van het webadres bovenaan.</li>
+                        <li>Zet Locatie op Toestaan. Staat locatie op je gsm zelf uit? Zet ze dan ook aan in de instellingen van je gsm.</li>
+                        <li>Tik hieronder op Opnieuw zoeken.</li>
+                    </ol>
+
+                    <!-- Doet nog niets: later vraagt JS de locatie opnieuw via navigator.geolocation -->
+                    <button class="button button--primary form__button" type="button">Opnieuw zoeken</button>
+                    <a class="button button--secondary form__button" href="tel:<?php echo htmlspecialchars($roadlyPhoneLink, ENT_QUOTES, 'UTF-8'); ?>">
+                        <img src="../assets/icons/phone.svg" alt="" width="20" height="20">
+                        Bel Roadly
+                    </a>
+                    <p class="note note--primary"><strong>In gevaar? Bel 112.</strong></p>
+                <?php else: ?>
                 <!-- Verwerkt nog niets: later maakt een klasse de oproep aan en gaat de klant naar pech-bevestiging.php -->
                 <form class="form__fields form__fields--compact" action="pech-melden.php" method="post">
-                    <?php if ($locationFound): ?>
-                        <div class="card card--brand klant-pech-melden__location">
-                            <p class="card__title"><?php echo htmlspecialchars($location['road'], ENT_QUOTES, 'UTF-8'); ?></p>
-                            <p class="card__text"><?php echo htmlspecialchars($location['place'], ENT_QUOTES, 'UTF-8'); ?> · automatisch gevonden, tot op <?php echo htmlspecialchars($location['accuracy'], ENT_QUOTES, 'UTF-8'); ?></p>
-                        </div>
+                    <div class="card card--brand klant-pech-melden__location">
+                        <p class="card__title"><?php echo htmlspecialchars($location['road'], ENT_QUOTES, 'UTF-8'); ?></p>
+                        <p class="card__text"><?php echo htmlspecialchars($location['place'], ENT_QUOTES, 'UTF-8'); ?> · automatisch gevonden, tot op <?php echo htmlspecialchars($location['accuracy'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    </div>
 
-                        <button class="button button--tertiary" type="button">Locatie aanpassen</button>
+                    <!-- Doet nog niets: later vraagt JS de locatie opnieuw via navigator.geolocation -->
+                    <button class="button button--tertiary" type="button">Opnieuw zoeken</button>
 
-                        <div class="input">
-                            <label class="input__label" for="location-detail">Kilometerpaal of straat (optioneel)</label>
-                            <div class="input__box">
-                                <input class="input__control" id="location-detail" name="location_detail" type="text" value="<?php echo htmlspecialchars($formValues['locationDetail'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="location-detail-hint">
-                            </div>
-                            <p class="input__hint" id="location-detail-hint">Staat op de witte paaltjes langs de snelweg.</p>
+                    <div class="input">
+                        <label class="input__label" for="location-detail">Kilometerpaal of straat (optioneel)</label>
+                        <div class="input__box">
+                            <input class="input__control" id="location-detail" name="location_detail" type="text" value="<?php echo htmlspecialchars($formValues['locationDetail'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="location-detail-hint">
                         </div>
-                    <?php else: ?>
-                        <!-- K05c: zonder locatie zijn deze velden verplicht -->
-                        <div class="card card--brand klant-pech-melden__location">
-                            <p class="card__title">Locatie niet gevonden</p>
-                            <p class="card__text">Je toestel deelt je locatie niet. Vul ze hieronder zelf in.</p>
-                        </div>
-
-                        <button class="button button--tertiary" type="button">Opnieuw zoeken</button>
-
-                        <div class="input">
-                            <label class="input__label" for="street">Straat of snelweg en kilometerpaal</label>
-                            <div class="input__box">
-                                <input class="input__control" id="street" name="street" type="text" value="<?php echo htmlspecialchars($formValues['street'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="street-hint" required>
-                            </div>
-                            <p class="input__hint" id="street-hint">Staat op de witte paaltjes langs de snelweg.</p>
-                        </div>
-
-                        <div class="input">
-                            <label class="input__label" for="postal-code">Postcode</label>
-                            <div class="input__box">
-                                <input class="input__control" id="postal-code" name="postal_code" type="text" inputmode="numeric" autocomplete="postal-code" value="<?php echo htmlspecialchars($formValues['postalCode'], ENT_QUOTES, 'UTF-8'); ?>" required>
-                            </div>
-                        </div>
-
-                        <div class="input">
-                            <label class="input__label" for="city">Gemeente</label>
-                            <div class="input__box">
-                                <input class="input__control" id="city" name="city" type="text" autocomplete="address-level2" value="<?php echo htmlspecialchars($formValues['city'], ENT_QUOTES, 'UTF-8'); ?>" required>
-                            </div>
-                        </div>
-                    <?php endif; ?>
+                        <p class="input__hint" id="location-detail-hint">Staat op de witte paaltjes langs de snelweg.</p>
+                    </div>
 
                     <fieldset class="choice-tile-group">
                         <legend class="choice-tile-group__legend">Wat is er gebeurd?</legend>
@@ -206,6 +197,7 @@ $showOffline = $reportState === 'geen-verbinding';
 
                     <p class="note note--primary" id="call-count">Dit is oproep <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($callsIncluded, ENT_QUOTES, 'UTF-8'); ?> in deze periode. Inbegrepen in je abonnement.</p>
                 </form>
+                <?php endif; ?>
             </section>
         <?php endif; ?>
     </main>
