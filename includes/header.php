@@ -48,6 +48,9 @@ $header = new Header(
                         </a>
                         <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($header->getBadge(), ENT_QUOTES, 'UTF-8'); ?></p>
                     <?php else: ?>
+                        <?php if ($header->showsLogout()): ?>
+                            <?php include __DIR__ . "/logout-form.php"; ?>
+                        <?php endif; ?>
                         <p class="header-badge"><?php echo htmlspecialchars($header->getBadge(), ENT_QUOTES, 'UTF-8'); ?></p>
                     <?php endif; ?>
                 </div>
@@ -90,8 +93,8 @@ $header = new Header(
                         <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($header->getBadge(), ENT_QUOTES, 'UTF-8'); ?></p>
                     <?php elseif ($header->isHelper()): ?>
                         <p class="top-nav__user"><?php echo htmlspecialchars($header->getHelperLabel(), ENT_QUOTES, 'UTF-8'); ?></p>
-                    <?php else: ?>
-                        <a class="header-link" href="<?php echo htmlspecialchars($header->getLogoutUrl(), ENT_QUOTES, 'UTF-8'); ?>">Afmelden</a>
+                    <?php elseif ($header->showsLogout()): ?>
+                        <?php include __DIR__ . "/logout-form.php"; ?>
                     <?php endif; ?>
                 </div>
             </div>
