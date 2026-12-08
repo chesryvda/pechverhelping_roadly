@@ -11,6 +11,7 @@ $headerType = 'main';
 //   'verlenging-dialoog'    K11d de klant zet de verlenging uit en moet bevestigen
 //   'verlenging-uit'        K11e de verlenging staat uit
 //   'tijdens-oproep'        K11g de nummerplaat wijzigen kan niet zolang er een oproep loopt
+//   'twee-voertuigen'       de klant heeft een tweede abonnement met korting (PRD K4.4, Lidmaatschap)
 $subscriptionState = 'beheren';
 
 // Elk abonnement hoort bij één voertuig, met eigen datums en eigen facturen (PRD Lidmaatschap).
@@ -58,10 +59,47 @@ if ($subscriptionState === 'verlenging-uit') {
     $subscriptions[0]['isRenewalOn'] = false;
 }
 
+// Tweede abonnement: 170 € excl. btw (205,70 € incl. btw), omdat er al een actief abonnement van 200 € loopt
+if ($subscriptionState === 'twee-voertuigen') {
+    $subscriptions[] = [
+        'plan' => 'Roadly Basis',
+        'paymentStatus' => 'Openstaand',
+        'paymentBadge' => 'openstaand',
+        'period' => '10/09/2026 tot 09/09/2027',
+        'price' => "€\u{00A0}205,70 per jaar (15\u{00A0}% korting)",
+        'calls' => '0 van 3 gebruikt',
+        'renewalDate' => '10/09/2027',
+        'endDate' => '09/09/2027',
+        'isRenewalOn' => true,
+        'vehicle' => [
+            'licensePlate' => '2-XYZ-481',
+            'type' => 'Bestelwagen',
+            'buildYear' => '2021',
+            'changedOn' => '',
+        ],
+        'invoices' => [
+            ['title' => 'Abonnement 2026-2027', 'text' => "€\u{00A0}205,70 · te betalen voor 10/10/2026", 'status' => 'Openstaand', 'badge' => 'openstaand'],
+        ],
+        'canChangeVehicle' => true,
+        'vehicleText' => 'Nog 1 keer mogelijk in deze periode.',
+    ];
+}
+
+$hasTwoSubscriptions = count($subscriptions) > 1;
+// Max. 2 actieve abonnementen per klant
+$canAddVehicle = !$hasTwoSubscriptions;
+// Prijs incl. btw van een tweede abonnement, naast de gewone prijs
+$secondVehicleOffer = ['price' => "€\u{00A0}205,70", 'regularPrice' => "€\u{00A0}242,00"];
 $showRenewalDialog = $subscriptionState === 'verlenging-dialoog';
 
 // Teksten en rijen per abonnement, zodat de HTML hieronder alleen nog moet tonen
 foreach ($subscriptions as $index => $subscription) {
+    // Bij 2 abonnementen staat de nummerplaat in de titel, zodat de klant ziet welk blok bij welk voertuig hoort
+    $subscriptions[$index]['title'] = $subscription['plan'];
+    if ($hasTwoSubscriptions) {
+        $subscriptions[$index]['title'] = $subscription['plan'] . ' · ' . $subscription['vehicle']['licensePlate'];
+    }
+
     $renewalText = 'Staat aan. Je abonnement verlengt op ' . $subscription['renewalDate'] . ' en je krijgt dan een factuur. Vroegtijdig stopzetten kan niet. Ongebruikte oproepen vervallen op ' . $subscription['endDate'] . '.';
     if (!$subscription['isRenewalOn']) {
         $renewalText = 'Staat uit. Je abonnement stopt op ' . $subscription['endDate'] . '. Tot dan kun je de verlenging weer aanzetten. Vroegtijdig stopzetten kan niet. Ongebruikte oproepen vervallen op ' . $subscription['endDate'] . '.';
@@ -96,7 +134,7 @@ foreach ($subscriptions as $index => $subscription) {
         <div class="klant-abonnement">
             <div class="klant-abonnement__main">
                 <?php if ($index === 0): ?>
-                    <h1>Je abonnement</h1>
+                    <h1><?php echo $hasTwoSubscriptions ? 'Je abonnementen' : 'Je abonnement'; ?></h1>
                 <?php endif; ?>
 
                 <?php if (!$subscription['isRenewalOn']): ?>
@@ -108,7 +146,7 @@ foreach ($subscriptions as $index => $subscription) {
 
                 <section class="card" aria-labelledby="plan-title-<?php echo $index; ?>">
                     <div class="card__header">
-                        <h2 class="card__title" id="plan-title-<?php echo $index; ?>"><?php echo htmlspecialchars($subscription['plan'], ENT_QUOTES, 'UTF-8'); ?></h2>
+                        <h2 class="card__title" id="plan-title-<?php echo $index; ?>"><?php echo htmlspecialchars($subscription['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
                         <span class="badge badge--<?php echo htmlspecialchars($subscription['paymentBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['paymentStatus'], ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
                     <dl class="summary summary--plain">
@@ -129,6 +167,15 @@ foreach ($subscriptions as $index => $subscription) {
                     </div>
                     <p class="card__text" id="auto-renewal-text-<?php echo $index; ?>"><?php echo htmlspecialchars($subscription['renewalText'], ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
+
+                <?php if ($canAddVehicle): ?>
+                    <section class="card" aria-labelledby="add-vehicle-title">
+                        <h2 class="card__title" id="add-vehicle-title">Tweede voertuig</h2>
+                        <p class="card__text">Een abonnement voor een tweede voertuig kost <?php echo htmlspecialchars($secondVehicleOffer['price'], ENT_QUOTES, 'UTF-8'); ?> per jaar in plaats van <?php echo htmlspecialchars($secondVehicleOffer['regularPrice'], ENT_QUOTES, 'UTF-8'); ?>, omdat je al een abonnement van <?php echo htmlspecialchars($secondVehicleOffer['regularPrice'], ENT_QUOTES, 'UTF-8'); ?> hebt. Het krijgt eigen datums en 3 eigen oproepen.</p>
+                        <!-- Later een eigen flow om een voertuig en abonnement toe te voegen -->
+                        <a class="button button--secondary" href="registratie-abonnement.php">Tweede voertuig toevoegen</a>
+                    </section>
+                <?php endif; ?>
             </div>
 
             <div class="klant-abonnement__aside">
