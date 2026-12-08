@@ -18,7 +18,6 @@ $customer = [
     'houseNumber' => '12',
     'postalCode' => '9052',
     'city' => 'Zwijnaarde',
-    'province' => 'Oost-Vlaanderen',
     'country' => 'België',
 ];
 ?><!DOCTYPE html>
@@ -114,13 +113,6 @@ $customer = [
                         <div class="input__box">
                             <input class="input__control" id="city" value="<?php echo htmlspecialchars($customer['city'], ENT_QUOTES, 'UTF-8'); ?>" name="city" type="text" autocomplete="address-level2" required>
                         </div>
-                    </div>
-                </div>
-
-                <div class="input">
-                    <label class="input__label" for="province">Provincie</label>
-                    <div class="input__box">
-                        <input class="input__control" id="province" value="<?php echo htmlspecialchars($customer['province'], ENT_QUOTES, 'UTF-8'); ?>" name="province" type="text" autocomplete="address-level1" required>
                     </div>
                 </div>
 

@@ -13,7 +13,7 @@ $hasErrors = false;
 // Zonder fout zijn de velden leeg. Na een fout toont het formulier de ingevulde waarden opnieuw, behalve het wachtwoord.
 $formValues = [
     'firstName' => '', 'lastName' => '', 'email' => '', 'phone' => '', 'birthDate' => '',
-    'street' => '', 'houseNumber' => '', 'postalCode' => '', 'city' => '', 'province' => '', 'country' => '',
+    'street' => '', 'houseNumber' => '', 'postalCode' => '', 'city' => '', 'country' => '',
 ];
 
 // Per veld de foutmelding, met de naam van het veld als sleutel
@@ -22,7 +22,7 @@ $errors = [];
 if ($hasErrors) {
     $formValues = [
         'firstName' => 'Sofie', 'lastName' => 'Peeters', 'email' => 'sofie.peeters@telenet.be', 'phone' => '0478 12 34 56', 'birthDate' => '31/02/1994',
-        'street' => 'Kerkstraat', 'houseNumber' => '12', 'postalCode' => '9052', 'city' => 'Zwijnaarde', 'province' => 'Oost-Vlaanderen', 'country' => 'België',
+        'street' => 'Kerkstraat', 'houseNumber' => '12', 'postalCode' => '9052', 'city' => 'Zwijnaarde', 'country' => 'België',
     ];
     $errors = [
         'email' => 'Er bestaat al een account met dit e-mailadres. Meld je aan of kies een ander adres.',
@@ -165,13 +165,6 @@ if ($hasErrors) {
                         <div class="input__box">
                             <input class="input__control" id="city" name="city" type="text" autocomplete="address-level2" value="<?php echo htmlspecialchars($formValues['city'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
-                    </div>
-                </div>
-
-                <div class="input">
-                    <label class="input__label" for="province">Provincie</label>
-                    <div class="input__box">
-                        <input class="input__control" id="province" name="province" type="text" autocomplete="address-level1" value="<?php echo htmlspecialchars($formValues['province'], ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 
