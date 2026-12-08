@@ -1,0 +1,17 @@
+/* Vlak waar later de kaart komt, bv. klant en pechverhelper bij een lopende oproep */
+.map-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    padding: var(--space-4);
+    border: 1px dashed var(--color-grey-light);
+    border-radius: var(--radius-md);
+    background-color: var(--color-grey-lightest);
+}
+
+.map-placeholder__text {
+    margin: 0;
+    color: var(--color-grey-dark);
+    text-align: center;
+}

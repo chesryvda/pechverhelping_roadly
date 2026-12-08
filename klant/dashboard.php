@@ -323,6 +323,13 @@ if ($dashboardState === 'garage') {
                     <p><?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> is bij je en werkt aan je auto.</p>
                 <?php endif; ?>
 
+                <?php if ($helperIsComing): ?>
+                    <!-- Later komt hier de echte kaart met beide locaties (PRD K3.2) -->
+                    <div class="map-placeholder">
+                        <p class="map-placeholder__text">Kaart met jouw locatie en die van <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> (komt later)</p>
+                    </div>
+                <?php endif; ?>
+
                 <?php if ($notice !== null && $noticePosition === 'after-text'): ?>
                     <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="alert">
                         <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
