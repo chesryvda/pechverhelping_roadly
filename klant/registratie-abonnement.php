@@ -21,6 +21,7 @@ $vehicleTypes = [
     'personenwagen' => 'Personenwagen',
     'bestelwagen' => 'Bestelwagen tot 3,5 ton',
     'motorfiets' => 'Motorfiets',
+    'camper' => 'Camper tot 3,5 ton',
 ];
 
 $formValues = ['plan' => 'basis', 'licensePlate' => '', 'vehicleType' => 'personenwagen', 'buildYear' => ''];
