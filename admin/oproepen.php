@@ -8,25 +8,57 @@ $headerType = 'main';
 $statusFilters = [
     ['label' => 'Alle', 'isActive' => true],
     ['label' => 'Wachten op hulp', 'isActive' => false],
+    ['label' => 'Toegewezen', 'isActive' => false],
     ['label' => 'Onderweg', 'isActive' => false],
+    ['label' => 'Bezig', 'isActive' => false],
     ['label' => 'Opgelost', 'isActive' => false],
     ['label' => 'Garage', 'isActive' => false],
     ['label' => 'Geannuleerd', 'isActive' => false],
 ];
 
 // \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
+// callId is de kolom calls.call_id: het formulier Toewijzen stuurt die mee
 $calls = [
-    ['date' => '02/12 14:51', 'customer' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'region' => '9050', 'helper' => '–', 'status' => 'Wachten op hulp', 'badge' => 'wachten', 'cost' => '–'],
-    ['date' => '02/12 14:32', 'customer' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'region' => '9052', 'helper' => 'Kevin Claes', 'status' => 'Onderweg', 'badge' => 'onderweg', 'cost' => '–'],
-    ['date' => '01/12 08:10', 'customer' => 'Lotte De Smet', 'licensePlate' => '1-TRV-402', 'region' => '9000', 'helper' => 'Kevin Claes', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
-    ['date' => '30/11 17:45', 'customer' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'region' => '9820', 'helper' => 'Ruben Peeters', 'status' => 'Doorverwezen naar garage', 'badge' => 'garage', 'cost' => "€\u{00A0}100,00"],
-    ['date' => '29/11 22:03', 'customer' => 'Emma Janssens', 'licensePlate' => '2-BCD-311', 'region' => '9040', 'helper' => '–', 'status' => 'Geannuleerd', 'badge' => 'geannuleerd', 'cost' => "€\u{00A0}0,00"],
-    ['date' => '28/11 12:20', 'customer' => 'Thomas Wouters', 'licensePlate' => '1-ZRA-560', 'region' => '9070', 'helper' => 'Ruben Peeters', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
+    ['callId' => 279, 'date' => '02/12 14:55', 'customer' => 'Pieter Goossens', 'licensePlate' => '1-DFG-845', 'region' => '9030', 'helper' => 'Ruben Peeters', 'status' => 'Toegewezen', 'badge' => 'toegewezen', 'cost' => '–'],
+    ['callId' => 278, 'date' => '02/12 14:51', 'customer' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'region' => '9050', 'helper' => '–', 'status' => 'Wachten op hulp', 'badge' => 'wachten', 'cost' => '–'],
+    ['callId' => 277, 'date' => '02/12 14:32', 'customer' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'region' => '9052', 'helper' => 'Kevin Claes', 'status' => 'Onderweg', 'badge' => 'onderweg', 'cost' => '–'],
+    ['callId' => 276, 'date' => '02/12 13:40', 'customer' => 'Lien Martens', 'licensePlate' => '1-PQS-207', 'region' => '9800', 'helper' => 'Bram Hermans', 'status' => 'Bezig', 'badge' => 'bezig', 'cost' => '–'],
+    ['callId' => 275, 'date' => '01/12 08:10', 'customer' => 'Lotte De Smet', 'licensePlate' => '1-TRV-402', 'region' => '9000', 'helper' => 'Kevin Claes', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
+    ['callId' => 274, 'date' => '30/11 17:45', 'customer' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'region' => '9820', 'helper' => 'Ruben Peeters', 'status' => 'Doorverwezen naar garage', 'badge' => 'garage', 'cost' => "€\u{00A0}100,00"],
+    ['callId' => 273, 'date' => '29/11 22:03', 'customer' => 'Emma Janssens', 'licensePlate' => '2-BCD-311', 'region' => '9040', 'helper' => '–', 'status' => 'Geannuleerd', 'badge' => 'geannuleerd', 'cost' => "€\u{00A0}0,00"],
+    ['callId' => 272, 'date' => '28/11 12:20', 'customer' => 'Thomas Wouters', 'licensePlate' => '1-ZRA-560', 'region' => '9070', 'helper' => 'Ruben Peeters', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
 ];
 
 // $calls = []; // Haal // weg om de lege staat A03b te zien
 
-$pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, 'hasNext' => true];
+$pagination = ['from' => 1, 'to' => 8, 'total' => 279, 'hasPrevious' => false, 'hasNext' => true];
+
+// Nepdata: pechverhelpers die nu een oproep kunnen krijgen (PRD S1): ingeklokt, niet in pauze,
+// geen actieve oproep en ze kunnen het voertuigtype vervoeren. helperId is de kolom helpers.helper_id.
+$availableHelpers = [
+    ['helperId' => 12, 'name' => 'Ines Desmet', 'region' => '9000'],
+    ['helperId' => 15, 'name' => 'Wout Verstraete', 'region' => '9050'],
+];
+
+// Toestand van de pagina: later bepaalt PHP dit na een klik op Toewijzen
+$callsState = 'lijst';
+// $callsState = 'toewijzen-dialoog'; // Haal // weg om de dialoog Toewijzen te zien
+// $callsState = 'geen-pechverhelper'; // Haal // weg om de dialoog zonder beschikbare pechverhelper te zien
+
+if ($callsState === 'geen-pechverhelper') {
+    $availableHelpers = [];
+}
+
+// De dialoog toont de eerste oproep die nog op hulp wacht
+$assignCall = null;
+foreach ($calls as $call) {
+    if ($call['badge'] === 'wachten') {
+        $assignCall = $call;
+        break;
+    }
+}
+$showAssignDialog = $callsState !== 'lijst' && $assignCall !== null;
+$assignFormAction = 'oproepen.php';
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -74,10 +106,12 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
                             <th class="admin-table__heading admin-table__heading--hide-tablet" scope="col">Pechverhelper</th>
                             <th class="admin-table__heading admin-table__heading--status" scope="col">Status</th>
                             <th class="admin-table__heading admin-table__heading--hide-tablet" scope="col">Kost bedrijf</th>
+                            <th class="admin-table__heading admin-table__heading--action" scope="col">Actie</th>
                         </tr>
                     </thead>
                     <tbody class="admin-table__body">
                         <?php foreach ($calls as $call): ?>
+                            <?php $canAssign = $call['badge'] === 'wachten' && $call['helper'] === '–'; ?>
                             <tr class="admin-table__row">
                                 <th class="admin-table__cell admin-table__cell--title" scope="row"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></th>
                                 <td class="admin-table__cell" data-label="Datum"><?php echo htmlspecialchars($call['date'], ENT_QUOTES, 'UTF-8'); ?></td>
@@ -87,6 +121,18 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
                                 <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Pechverhelper"><?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td class="admin-table__cell" data-label="Status"><span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span></td>
                                 <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Kost bedrijf"><?php echo htmlspecialchars($call['cost'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                <?php if ($canAssign): ?>
+                                    <td class="admin-table__cell admin-table__cell--action">
+                                        <!-- Verwerkt nog niets: later opent PHP hierna de dialoog Toewijzen voor deze oproep -->
+                                        <form action="oproepen.php" method="post">
+                                            <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($call['callId'], ENT_QUOTES, 'UTF-8'); ?>">
+                                            <button class="button button--secondary" type="submit" name="action" value="choose-helper">Toewijzen</button>
+                                        </form>
+                                    </td>
+                                <?php else: ?>
+                                    <!-- Lege cel: verborgen op mobiel, zodat de kaart geen lege regel krijgt -->
+                                    <td class="admin-table__cell admin-table__cell--hide-mobile"></td>
+                                <?php endif; ?>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -111,6 +157,10 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
             </nav>
         <?php endif; ?>
     </main>
+
+    <?php if ($showAssignDialog): ?>
+        <?php include __DIR__ . "/../includes/admin-assign-dialog.php"; ?>
+    <?php endif; ?>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>

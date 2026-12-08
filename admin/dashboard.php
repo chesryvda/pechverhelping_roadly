@@ -28,21 +28,52 @@ $kpis = [
 $totalCalls = 279;
 
 $callsPerStatus = [
-    ['status' => 'Wachten op hulp', 'badge' => 'wachten', 'count' => 3],
-    ['status' => 'Onderweg', 'badge' => 'onderweg', 'count' => 5],
+    ['status' => 'Wachten op hulp', 'badge' => 'wachten', 'count' => 1],
+    ['status' => 'Toegewezen', 'badge' => 'toegewezen', 'count' => 1],
+    ['status' => 'Onderweg', 'badge' => 'onderweg', 'count' => 1],
+    ['status' => 'Bezig', 'badge' => 'bezig', 'count' => 1],
     ['status' => 'Opgelost', 'badge' => 'opgelost', 'count' => 212],
     ['status' => 'Doorverwezen naar garage', 'badge' => 'garage', 'count' => 41],
-    ['status' => 'Geannuleerd', 'badge' => 'geannuleerd', 'count' => 18],
+    ['status' => 'Geannuleerd', 'badge' => 'geannuleerd', 'count' => 22],
 ];
 
 // De langste balk is de status met de meeste oproepen, zoals in Figma
 $highestStatusCount = max(array_column($callsPerStatus, 'count'));
 
+// callId is de kolom calls.call_id: het formulier Toewijzen stuurt die mee
 $activeCalls = [
-    ['customer' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'location' => '9052 Zwijnaarde', 'helper' => 'Kevin Claes', 'status' => 'Onderweg', 'badge' => 'onderweg'],
-    ['customer' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'location' => '9050 Gentbrugge', 'helper' => 'nog niemand', 'status' => 'Wachten op hulp', 'badge' => 'wachten'],
-    ['customer' => 'Lien Martens', 'licensePlate' => '1-PQS-207', 'location' => '9800 Deinze', 'helper' => 'Ruben Peeters', 'status' => 'Onderweg', 'badge' => 'onderweg'],
+    ['callId' => 279, 'customer' => 'Pieter Goossens', 'licensePlate' => '1-DFG-845', 'region' => '9030', 'location' => '9030 Mariakerke', 'helper' => 'Ruben Peeters', 'status' => 'Toegewezen', 'badge' => 'toegewezen'],
+    ['callId' => 278, 'customer' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'region' => '9050', 'location' => '9050 Gentbrugge', 'helper' => 'nog niemand', 'status' => 'Wachten op hulp', 'badge' => 'wachten'],
+    ['callId' => 277, 'customer' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'region' => '9052', 'location' => '9052 Zwijnaarde', 'helper' => 'Kevin Claes', 'status' => 'Onderweg', 'badge' => 'onderweg'],
+    ['callId' => 276, 'customer' => 'Lien Martens', 'licensePlate' => '1-PQS-207', 'region' => '9800', 'location' => '9800 Deinze', 'helper' => 'Bram Hermans', 'status' => 'Bezig', 'badge' => 'bezig'],
 ];
+
+// Nepdata: pechverhelpers die nu een oproep kunnen krijgen (PRD S1): ingeklokt, niet in pauze,
+// geen actieve oproep en ze kunnen het voertuigtype vervoeren. helperId is de kolom helpers.helper_id.
+$availableHelpers = [
+    ['helperId' => 12, 'name' => 'Ines Desmet', 'region' => '9000'],
+    ['helperId' => 15, 'name' => 'Wout Verstraete', 'region' => '9050'],
+];
+
+// Toestand van de pagina: later bepaalt PHP dit na een klik op Toewijzen
+$dashboardState = 'overzicht';
+// $dashboardState = 'toewijzen-dialoog'; // Haal // weg om de dialoog Toewijzen te zien
+// $dashboardState = 'geen-pechverhelper'; // Haal // weg om de dialoog zonder beschikbare pechverhelper te zien
+
+if ($dashboardState === 'geen-pechverhelper') {
+    $availableHelpers = [];
+}
+
+// De dialoog toont de eerste oproep die nog op hulp wacht
+$assignCall = null;
+foreach ($activeCalls as $call) {
+    if ($call['badge'] === 'wachten') {
+        $assignCall = $call;
+        break;
+    }
+}
+$showAssignDialog = $dashboardState !== 'overzicht' && $assignCall !== null;
+$assignFormAction = 'dashboard.php';
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -106,18 +137,34 @@ $activeCalls = [
 
                 <ul>
                     <?php foreach ($activeCalls as $call): ?>
+                        <?php $canAssign = $call['badge'] === 'wachten' && $call['helper'] === 'nog niemand'; ?>
                         <li class="admin-dashboard__active-call">
                             <div class="admin-dashboard__active-text">
                                 <p class="admin-dashboard__active-title"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></p>
                                 <p class="note note--small"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?> · pechverhelper: <?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></p>
                             </div>
-                            <span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <div class="admin-dashboard__active-side">
+                                <span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <?php if ($canAssign): ?>
+                                    <!-- Verwerkt nog niets: later opent PHP hierna de dialoog Toewijzen voor deze oproep -->
+                                    <form action="dashboard.php" method="post">
+                                        <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($call['callId'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        <button class="button button--secondary" type="submit" name="action" value="choose-helper">Toewijzen</button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
                         </li>
                     <?php endforeach; ?>
                 </ul>
             </section>
         </div>
+
+        <a href="admin-toevoegen.php" class="button button--tertiary admin-page__action">Admin toevoegen</a>
     </main>
+
+    <?php if ($showAssignDialog): ?>
+        <?php include __DIR__ . "/../includes/admin-assign-dialog.php"; ?>
+    <?php endif; ?>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
 </body>

@@ -62,3 +62,23 @@
 .checkbox__label--disabled {
     color: var(--color-grey-dark);
 }
+
+/* Groep checkboxen met een eigen legend */
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.checkbox-group__legend {
+    margin-bottom: var(--space-1);
+    padding: 0;
+    color: var(--color-off-black);
+    font-size: var(--fs-label-mobile);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-label);
+}
