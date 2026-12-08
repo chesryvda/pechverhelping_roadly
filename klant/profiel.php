@@ -132,7 +132,7 @@ $customer = [
                 </div>
 
                 <button class="button button--primary form__button" type="submit">Wijzigingen opslaan</button>
-                <a class="button button--secondary form__button" href="nieuw-wachtwoord.php">Wachtwoord wijzigen</a>
+                <a class="button button--secondary form__button" href="wachtwoord-wijzigen.php">Wachtwoord wijzigen</a>
             </form>
 
             <!-- Later sluit een klasse eerst de sessie af -->

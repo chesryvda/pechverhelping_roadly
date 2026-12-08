@@ -72,6 +72,7 @@ class Navigation
         'abonnement' => 'abonnement.php',
         'voertuig-wijzigen' => 'voertuig-wijzigen.php',
         'profiel' => 'profiel.php',
+        'wachtwoord-wijzigen' => 'wachtwoord-wijzigen.php',
     ];
     private const CUSTOMER_DEFAULT_BACK_PAGE = 'index.php';
 
