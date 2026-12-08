@@ -5,13 +5,14 @@ $role = 'pechverhelper';
 $headerType = 'main';
 
 // Nepdata: later bepaalt een klasse de toestand, het voorstel en de weigeringen uit de database. De HTML hieronder blijft dan gelijk.
-// Toestanden van de inbox (PRD P3, S1 en Toewijzing):
+// Toestanden van de inbox (PRD P2, P3, S1 en Toewijzing):
 //   'geen-voorstel'    ingeklokt, er is nu geen oproep voor jou
 //   'voorstel'         je krijgt een voorstel en hebt 60 s om te aanvaarden of te weigeren
 //   'max-weigeringen'  voorstel zonder knop Weigeren: je weigerde deze week al 3 keer
 //   'geannuleerd'      de klant annuleerde de oproep tijdens het voorstel
-//   'lopende-oproep'   je hebt al een oproep, je krijgt geen nieuw voorstel
-//   'niet-beschikbaar' V05  beschikbaarheid staat uit, inbox verborgen
+//   'lopende-oproep'   je hebt al een oproep: geen nieuw voorstel, Pauze en Uitklokken kunnen niet
+//   'pauze'            ingeklokt maar in pauze, je krijgt geen voorstellen
+//   'offline'          uitgeklokt, je krijgt geen voorstellen en deelt je locatie niet
 $inboxState = 'voorstel';
 
 $region = '9000';
@@ -49,7 +50,20 @@ if ($inboxState === 'max-weigeringen') {
     $refusalsThisWeek = $maxRefusalsPerWeek;
 }
 
-$isAvailable = $inboxState !== 'niet-beschikbaar';
+// Zelfde codes als helpers.shift_status in database/schema.sql
+$shiftStatus = 'beschikbaar';
+
+if ($inboxState === 'pauze' || $inboxState === 'offline') {
+    $shiftStatus = $inboxState;
+}
+
+$shiftLabels = [
+    'beschikbaar' => 'Beschikbaar',
+    'pauze' => 'Pauze',
+    'offline' => 'Uitgeklokt',
+];
+
+$isAvailable = $shiftStatus === 'beschikbaar';
 $hasActiveCall = $inboxState === 'lopende-oproep';
 $hasOffer = $inboxState === 'voorstel' || $inboxState === 'max-weigeringen';
 $canRefuse = $refusalsThisWeek < $maxRefusalsPerWeek;
@@ -86,31 +100,56 @@ if ($inboxState === 'geannuleerd') {
                     </div>
                 <?php endif; ?>
 
-                <!-- Beschikbaarheid aan- of uitzetten werkt pas later (formulier of JS). Met een lopende oproep kan het niet. -->
-                <div class="card <?php echo $isAvailable ? 'card--brand' : 'card--muted'; ?>">
-                    <div class="card__header card__header--control">
-                        <div class="card__content">
-                            <?php if ($isAvailable): ?>
-                                <label class="card__title" for="availability">Beschikbaar</label>
-                                <p class="card__text" id="availability-help">Je krijgt oproepen uit regio <?php echo htmlspecialchars($region, ENT_QUOTES, 'UTF-8'); ?> en omgeving.</p>
-                            <?php else: ?>
-                                <label class="card__title" for="availability">Niet beschikbaar</label>
-                                <p class="card__text" id="availability-help">Je krijgt geen oproepen.</p>
-                            <?php endif; ?>
-                        </div>
-                        <input class="switch" id="availability" name="availability" type="checkbox" role="switch" aria-describedby="availability-help"<?php if ($isAvailable) echo ' checked'; ?><?php if ($hasActiveCall) echo ' disabled'; ?>>
+                <section class="card <?php echo $isAvailable ? 'card--brand' : 'card--muted'; ?>" aria-labelledby="shift-title">
+                    <div class="card__header">
+                        <h2 class="card__title" id="shift-title">Je shift</h2>
+                        <span class="badge badge--<?php echo htmlspecialchars($shiftStatus, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($shiftLabels[$shiftStatus], ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
-                </div>
+
+                    <?php if ($shiftStatus === 'beschikbaar'): ?>
+                        <p class="card__text">Je krijgt voorstellen uit regio <?php echo htmlspecialchars($region, ENT_QUOTES, 'UTF-8'); ?> en omgeving. Zolang je ingeklokt bent, deel je je locatie.</p>
+                    <?php elseif ($shiftStatus === 'pauze'): ?>
+                        <p class="card__text">Je krijgt geen voorstellen tot je de pauze stopt.</p>
+                    <?php else: ?>
+                        <p class="card__text">Zolang je ingeklokt bent, deel je je locatie en krijg je voorstellen.</p>
+                    <?php endif; ?>
+
+                    <!-- Verwerkt nog niets: later bewaart een klasse de keuze in helpers.shift_status -->
+                    <form class="pechverhelper-inbox__shift-actions" action="inbox.php" method="post">
+                        <?php if ($shiftStatus === 'offline'): ?>
+                            <button class="button button--primary button--large" type="submit" name="shift_status" value="beschikbaar">Inklokken</button>
+                        <?php elseif ($shiftStatus === 'pauze'): ?>
+                            <button class="button button--primary button--large" type="submit" name="shift_status" value="beschikbaar">Pauze stoppen</button>
+                            <button class="button button--secondary button--large" type="submit" name="shift_status" value="offline">Uitklokken</button>
+                        <?php elseif ($hasActiveCall): ?>
+                            <button class="button button--secondary button--large" type="submit" name="shift_status" value="pauze" disabled aria-describedby="shift-locked-info">Pauze</button>
+                            <button class="button button--secondary button--large" type="submit" name="shift_status" value="offline" disabled aria-describedby="shift-locked-info">Uitklokken</button>
+                        <?php else: ?>
+                            <button class="button button--secondary button--large" type="submit" name="shift_status" value="pauze">Pauze</button>
+                            <button class="button button--secondary button--large" type="submit" name="shift_status" value="offline">Uitklokken</button>
+                        <?php endif; ?>
+                    </form>
+
+                    <?php if ($hasActiveCall): ?>
+                        <p class="card__text" id="shift-locked-info">Pauze en uitklokken kan pas als je oproep afgesloten is.</p>
+                    <?php endif; ?>
+                </section>
             </section>
 
             <section class="pechverhelper-inbox__content">
-                <?php if (!$isAvailable): ?>
+                <?php if ($shiftStatus === 'offline'): ?>
                     <h1 class="visually-hidden">Inbox</h1>
 
                     <div class="empty-state">
-                        <h2 class="empty-state__title">Je inbox is verborgen</h2>
-                        <p class="empty-state__text">Zet je beschikbaarheid aan om voorstellen te krijgen.</p>
-                        <button class="button button--primary button--large" type="button">Beschikbaar worden</button>
+                        <h2 class="empty-state__title">Je bent uitgeklokt</h2>
+                        <p class="empty-state__text">Klok in om voorstellen te krijgen.</p>
+                    </div>
+                <?php elseif ($shiftStatus === 'pauze'): ?>
+                    <h1 class="visually-hidden">Inbox</h1>
+
+                    <div class="empty-state">
+                        <h2 class="empty-state__title">Je bent in pauze</h2>
+                        <p class="empty-state__text">Je krijgt geen voorstellen. Stop de pauze als je weer klaar bent.</p>
                     </div>
                 <?php elseif ($hasActiveCall): ?>
                     <h1>Inbox</h1>

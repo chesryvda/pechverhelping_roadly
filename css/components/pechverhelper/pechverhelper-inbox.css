@@ -12,8 +12,9 @@
     gap: var(--space-4);
 }
 
-/* Aanvaarden en Weigeren naast elkaar, even breed. Zonder Weigeren neemt Aanvaarden de hele breedte. */
-.pechverhelper-inbox__offer-actions {
+/* Knoppen naast elkaar, even breed (Aanvaarden/Weigeren, Pauze/Uitklokken). Eén knop neemt de hele breedte. */
+.pechverhelper-inbox__offer-actions,
+.pechverhelper-inbox__shift-actions {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
