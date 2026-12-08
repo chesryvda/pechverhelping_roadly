@@ -7,7 +7,7 @@ $headerTitle = 'Wachtwoord wijzigen';
 $headerBackPage = 'profiel.php';
 
 // Staat niet in Figma: zelfde opbouw als K00h, maar voor een aangemelde klant (vanaf K12 Profiel).
-// Niet hetzelfde als nieuw-wachtwoord.php: die pagina is voor "wachtwoord vergeten", via een link uit de mail.
+// Niet hetzelfde als nieuw-wachtwoord.php: die pagina is voor "wachtwoord vergeten", via de link die de app toont.
 // Verwerkt nog niets. Later controleert een klasse op de server:
 //   - het huidige wachtwoord met password_verify(), voor de klant uit de sessie (nooit uit de URL of een verborgen veld)
 //   - het nieuwe wachtwoord: minstens 8 tekens, opslaan met password_hash()
