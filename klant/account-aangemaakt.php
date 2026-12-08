@@ -10,8 +10,6 @@ $headerType = 'main';
 //   'invoice' K03e de klant betaalt met een factuur
 $paymentMethod = 'now';
 
-$email = 'sofie.peeters@telenet.be';
-
 // \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
 $subscription = [
     'plan' => 'Roadly Basis',
@@ -46,7 +44,7 @@ $summaryRows = [
             <?php if ($paidWithInvoice): ?>
                 <div class="alert alert--info" role="status">
                     <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                    <p class="alert__text">Factuur verstuurd naar <?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>. Je abonnement is al actief.</p>
+                    <p class="alert__text">Je factuur staat klaar op de pagina Abonnement. Je abonnement is al actief.</p>
                 </div>
             <?php else: ?>
                 <div class="alert alert--success" role="status">
@@ -72,6 +70,15 @@ $summaryRows = [
                     </div>
                 <?php endforeach; ?>
             </dl>
+
+            <!-- PRD K1.5: de app vraagt locatietoestemming en legt uit waarom -->
+            <section class="card" aria-labelledby="location-title">
+                <h2 class="card__title" id="location-title">Sta je locatie toe</h2>
+                <p class="card__body">Meld je pech, dan sturen we je locatie naar de pechverhelper. Zonder locatie kan je geen oproep doen.</p>
+                <p class="card__text">We gebruiken je locatie alleen als je pech meldt.</p>
+                <!-- Doet nog niets: later vraagt JS de toestemming via navigator.geolocation -->
+                <button class="button button--secondary" type="button">Locatie toestaan</button>
+            </section>
 
             <a class="button button--primary form__button" href="dashboard.php">Naar mijn dashboard</a>
         </section>
