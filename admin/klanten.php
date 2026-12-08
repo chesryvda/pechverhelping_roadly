@@ -19,7 +19,7 @@ $totalSubscriptions = 182;
 // De betaalstatus is die van de facturen van dat abonnement.
 $customers = [
     ['name' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'email' => 'sofie.peeters@telenet.be', 'periodEnd' => '13/03/2027', 'calls' => '2 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
-    ['name' => 'Sofie Peeters', 'licensePlate' => '2-SPX-118', 'email' => 'sofie.peeters@telenet.be', 'periodEnd' => '09/09/2027', 'calls' => '0 van 3', 'payment' => 'Openstaand', 'badge' => 'openstaand'],
+    ['name' => 'Sofie Peeters', 'licensePlate' => '2-SPX-118', 'email' => 'sofie.peeters@telenet.be', 'periodEnd' => '25/11/2027', 'calls' => '0 van 3', 'payment' => 'Openstaand', 'badge' => 'openstaand'],
     ['name' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'email' => 'jonas.maes@gmail.com', 'periodEnd' => '04/09/2027', 'calls' => '1 van 3', 'payment' => 'Openstaand', 'badge' => 'openstaand'],
     ['name' => 'Lotte De Smet', 'licensePlate' => '1-TRV-402', 'email' => 'lotte.desmet@outlook.be', 'periodEnd' => '21/01/2027', 'calls' => '3 + 1 extra', 'payment' => 'Betaald', 'badge' => 'betaald'],
     ['name' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'email' => 'ahmed.elidrissi@proximus.be', 'periodEnd' => '30/06/2027', 'calls' => '1 van 3', 'payment' => 'Te laat', 'badge' => 'te-laat'],
