@@ -33,6 +33,9 @@ $headerType = 'main';
 //   Afgesloten
 //     'opgelost'              K09  de pech is ter plaatse opgelost
 //     'garage'                K09b de auto gaat naar een garage
+//   Twee voertuigen (PRD K3.5): één dashboard, per nummerplaat een eigen blok
+//     'twee-voertuigen'       geen lopende oproep
+//     'twee-oproepen'         voor elk voertuig loopt een oproep
 $dashboardState = 'geen-oproep';
 
 // \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
@@ -274,6 +277,34 @@ if ($dashboardState === 'garage') {
         ['value' => '15:20', 'label' => 'afgesloten om'],
     ];
 }
+
+// Klant met 2 voertuigen: per voertuig het abonnement en eventueel een lopende oproep
+$vehicleCards = [];
+
+if ($dashboardState === 'twee-voertuigen') {
+    $vehicleCards = [
+        ['licensePlate' => '1-ABC-234', 'type' => 'Personenwagen', 'subscriptionText' => 'Abonnement tot 13/03/2027 · 2 van 3 oproepen over', 'call' => null],
+        ['licensePlate' => '2-XYZ-481', 'type' => 'Bestelwagen', 'subscriptionText' => 'Abonnement tot 09/09/2027 · 3 van 3 oproepen over', 'call' => null],
+    ];
+}
+
+if ($dashboardState === 'twee-oproepen') {
+    $vehicleCards = [
+        ['licensePlate' => '1-ABC-234', 'type' => 'Personenwagen', 'subscriptionText' => 'Abonnement tot 13/03/2027 · 2 van 3 oproepen over', 'call' => [
+            'phase' => 'onderweg',
+            'text' => $activeCall['helperFirstName'] . ' nam je oproep om ' . $activeCall['acceptedAt'] . ' aan en is onderweg. Verwachte aankomst ±' . "\u{00A0}" . $activeCall['expectedArrival'] . '.',
+        ]],
+        ['licensePlate' => '2-XYZ-481', 'type' => 'Bestelwagen', 'subscriptionText' => 'Abonnement tot 09/09/2027 · 3 van 3 oproepen over', 'call' => [
+            'phase' => 'wachten',
+            'text' => 'We zoeken een pechverhelper in je buurt. Je ziet hier meteen wanneer iemand je oproep aanneemt.',
+        ]],
+    ];
+    // Voor elk voertuig loopt al een oproep, dus een nieuwe oproep kan niet
+    $canReportBreakdown = false;
+}
+
+$hasTwoVehicles = $vehicleCards !== [];
+$showSafetyTips = $callPhase !== 'geen' || $dashboardState === 'twee-oproepen';
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -328,14 +359,53 @@ if ($dashboardState === 'garage') {
                     <a class="button button--primary form__button" href="abonnement.php">Verlengen</a>
                 <?php endif; ?>
 
-                <div class="klant-dashboard__counters">
-                    <?php foreach ($counters as $counter): ?>
-                        <div class="counter-tile">
-                            <p class="counter-tile__value"><?php echo htmlspecialchars($counter['value'], ENT_QUOTES, 'UTF-8'); ?></p>
-                            <p class="counter-tile__label"><?php echo htmlspecialchars($counter['label'], ENT_QUOTES, 'UTF-8'); ?></p>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+                <?php if ($hasTwoVehicles): ?>
+                    <section class="klant-dashboard__section" aria-labelledby="vehicles-title">
+                        <h2 id="vehicles-title" class="klant-dashboard__subtitle">Je voertuigen</h2>
+                        <?php foreach ($vehicleCards as $index => $vehicleCard): ?>
+                            <?php
+                            $vehicleCall = $vehicleCard['call'];
+                            $vehicleCanCancel = $vehicleCall !== null && in_array($vehicleCall['phase'], ['wachten', 'toegewezen']);
+                            $vehicleHelperIsComing = $vehicleCall !== null && in_array($vehicleCall['phase'], ['onderweg', 'bezig']);
+                            ?>
+                            <article class="card" aria-labelledby="vehicle-title-<?php echo $index; ?>">
+                                <div class="card__header">
+                                    <h3 class="card__title" id="vehicle-title-<?php echo $index; ?>"><?php echo htmlspecialchars($vehicleCard['licensePlate'] . ' · ' . $vehicleCard['type'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                                    <?php if ($vehicleCall !== null): ?>
+                                        <span class="badge badge--<?php echo htmlspecialchars($callStatuses[$vehicleCall['phase']]['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($callStatuses[$vehicleCall['phase']]['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <p class="card__text"><?php echo htmlspecialchars($vehicleCard['subscriptionText'], ENT_QUOTES, 'UTF-8'); ?></p>
+
+                                <?php if ($vehicleCall !== null): ?>
+                                    <p class="card__body"><?php echo htmlspecialchars($vehicleCall['text'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                <?php endif; ?>
+
+                                <?php if ($vehicleHelperIsComing): ?>
+                                    <div class="map-placeholder">
+                                        <p class="map-placeholder__text">Kaart met jouw locatie en die van <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> (komt later)</p>
+                                    </div>
+                                    <a class="button button--secondary" href="tel:<?php echo htmlspecialchars($activeCall['helperPhoneLink'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
+                                <?php elseif ($vehicleCanCancel): ?>
+                                    <!-- Verwerkt nog niets: later toont de klasse eerst de dialoog K07b voor dit voertuig -->
+                                    <form action="dashboard.php" method="post">
+                                        <input type="hidden" name="license_plate" value="<?php echo htmlspecialchars($vehicleCard['licensePlate'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        <button class="button button--danger form__button" type="submit" name="action" value="cancel-request">Oproep voor <?php echo htmlspecialchars($vehicleCard['licensePlate'], ENT_QUOTES, 'UTF-8'); ?> annuleren</button>
+                                    </form>
+                                <?php endif; ?>
+                            </article>
+                        <?php endforeach; ?>
+                    </section>
+                <?php else: ?>
+                    <div class="klant-dashboard__counters">
+                        <?php foreach ($counters as $counter): ?>
+                            <div class="counter-tile">
+                                <p class="counter-tile__value"><?php echo htmlspecialchars($counter['value'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                <p class="counter-tile__label"><?php echo htmlspecialchars($counter['label'], ENT_QUOTES, 'UTF-8'); ?></p>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
 
                 <?php if ($notice !== null && $noticePosition === 'after-counters'): ?>
                     <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="status">
@@ -397,6 +467,10 @@ if ($dashboardState === 'garage') {
                     <p class="note note--primary" id="emergency-note">1 oproep tegelijk. Die van <?php echo htmlspecialchars($activeCall['reportedAt'], ENT_QUOTES, 'UTF-8'); ?> loopt nog.</p>
                 <?php elseif ($dashboardState === 'betaling-te-laat'): ?>
                     <p class="note note--primary" id="emergency-note">Kan pas weer als je factuur betaald is.</p>
+                <?php elseif ($dashboardState === 'twee-oproepen'): ?>
+                    <p class="note note--primary" id="emergency-note">Voor allebei je voertuigen loopt al een oproep.</p>
+                <?php elseif ($dashboardState === 'twee-voertuigen'): ?>
+                    <p class="note note--primary" id="emergency-note">Daarna kies je het voertuig en vragen we waar je staat.</p>
                 <?php elseif ($callPhase === 'geen' && $showOverview): ?>
                     <p class="note note--primary" id="emergency-note">Daarna vragen we waar je staat en wat er gebeurd is.</p>
                 <?php endif; ?>
@@ -409,7 +483,7 @@ if ($dashboardState === 'garage') {
                 <?php endif; ?>
             </div>
 
-            <?php if ($callPhase !== 'geen'): ?>
+            <?php if ($showSafetyTips): ?>
                 <div class="klant-dashboard__aside">
                     <section class="card card--subtle card--panel" aria-labelledby="safety-title">
                         <h2 id="safety-title">Veilig wachten</h2>
@@ -427,16 +501,19 @@ if ($dashboardState === 'garage') {
                 </div>
             <?php elseif ($showOverview): ?>
                 <div class="klant-dashboard__aside">
-                    <section class="klant-dashboard__section" aria-labelledby="subscription-title">
-                        <h2 id="subscription-title">Je abonnement</h2>
-                        <div class="card">
-                            <div class="card__header">
-                                <p class="card__title"><?php echo htmlspecialchars($subscription['plan'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <span class="badge badge--<?php echo htmlspecialchars($subscription['paymentBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['paymentStatus'], ENT_QUOTES, 'UTF-8'); ?></span>
+                    <?php if (!$hasTwoVehicles): ?>
+                        <!-- Bij 2 voertuigen staat het abonnement al in elk voertuigblok -->
+                        <section class="klant-dashboard__section" aria-labelledby="subscription-title">
+                            <h2 id="subscription-title">Je abonnement</h2>
+                            <div class="card">
+                                <div class="card__header">
+                                    <p class="card__title"><?php echo htmlspecialchars($subscription['plan'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                    <span class="badge badge--<?php echo htmlspecialchars($subscription['paymentBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['paymentStatus'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                </div>
+                                <p class="card__text"><?php echo htmlspecialchars($subscription['period'], ENT_QUOTES, 'UTF-8'); ?>. <?php echo htmlspecialchars($subscription['periodText'], ENT_QUOTES, 'UTF-8'); ?></p>
                             </div>
-                            <p class="card__text"><?php echo htmlspecialchars($subscription['period'], ENT_QUOTES, 'UTF-8'); ?>. <?php echo htmlspecialchars($subscription['periodText'], ENT_QUOTES, 'UTF-8'); ?></p>
-                        </div>
-                    </section>
+                        </section>
+                    <?php endif; ?>
 
                     <section class="klant-dashboard__section" aria-labelledby="last-call-title">
                         <h2 id="last-call-title">Laatste oproep</h2>
