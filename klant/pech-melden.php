@@ -198,7 +198,7 @@ $showOffline = $reportState === 'geen-verbinding';
                         <div class="input__box">
                             <input class="input__control" id="contact-phone" name="contact_phone" type="tel" inputmode="tel" autocomplete="tel" value="<?php echo htmlspecialchars($formValues['contactPhone'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="contact-phone-hint" required>
                         </div>
-                        <p class="input__hint" id="contact-phone-hint">De pechverhelper belt dit nummer. Rijdt iemand anders met de auto? Vul dan zijn nummer in.</p>
+                        <p class="input__hint" id="contact-phone-hint">De pechverhelper belt dit nummer. Rijdt iemand anders met de auto? Vul dan het nummer van de bestuurder in.</p>
                     </div>
 
                     <div class="card card--subtle klant-pech-melden__vehicle">
