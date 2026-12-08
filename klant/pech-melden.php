@@ -11,6 +11,8 @@ $headerBackPage = 'dashboard.php';
 //   'formulier'             K05  de locatie is automatisch gevonden
 //   'geen-verbinding'       K05b de oproep kon niet verstuurd worden, de gegevens blijven bewaard
 //   'locatie-niet-gevonden' K05c het toestel deelt de locatie niet, de klant vult ze zelf in
+//   'voertuig-kiezen'       de klant heeft 2 voertuigen en kiest eerst met welk (PRD K2.3)
+//   'oproep-loopt-al'       idem, maar voor een van de voertuigen loopt al een oproep
 $reportState = 'formulier';
 
 // Telefoonnummer van Roadly: nepdata, het echte nummer komt later uit de instellingen
@@ -30,6 +32,19 @@ $vehicle = [
 
 $callNumber = 2;
 $callsIncluded = 3;
+
+// Klant met 2 voertuigen: eerst kiezen. Met 1 voertuig gebeurt dat automatisch.
+// De keuze legt ook het abonnement vast waarop de oproep telt (calls.subscription_id).
+$vehicles = [
+    ['subscriptionId' => 1, 'licensePlate' => '1-ABC-234', 'type' => 'Personenwagen', 'buildYear' => '2019', 'callsText' => '2 van 3 oproepen over', 'hasActiveCall' => false],
+    ['subscriptionId' => 2, 'licensePlate' => '2-XYZ-481', 'type' => 'Bestelwagen', 'buildYear' => '2021', 'callsText' => '3 van 3 oproepen over', 'hasActiveCall' => false],
+];
+
+if ($reportState === 'oproep-loopt-al') {
+    $vehicles[0]['hasActiveCall'] = true;
+}
+
+$showVehicleChoice = in_array($reportState, ['voertuig-kiezen', 'oproep-loopt-al']);
 
 // De icoontjes staan in klant-pech-melden.css. Zonder 'icon' krijgt de tegel het standaardicoon (drie puntjes).
 $breakdownTypes = [
@@ -67,6 +82,43 @@ $showOffline = $reportState === 'geen-verbinding';
                     <img src="../assets/icons/phone.svg" alt="" width="20" height="20">
                     Bel Roadly
                 </a>
+                <p class="note note--primary"><strong>In gevaar? Bel 112.</strong></p>
+            </section>
+        <?php elseif ($showVehicleChoice): ?>
+            <section class="form form--compact" aria-labelledby="vehicle-choice-title">
+                <h1 id="vehicle-choice-title">Met welk voertuig sta je in panne?</h1>
+
+                <!-- Verwerkt nog niets: later toont de pagina na de keuze het formulier K05 voor dit voertuig -->
+                <form class="form__fields form__fields--compact" action="pech-melden.php" method="post">
+                    <div class="form__fields form__fields--compact" role="radiogroup" aria-labelledby="vehicle-choice-title">
+                        <?php foreach ($vehicles as $choice): ?>
+                            <?php if ($choice['hasActiveCall']): ?>
+                                <label class="choice-card choice-card--disabled">
+                                    <input class="choice-card__input" type="radio" name="subscription_id" value="<?php echo htmlspecialchars($choice['subscriptionId'], ENT_QUOTES, 'UTF-8'); ?>" disabled>
+                                    <span class="choice-card__content">
+                                        <span class="choice-card__top"><?php echo htmlspecialchars($choice['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <span class="choice-card__text">Er loopt al een oproep voor dit voertuig.</span>
+                                    </span>
+                                </label>
+                            <?php else: ?>
+                                <label class="choice-card">
+                                    <input class="choice-card__input" type="radio" name="subscription_id" value="<?php echo htmlspecialchars($choice['subscriptionId'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                                    <span class="choice-card__content">
+                                        <span class="choice-card__top"><?php echo htmlspecialchars($choice['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <span class="choice-card__text"><?php echo htmlspecialchars($choice['type'] . ', ' . $choice['buildYear'] . ' · ' . $choice['callsText'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                    </span>
+                                </label>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <?php if ($reportState === 'oproep-loopt-al'): ?>
+                        <p class="note note--primary">Sta je met <?php echo htmlspecialchars($vehicles[0]['licensePlate'], ENT_QUOTES, 'UTF-8'); ?> in panne? <a href="dashboard.php">Bekijk je lopende oproep</a>.</p>
+                    <?php endif; ?>
+
+                    <button class="button button--primary form__button" type="submit">Verder</button>
+                </form>
+
                 <p class="note note--primary"><strong>In gevaar? Bel 112.</strong></p>
             </section>
         <?php else: ?>
