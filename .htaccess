@@ -1,14 +1,33 @@
 # Elk adres dat niet bestaat toont onze eigen 404-pagina in plaats van die van Apache.
-
-# Werkt in elke map: bestaat het gevraagde bestand of de map niet, dan toont Apache 404.php uit deze map.
+# Werkt in elke map: de regels zoeken 404.php in de map van dit bestand.
 # 404.php stuurt zelf de statuscode 404. Nodig: mod_rewrite (zie README).
-# <IfModule mod_rewrite.c>
-#     RewriteEngine On
-#     RewriteCond %{REQUEST_FILENAME} !-f
-#     RewriteCond %{REQUEST_FILENAME} !-d
-#     RewriteRule ^ 404.php [L]
-# </IfModule>
 
-# Reserve als mod_rewrite uit staat. Het pad moet beginnen vanaf htdocs en klopt alleen
+# Geen lijst met bestanden tonen als een map geen index.php heeft (bv. settings/)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Nooit via de browser: verborgen bestanden (.env met wachtwoorden, .git, .DS_Store),
+    # mappen met code of gegevens, en documentatie of SQL. De bezoeker ziet gewoon onze 404.
+    RewriteRule (^|/)\. 404.php [L]
+    RewriteRule ^(includes|classes|settings|database)(/|$) 404.php [L]
+    RewriteRule ^bootstrap\.php$ 404.php [L]
+    RewriteRule \.(md|sql)$ 404.php [L]
+
+    # Bestaat het gevraagde bestand of de map niet, dan toont Apache 404.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ 404.php [L]
+</IfModule>
+
+# Reserve als mod_rewrite uit staat: verborgen bestanden, documentatie en SQL blokkeren.
+<IfModule !mod_rewrite.c>
+    <FilesMatch "^\.|\.(md|sql)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+# Reserve voor de 404 als mod_rewrite uit staat. Het pad moet beginnen vanaf htdocs en klopt alleen
 # als het project in htdocs/pechverhelping_roadly staat, zoals in de README.
 ErrorDocument 404 /pechverhelping_roadly/404.php
