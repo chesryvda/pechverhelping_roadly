@@ -10,15 +10,23 @@
     white-space: nowrap;
 }
 
+/* Geel: de klant wacht nog en kan nog annuleren */
 .badge--wachten,
+.badge--toegewezen,
 .badge--openstaand {
     background-color: var(--color-yellow-light);
     color: var(--color-yellow-dark);
 }
 
+/* Blauw: de hulp komt. Vol blauw: de hulp is er. */
 .badge--onderweg {
     background-color: var(--color-blue-light);
     color: var(--color-blue);
+}
+
+.badge--bezig {
+    background-color: var(--color-blue);
+    color: var(--color-white);
 }
 
 .badge--opgelost,

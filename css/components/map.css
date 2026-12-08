@@ -10,6 +10,11 @@
     background-color: var(--color-grey-lighter);
 }
 
+/* Lager vlak, bv. bij pech melden: de knop Pech melden blijft zo dichter bij op een gsm */
+.map--low {
+    aspect-ratio: 16 / 9;
+}
+
 .map__text {
     color: var(--color-grey-dark);
     font-size: var(--fs-caption);

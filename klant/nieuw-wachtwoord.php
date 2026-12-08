@@ -6,7 +6,7 @@ $headerType = 'sub';
 $headerTitle = 'Nieuw wachtwoord kiezen';
 $headerBackPage = 'aanmelden.php';
 
-// Nepdata: later haalt een klasse het e-mailadres op dat bij de link uit de mail hoort.
+// Nepdata: later haalt een klasse het e-mailadres op dat bij de link van "wachtwoord vergeten" hoort.
 // Is de link verlopen, dan stuurt de klasse door naar wachtwoord-vergeten.php (K00g).
 // Na het opslaan gaat de klant naar aanmelden.php met de groene melding (K00i).
 $email = 'sofie.peeters@telenet.be';

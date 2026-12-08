@@ -21,3 +21,24 @@
     gap: var(--space-1);
     padding: var(--space-3);
 }
+
+/* Zonder locatie (K05c): kleine tussentitel en genummerde stappen om de locatie aan te zetten */
+.klant-pech-melden__subtitle {
+    font-size: var(--fs-regular-mobile);
+    line-height: var(--lh-regular-mobile);
+}
+
+.klant-pech-melden__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: var(--space-5);
+}
+
+@media (min-width: 1024px) {
+    .klant-pech-melden__subtitle {
+        font-size: var(--fs-regular-desktop);
+        line-height: var(--lh-regular-desktop);
+    }
+}

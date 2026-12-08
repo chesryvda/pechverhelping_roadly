@@ -13,6 +13,13 @@
     margin-inline: auto;
 }
 
+/* Tweede abonnement: met een lijn gescheiden van het eerste, zodat elk voertuig een eigen blok heeft */
+.klant-abonnement + .klant-abonnement {
+    margin-top: var(--space-8);
+    padding-top: var(--space-8);
+    border-top: var(--border-width-thin) solid var(--color-grey-light);
+}
+
 /* Lijst met facturen: de regels zelf zijn list-row */
 .klant-abonnement__invoice-list {
     margin: 0;
