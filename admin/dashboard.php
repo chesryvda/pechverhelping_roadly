@@ -158,6 +158,8 @@ $assignFormAction = 'dashboard.php';
                 </ul>
             </section>
         </div>
+
+        <a href="admin-toevoegen.php" class="button button--tertiary admin-page__action">Admin toevoegen</a>
     </main>
 
     <?php if ($showAssignDialog): ?>

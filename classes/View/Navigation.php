@@ -51,6 +51,7 @@ class Navigation
             'klant-detail.php' => 'klanten',
             'pechverhelper-detail.php' => 'verhelpers',
             'pechverhelper-toevoegen.php' => 'verhelpers',
+            'admin-toevoegen.php' => 'dashboard',
         ],
     ];
 
