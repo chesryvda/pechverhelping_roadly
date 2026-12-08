@@ -48,9 +48,10 @@ class Footer
         return RoadlyContact::getPhoneIconUrl();
     }
 
+    // Elke rol heeft een eigen privacypagina in zijn eigen map, met de juiste footer en "Terug"
     public function getPrivacyUrl(): string
     {
-        return SitePath::url('klant/privacy.php');
+        return SitePath::url($this->role . '/privacy.php');
     }
 
     public function getPhoneLink(): string
