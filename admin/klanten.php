@@ -13,17 +13,22 @@ $paymentFilters = [
 ];
 
 $totalCustomers = 150;
+$totalSubscriptions = 182;
 
+// 1 rij = 1 abonnement (1 voertuig). Een klant met 2 voertuigen staat er dus 2 keer in.
+// De betaalstatus is die van de facturen van dat abonnement.
 $customers = [
     ['name' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'email' => 'sofie.peeters@telenet.be', 'periodEnd' => '13/03/2027', 'calls' => '2 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
+    ['name' => 'Sofie Peeters', 'licensePlate' => '2-SPX-118', 'email' => 'sofie.peeters@telenet.be', 'periodEnd' => '25/11/2027', 'calls' => '0 van 3', 'payment' => 'Openstaand', 'badge' => 'openstaand'],
     ['name' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'email' => 'jonas.maes@gmail.com', 'periodEnd' => '04/09/2027', 'calls' => '1 van 3', 'payment' => 'Openstaand', 'badge' => 'openstaand'],
     ['name' => 'Lotte De Smet', 'licensePlate' => '1-TRV-402', 'email' => 'lotte.desmet@outlook.be', 'periodEnd' => '21/01/2027', 'calls' => '3 + 1 extra', 'payment' => 'Betaald', 'badge' => 'betaald'],
     ['name' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'email' => 'ahmed.elidrissi@proximus.be', 'periodEnd' => '30/06/2027', 'calls' => '1 van 3', 'payment' => 'Te laat', 'badge' => 'te-laat'],
     ['name' => 'Emma Janssens', 'licensePlate' => '2-BCD-311', 'email' => 'emma.janssens@telenet.be', 'periodEnd' => '11/02/2027', 'calls' => '0 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
     ['name' => 'Thomas Wouters', 'licensePlate' => '1-ZRA-560', 'email' => 'thomas.wouters@telenet.be', 'periodEnd' => '07/08/2027', 'calls' => '1 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
+    ['name' => 'Thomas Wouters', 'licensePlate' => '1-WTR-993', 'email' => 'thomas.wouters@telenet.be', 'periodEnd' => '02/05/2027', 'calls' => '1 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
 ];
 
-$pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious' => false, 'hasNext' => true];
+$pagination = ['from' => 1, 'to' => 8, 'total' => $totalSubscriptions, 'hasPrevious' => false, 'hasNext' => true];
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -55,7 +60,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
             <?php endforeach; ?>
         </nav>
 
-        <p class="note note--small"><?php echo htmlspecialchars($totalCustomers, ENT_QUOTES, 'UTF-8'); ?> klanten</p>
+        <p class="note note--small"><?php echo htmlspecialchars($totalCustomers, ENT_QUOTES, 'UTF-8'); ?> klanten · <?php echo htmlspecialchars($totalSubscriptions, ENT_QUOTES, 'UTF-8'); ?> abonnementen</p>
 
         <div class="admin-table">
             <table class="admin-table__table">
@@ -76,7 +81,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => $totalCustomers, 'hasPrevious'
                             <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="klant-detail.php" class="admin-table__link"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></a></th>
                             <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="klant-detail.php" class="admin-table__link"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
                             <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Nummerplaat"><?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="E-mail"><?php echo htmlspecialchars($customer['email'], ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td class="admin-table__cell admin-table__cell--hide-tablet admin-table__cell--break" data-label="E-mail"><?php echo htmlspecialchars($customer['email'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Periode tot"><?php echo htmlspecialchars($customer['periodEnd'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Oproepen"><?php echo htmlspecialchars($customer['calls'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Betaling"><span class="badge badge--<?php echo htmlspecialchars($customer['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($customer['payment'], ENT_QUOTES, 'UTF-8'); ?></span></td>

@@ -15,7 +15,26 @@ $helper = [
         'Bedrijfstelefoon' => '09 123 45 67',
         'Werkregio' => '9000',
     ],
+    // Uit helper_vehicle_types: de voertuigtypes die hij kan vervoeren
+    'vehicleTypes' => ['personenwagen', 'bestelwagen'],
 ];
+
+// Codes zoals vehicle_types.vehicle_type in database/schema.sql
+$vehicleTypeLabels = [
+    'motorfiets' => 'Motorfiets',
+    'personenwagen' => 'Personenwagen',
+    'bestelwagen' => 'Bestelwagen',
+    'camper' => 'Camper',
+];
+
+// De codes worden labels, bv. "Personenwagen, Bestelwagen", als extra rij in de lijst
+$vehicleTypeNames = [];
+
+foreach ($helper['vehicleTypes'] as $vehicleType) {
+    $vehicleTypeNames[] = $vehicleTypeLabels[$vehicleType];
+}
+
+$helper['details']['Voertuigtypes'] = implode(', ', $vehicleTypeNames);
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>

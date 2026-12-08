@@ -1,0 +1,17 @@
+/* Kaart met locaties: voorlopig een vlak waar de kaart later komt */
+.map {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: var(--border-width-thin) solid var(--color-grey-light);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-grey-lighter);
+}
+
+.map__text {
+    color: var(--color-grey-dark);
+    font-size: var(--fs-caption);
+    line-height: var(--lh-caption);
+}
