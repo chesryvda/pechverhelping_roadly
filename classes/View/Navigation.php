@@ -54,6 +54,27 @@ class Navigation
         ],
     ];
 
+    // Whitelist voor "Terug" op klant/privacy.php: korte sleutel in de URL (?terug=dashboard) => pagina in klant/.
+    // In de URL staat nooit een bestandsnaam, pad of URL. Een onbekende sleutel gaat naar CUSTOMER_DEFAULT_BACK_PAGE.
+    private const CUSTOMER_BACK_PAGES = [
+        'home' => 'index.php',
+        'aanmelden' => 'aanmelden.php',
+        'wachtwoord-vergeten' => 'wachtwoord-vergeten.php',
+        'nieuw-wachtwoord' => 'nieuw-wachtwoord.php',
+        'gegevens' => 'registratie-gegevens.php',
+        'keuze-abonnement' => 'registratie-abonnement.php',
+        'registratie' => 'registratie-betalen.php',
+        'account-aangemaakt' => 'account-aangemaakt.php',
+        'dashboard' => 'dashboard.php',
+        'pech-melden' => 'pech-melden.php',
+        'pech-bevestiging' => 'pech-bevestiging.php',
+        'oproepen' => 'oproepen.php',
+        'abonnement' => 'abonnement.php',
+        'voertuig-wijzigen' => 'voertuig-wijzigen.php',
+        'profiel' => 'profiel.php',
+    ];
+    private const CUSTOMER_DEFAULT_BACK_PAGE = 'index.php';
+
     private string $role;
     private string $currentPage;
 
@@ -97,6 +118,25 @@ class Navigation
     public function getPageUrl(string $page): string
     {
         return SitePath::url($this->role . '/' . $page);
+    }
+
+    // De sleutel van een klantpagina uit de whitelist, of '' als de pagina er niet in staat
+    public static function getCustomerBackKey(string $page): string
+    {
+        $key = array_search($page, self::CUSTOMER_BACK_PAGES, true);
+
+        return $key === false ? '' : $key;
+    }
+
+    // De klantpagina bij een sleutel uit de URL. Alleen een exacte sleutel uit de whitelist telt.
+    // mixed: via de URL kan iemand ook een array sturen (?terug[]=x).
+    public static function getCustomerBackPage(mixed $key): string
+    {
+        if (!is_string($key) || !array_key_exists($key, self::CUSTOMER_BACK_PAGES)) {
+            return self::CUSTOMER_DEFAULT_BACK_PAGE;
+        }
+
+        return self::CUSTOMER_BACK_PAGES[$key];
     }
 
     // De SVG komt inline in de HTML, niet via <img>: alleen zo neemt het icoon

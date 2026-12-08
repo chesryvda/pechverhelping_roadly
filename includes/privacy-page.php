@@ -2,7 +2,7 @@
 // Gedeelde privacypagina (K13) voor klant, pechverhelper en admin.
 // Gebruik in klant/privacy.php, pechverhelper/privacy.php of admin/privacy.php:
 //   $role = 'klant';                         // of 'pechverhelper' of 'admin'
-//   $headerBackPage = 'index.php';           // waar "Terug" naartoe gaat, in de map van de rol
+//   $headerBackPage = 'dashboard.php';       // waar "Terug" naartoe gaat (klant: Navigation::getCustomerBackPage())
 //   include __DIR__ . '/../includes/privacy-page.php';
 
 // Kop van deze pagina: tussenstap: Terug en een titel
