@@ -17,6 +17,16 @@ $helper = [
     'firstName' => 'Kevin',
     'lastName' => 'Claes',
     'postalCode' => '9000',
+    // Uit helper_vehicle_types: deze types zijn al aangevinkt
+    'vehicleTypes' => ['personenwagen', 'bestelwagen'],
+];
+
+// Codes zoals vehicle_types.vehicle_type in database/schema.sql
+$vehicleTypeLabels = [
+    'motorfiets' => 'Motorfiets',
+    'personenwagen' => 'Personenwagen',
+    'bestelwagen' => 'Bestelwagen',
+    'camper' => 'Camper',
 ];
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -55,6 +65,19 @@ $helper = [
                     </div>
                     <p class="input__hint" id="postal-code-help">Je ziet oproepen in en rond deze regio.</p>
                 </div>
+
+                <!-- Minstens één aanvinken kan HTML niet afdwingen: later controleert een klasse dat op de server -->
+                <fieldset class="choice-tile-group" aria-describedby="vehicle-types-help">
+                    <legend class="choice-tile-group__legend">Welke voertuigen kan je vervoeren?</legend>
+
+                    <?php foreach ($vehicleTypeLabels as $vehicleType => $label): ?>
+                        <label class="choice-tile">
+                            <input class="choice-tile__input" type="checkbox" name="vehicle_types[]" value="<?php echo htmlspecialchars($vehicleType, ENT_QUOTES, 'UTF-8'); ?>"<?php if (in_array($vehicleType, $helper['vehicleTypes'], true)) echo ' checked'; ?>>
+                            <span class="choice-tile__label"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </fieldset>
+                <p class="input__hint" id="vehicle-types-help">Vink alles aan wat je kan vervoeren, minstens één. Je krijgt alleen oproepen voor deze types.</p>
 
                 <button class="button button--primary button--large" type="submit">Wijzigingen opslaan</button>
             </form>
