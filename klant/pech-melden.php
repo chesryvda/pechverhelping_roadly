@@ -54,8 +54,11 @@ $breakdownTypes = [
     ['value' => 'other', 'label' => 'Iets anders', 'icon' => ''],
 ];
 
+// Telefoonnummer van het account: staat standaard ingevuld bij de oproep (PRD K2.6)
+$accountPhone = '0478 12 34 56';
+
 // Wat de klant al invulde blijft staan, bv. na K05b
-$formValues = ['locationDetail' => '', 'breakdownType' => '', 'description' => ''];
+$formValues = ['locationDetail' => '', 'breakdownType' => '', 'description' => '', 'contactPhone' => $accountPhone];
 
 $locationFound = $reportState !== 'locatie-niet-gevonden';
 $showOffline = $reportState === 'geen-verbinding';
@@ -183,6 +186,14 @@ $showOffline = $reportState === 'geen-verbinding';
                             <textarea class="input__control input__control--textarea" id="description" name="description" aria-describedby="description-hint"><?php echo htmlspecialchars($formValues['description'], ENT_QUOTES, 'UTF-8'); ?></textarea>
                         </div>
                         <p class="input__hint" id="description-hint">Hoe meer je vertelt, hoe beter de pechverhelper zich voorbereidt.</p>
+                    </div>
+
+                    <div class="input">
+                        <label class="input__label" for="contact-phone">Telefoonnummer voor deze oproep</label>
+                        <div class="input__box">
+                            <input class="input__control" id="contact-phone" name="contact_phone" type="tel" inputmode="tel" autocomplete="tel" value="<?php echo htmlspecialchars($formValues['contactPhone'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="contact-phone-hint" required>
+                        </div>
+                        <p class="input__hint" id="contact-phone-hint">De pechverhelper belt dit nummer. Rijdt iemand anders met de auto? Vul dan zijn nummer in.</p>
                     </div>
 
                     <div class="card card--subtle klant-pech-melden__vehicle">
