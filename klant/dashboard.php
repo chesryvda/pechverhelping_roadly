@@ -464,7 +464,7 @@ $showSafetyTips = $callPhase !== 'geen' || $dashboardState === 'twee-oproepen';
                 <?php endif; ?>
 
                 <?php if ($canCancel || $helperIsComing): ?>
-                    <p class="note note--primary" id="emergency-note">1 oproep tegelijk. Die van <?php echo htmlspecialchars($activeCall['reportedAt'], ENT_QUOTES, 'UTF-8'); ?> loopt nog.</p>
+                    <p class="note note--primary" id="emergency-note">1 oproep tegelijk per voertuig. Die van <?php echo htmlspecialchars($activeCall['reportedAt'], ENT_QUOTES, 'UTF-8'); ?> loopt nog.</p>
                 <?php elseif ($dashboardState === 'betaling-te-laat'): ?>
                     <p class="note note--primary" id="emergency-note">Kan pas weer als je factuur betaald is.</p>
                 <?php elseif ($dashboardState === 'twee-oproepen'): ?>
