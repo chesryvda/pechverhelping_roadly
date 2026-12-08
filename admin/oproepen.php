@@ -19,7 +19,7 @@ $calls = [
     ['date' => '02/12 14:51', 'customer' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'region' => '9050', 'helper' => '–', 'status' => 'Wachten op hulp', 'badge' => 'wachten', 'cost' => '–'],
     ['date' => '02/12 14:32', 'customer' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'region' => '9052', 'helper' => 'Kevin Claes', 'status' => 'Onderweg', 'badge' => 'onderweg', 'cost' => '–'],
     ['date' => '01/12 08:10', 'customer' => 'Lotte De Smet', 'licensePlate' => '1-TRV-402', 'region' => '9000', 'helper' => 'Kevin Claes', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
-    ['date' => '30/11 17:45', 'customer' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'region' => '9820', 'helper' => 'Ruben Peeters', 'status' => 'Doorverwezen naar garage', 'badge' => 'garage', 'cost' => "€\u{00A0}0,00"],
+    ['date' => '30/11 17:45', 'customer' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'region' => '9820', 'helper' => 'Ruben Peeters', 'status' => 'Doorverwezen naar garage', 'badge' => 'garage', 'cost' => "€\u{00A0}100,00"],
     ['date' => '29/11 22:03', 'customer' => 'Emma Janssens', 'licensePlate' => '2-BCD-311', 'region' => '9040', 'helper' => '–', 'status' => 'Geannuleerd', 'badge' => 'geannuleerd', 'cost' => "€\u{00A0}0,00"],
     ['date' => '28/11 12:20', 'customer' => 'Thomas Wouters', 'licensePlate' => '1-ZRA-560', 'region' => '9070', 'helper' => 'Ruben Peeters', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
 ];
@@ -56,7 +56,7 @@ $pagination = ['from' => 1, 'to' => 6, 'total' => 279, 'hasPrevious' => false, '
             </div>
             <a href="#" class="button button--tertiary admin-page__action">Filters wissen</a>
         <?php else: ?>
-            <p class="note note--small">Enkel een opgeloste oproep kost het bedrijf €&nbsp;100.</p>
+            <p class="note note--small">Een opgeloste oproep of een oproep naar de garage kost het bedrijf €&nbsp;100. Een geannuleerde oproep kost niets.</p>
 
             <div class="admin-table">
                 <table class="admin-table__table">

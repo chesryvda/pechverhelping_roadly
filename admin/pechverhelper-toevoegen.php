@@ -82,7 +82,7 @@ if ($emailInUse) {
 
                 <div class="alert alert--info" role="status">
                     <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                    <p class="alert__text">Na het aanmaken krijgt de pechverhelper een welkomstmail met het tijdelijke wachtwoord firstLogin. Bij de eerste aanmelding kiest hij een eigen wachtwoord.</p>
+                    <p class="alert__text">Na het aanmaken zie je één keer een tijdelijk wachtwoord. Geef het zelf door aan de pechverhelper. Bij de eerste aanmelding kiest hij een eigen wachtwoord.</p>
                 </div>
 
                 <button class="button button--primary form__button" type="submit">Account aanmaken</button>

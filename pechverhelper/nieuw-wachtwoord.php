@@ -31,9 +31,9 @@ $passwordsMismatch = false;
             </div>
 
             <h1>Kies je eigen wachtwoord</h1>
-            <p>Je meldde aan met firstLogin. Dat wachtwoord werkt maar één keer.</p>
+            <p>Je meldde aan met een tijdelijk wachtwoord. Dat werkt maar één keer.</p>
 
-            <!-- Verwerkt nog niets: de klasse die het wachtwoord opslaat komt later. Het nieuwe wachtwoord mag niet firstLogin zijn. -->
+            <!-- Verwerkt nog niets: de klasse die het wachtwoord opslaat komt later. Het nieuwe wachtwoord mag niet het tijdelijke zijn. -->
             <form class="form__fields" action="nieuw-wachtwoord.php" method="post">
                 <div class="input">
                     <label class="input__label" for="new-password">Nieuw wachtwoord</label>

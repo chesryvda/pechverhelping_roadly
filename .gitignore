@@ -1,0 +1,11 @@
+# Bestanden die macOS automatisch maakt
+.DS_Store
+
+# Instellingen van VS Code
+.vscode/
+
+# Eigen databasegegevens van elke teamgenoot (voorbeeld: settings/settings.example.php)
+settings/settings.php
+
+# Geheimen, zoals de wachtwoorden van de testaccounts
+.env
