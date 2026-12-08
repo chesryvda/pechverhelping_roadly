@@ -14,6 +14,9 @@ $headerType = 'main';
 //     'abonnement-gestopt'    K04d de verlenging stond uit en de periode is voorbij
 //     'factuur-open'          K04e de factuur staat nog open
 //     'abonnement-verlengd'   K04f het abonnement is net verlengd
+//     'verlengen-1-maand'     de automatische verlenging staat uit, nog 1 maand (PRD K4.1)
+//     'verlengen-2-weken'     idem, nog 2 weken
+//     'verlengen-1-week'      idem, nog 1 week
 //   Wachten op hulp
 //     'wachten'               K07  nog geen pechverhelper
 //     'annuleren-dialoog'     K07b de klant klikte op Oproep annuleren
@@ -39,6 +42,7 @@ $subscription = [
     'plan' => 'Roadly Basis',
     'period' => '14/03/2026 tot 13/03/2027',
     'renewalDate' => '14/03/2027',
+    'endDate' => '13/03/2027',
     'callsLeft' => 2,
     'callsIncluded' => 3,
     'daysToRenewal' => 102,
@@ -170,6 +174,27 @@ if ($dashboardState === 'abonnement-verlengd') {
     $noticePosition = 'after-title';
 }
 
+// Waarschuwing voor het einde van het abonnement (PRD K4.1). Alleen als de automatische verlenging uit staat.
+$renewalWarnings = [
+    'verlengen-1-maand' => ['days' => 30, 'type' => 'info'],
+    'verlengen-2-weken' => ['days' => 14, 'type' => 'warning'],
+    'verlengen-1-week' => ['days' => 7, 'type' => 'warning'],
+];
+$showRenewButton = false;
+
+if (isset($renewalWarnings[$dashboardState])) {
+    $renewalWarning = $renewalWarnings[$dashboardState];
+    $subscription['daysToRenewal'] = $renewalWarning['days'];
+    $subscription['periodText'] = 'Verlengt niet automatisch.';
+    $counters = [
+        ['value' => $callsCounter, 'label' => 'oproepen over in deze periode'],
+        ['value' => $subscription['daysToRenewal'], 'label' => 'dagen tot het einde'],
+    ];
+    $notice = ['type' => $renewalWarning['type'], 'text' => 'Je abonnement stopt over ' . $renewalWarning['days'] . ' dagen, op ' . $subscription['endDate'] . '. Verleng het om daarna nog pech te kunnen melden. Je krijgt dan weer ' . $subscription['callsIncluded'] . ' oproepen.'];
+    $noticePosition = 'after-title';
+    $showRenewButton = true;
+}
+
 if ($canCancel) {
     if ($dashboardState === 'lang-wachten') {
         $activeCall['minutesSinceCall'] = 25;
@@ -296,6 +321,11 @@ if ($dashboardState === 'garage') {
                 <?php if ($dashboardState === 'abonnement-gestopt'): ?>
                     <!-- Later start dit een nieuwe registratie voor dezelfde klant -->
                     <a class="button button--primary form__button" href="registratie-abonnement.php">Nieuw abonnement nemen</a>
+                <?php endif; ?>
+
+                <?php if ($showRenewButton): ?>
+                    <!-- Later verlengt een klasse het abonnement: de nieuwe periode sluit aan op de oude (PRD K4.2) -->
+                    <a class="button button--primary form__button" href="abonnement.php">Verlengen</a>
                 <?php endif; ?>
 
                 <div class="klant-dashboard__counters">
