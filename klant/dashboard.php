@@ -132,6 +132,7 @@ if ($dashboardState === 'betaling-te-laat') {
         ['value' => $subscription['daysToRenewal'], 'label' => 'dagen tot verlenging'],
     ];
     $showOverview = false;
+    $canReportBreakdown = false;
     $notice = ['type' => 'warning', 'text' => 'Je factuur van ' . $subscription['invoiceAmount'] . ' moest betaald zijn op ' . $subscription['invoiceDueDate'] . '. Betaal ze eerst, daarna kun je weer pech melden.'];
     $noticePosition = 'top';
 }
@@ -364,6 +365,8 @@ if ($dashboardState === 'garage') {
 
                 <?php if ($canCancel || $helperIsComing): ?>
                     <p class="note note--primary" id="emergency-note">1 oproep tegelijk. Die van <?php echo htmlspecialchars($activeCall['reportedAt'], ENT_QUOTES, 'UTF-8'); ?> loopt nog.</p>
+                <?php elseif ($dashboardState === 'betaling-te-laat'): ?>
+                    <p class="note note--primary" id="emergency-note">Kan pas weer als je factuur betaald is.</p>
                 <?php elseif ($callPhase === 'geen' && $showOverview): ?>
                     <p class="note note--primary" id="emergency-note">Daarna vragen we waar je staat en wat er gebeurd is.</p>
                 <?php endif; ?>
