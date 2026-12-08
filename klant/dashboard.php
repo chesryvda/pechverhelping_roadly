@@ -19,10 +19,14 @@ $headerType = 'main';
 //     'annuleren-dialoog'     K07b de klant klikte op Oproep annuleren
 //     'lang-wachten'          K07c er is al lang geen pechverhelper vrij
 //     'status-niet-vernieuwd' K07d de status kon niet vernieuwd worden
+//   Toegewezen
+//     'toegewezen'            een pechverhelper kreeg de oproep voorgesteld en heeft 60 s om te antwoorden
 //   Onderweg
 //     'onderweg'              K08  een pechverhelper heeft de oproep aangenomen
 //     'annuleren-te-laat'     K08b annuleren lukte niet, de pechverhelper was net sneller
 //     'status-veranderd'      K08c de status is net veranderd naar onderweg
+//   Bezig
+//     'bezig'                 de pechverhelper is bij de klant (±100 m) en werkt aan de auto
 //   Afgesloten
 //     'opgelost'              K09  de pech is ter plaatse opgelost
 //     'garage'                K09b de auto gaat naar een garage
@@ -60,6 +64,7 @@ $activeCall = [
     'helperPhoneLink' => '+32470123456',
     'acceptedAt' => '14:41',
     'expectedArrival' => '14:55',
+    'arrivedAt' => '14:53',
     'location' => 'E17 richting Antwerpen, km 52,3',
     'callNumber' => 2,
     'lastUpdate' => '14:35',
@@ -72,20 +77,40 @@ $safetyTips = [
     'In gevaar? Bel 112.',
 ];
 
-// Welke soort oproep loopt er? 'geen', 'wachten', 'onderweg' of 'afgesloten'
+// Welke soort oproep loopt er? 'geen', 'wachten', 'toegewezen', 'onderweg', 'bezig' of 'afgesloten'
 $callPhase = 'geen';
 
 if (in_array($dashboardState, ['wachten', 'annuleren-dialoog', 'lang-wachten', 'status-niet-vernieuwd'])) {
     $callPhase = 'wachten';
 }
 
+if ($dashboardState === 'toegewezen') {
+    $callPhase = 'toegewezen';
+}
+
 if (in_array($dashboardState, ['onderweg', 'annuleren-te-laat', 'status-veranderd'])) {
     $callPhase = 'onderweg';
+}
+
+if ($dashboardState === 'bezig') {
+    $callPhase = 'bezig';
 }
 
 if (in_array($dashboardState, ['opgelost', 'garage'])) {
     $callPhase = 'afgesloten';
 }
+
+// Badge en label van een lopende oproep. Later levert een klasse het label (getStatusLabel()).
+$callStatuses = [
+    'wachten' => ['badge' => 'wachten', 'status' => 'Wachten op hulp'],
+    'toegewezen' => ['badge' => 'toegewezen', 'status' => 'Toegewezen'],
+    'onderweg' => ['badge' => 'onderweg', 'status' => 'Onderweg'],
+    'bezig' => ['badge' => 'bezig', 'status' => 'Bezig'],
+];
+
+// Annuleren kan alleen zolang niemand de oproep aanvaard heeft (PRD K3.3)
+$canCancel = in_array($callPhase, ['wachten', 'toegewezen']);
+$helperIsComing = in_array($callPhase, ['onderweg', 'bezig']);
 
 $callsCounter = $subscription['callsLeft'] . '/' . $subscription['callsIncluded'];
 
@@ -144,7 +169,7 @@ if ($dashboardState === 'abonnement-verlengd') {
     $noticePosition = 'after-title';
 }
 
-if ($callPhase === 'wachten') {
+if ($canCancel) {
     if ($dashboardState === 'lang-wachten') {
         $activeCall['minutesSinceCall'] = 25;
     }
@@ -170,6 +195,15 @@ if ($callPhase === 'onderweg') {
     $counters = [
         ['value' => $activeCall['minutesSinceCall'], 'label' => 'min sinds je oproep'],
         ['value' => "±\u{00A0}" . $activeCall['expectedArrival'], 'label' => 'verwachte aankomst'],
+    ];
+    $canReportBreakdown = false;
+}
+
+if ($callPhase === 'bezig') {
+    $activeCall['minutesSinceCall'] = 21;
+    $counters = [
+        ['value' => $activeCall['arrivedAt'], 'label' => 'aangekomen om'],
+        ['value' => $activeCall['minutesSinceCall'], 'label' => 'min sinds je oproep'],
     ];
     $canReportBreakdown = false;
 }
@@ -247,11 +281,7 @@ if ($dashboardState === 'garage') {
                     <p><?php echo htmlspecialchars($closedCall['nextStep'], ENT_QUOTES, 'UTF-8'); ?></p>
                 <?php else: ?>
                     <h1 class="visually-hidden">Je oproep</h1>
-                    <?php if ($callPhase === 'wachten'): ?>
-                        <span class="badge badge--wachten klant-dashboard__status">Wachten op hulp</span>
-                    <?php else: ?>
-                        <span class="badge badge--onderweg klant-dashboard__status">Onderweg</span>
-                    <?php endif; ?>
+                    <span class="badge badge--<?php echo htmlspecialchars($callStatuses[$callPhase]['badge'], ENT_QUOTES, 'UTF-8'); ?> klant-dashboard__status"><?php echo htmlspecialchars($callStatuses[$callPhase]['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                 <?php endif; ?>
 
                 <?php if ($notice !== null && $noticePosition === 'after-title'): ?>
@@ -284,9 +314,13 @@ if ($dashboardState === 'garage') {
                 <?php endif; ?>
 
                 <?php if ($callPhase === 'wachten'): ?>
-                    <p>We zoeken een pechverhelper in je buurt. Je krijgt een sms zodra iemand je oproep aanneemt. Blijf achter de vangrail met je fluohesje aan.</p>
+                    <p>We zoeken een pechverhelper in je buurt. Je ziet hier meteen wanneer iemand je oproep aanneemt. Blijf achter de vangrail met je fluohesje aan.</p>
+                <?php elseif ($callPhase === 'toegewezen'): ?>
+                    <p>We hebben je oproep doorgegeven aan een pechverhelper in je buurt. Zodra hij aanneemt, zie je hier zijn naam en wanneer hij aankomt.</p>
                 <?php elseif ($callPhase === 'onderweg'): ?>
                     <p><?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> nam je oproep om <?php echo htmlspecialchars($activeCall['acceptedAt'], ENT_QUOTES, 'UTF-8'); ?> aan en is onderweg. Hij belt je als hij in de buurt is. <?php echo htmlspecialchars($activeCall['location'], ENT_QUOTES, 'UTF-8'); ?>.</p>
+                <?php elseif ($callPhase === 'bezig'): ?>
+                    <p><?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> is bij je en werkt aan je auto.</p>
                 <?php endif; ?>
 
                 <?php if ($notice !== null && $noticePosition === 'after-text'): ?>
@@ -296,13 +330,13 @@ if ($dashboardState === 'garage') {
                     </div>
                 <?php endif; ?>
 
-                <?php if ($callPhase === 'wachten'): ?>
+                <?php if ($canCancel): ?>
                     <!-- Verwerkt nog niets: later toont de klasse eerst de dialoog K07b -->
                     <form action="dashboard.php" method="post">
                         <button class="button button--danger form__button" type="submit" name="action" value="cancel-request" aria-describedby="cancel-note">Oproep annuleren</button>
                     </form>
                     <p class="note note--primary" id="cancel-note">Kan zolang niemand je oproep heeft aangenomen. Een geannuleerde oproep telt niet mee.</p>
-                <?php elseif ($callPhase === 'onderweg'): ?>
+                <?php elseif ($helperIsComing): ?>
                     <a class="button button--secondary form__button" href="tel:<?php echo htmlspecialchars($activeCall['helperPhoneLink'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
                     <button class="button button--secondary form__button" type="button" disabled aria-describedby="cancel-note">Oproep annuleren</button>
                     <p class="note note--primary" id="cancel-note">Annuleren kan niet meer: <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> heeft je oproep aangenomen.</p>
@@ -321,7 +355,7 @@ if ($dashboardState === 'garage') {
                     </a>
                 <?php endif; ?>
 
-                <?php if ($callPhase === 'wachten' || $callPhase === 'onderweg'): ?>
+                <?php if ($canCancel || $helperIsComing): ?>
                     <p class="note note--primary" id="emergency-note">1 oproep tegelijk. Die van <?php echo htmlspecialchars($activeCall['reportedAt'], ENT_QUOTES, 'UTF-8'); ?> loopt nog.</p>
                 <?php elseif ($callPhase === 'geen' && $showOverview): ?>
                     <p class="note note--primary" id="emergency-note">Daarna vragen we waar je staat en wat er gebeurd is.</p>
