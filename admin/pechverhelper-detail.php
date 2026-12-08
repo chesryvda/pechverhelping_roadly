@@ -6,6 +6,8 @@ $headerType = 'main';
 
 // Nepdata van één pechverhelper: later haalt een klasse de pechverhelper op via pechverhelper-detail.php?id=...
 // De velden volgen Figma: A06 Pechverhelper toevoegen, V08 Profiel en V04 Inbox (beschikbaarheid).
+// Status: offline, beschikbaar of pauze (helpers.shift_status), of op oproep (berekend: actieve oproep).
+// Voertuigtypes komen uit helper_vehicle_types, weigeringen deze week uit call_offers (maandag tot zondag).
 // Elke rij heeft 1 veld, of 2 velden naast elkaar zoals in de registratie.
 $helperName = 'Kevin Claes';
 
@@ -27,8 +29,10 @@ $helperSections = [
         'rows' => [
             ['fields' => [['id' => 'region', 'label' => 'Werkregio (postcode)', 'value' => '9000']]],
             ['fields' => [['id' => 'account', 'label' => 'Account', 'value' => 'Actief']]],
-            ['fields' => [['id' => 'availability', 'label' => 'Beschikbaarheid', 'value' => 'Beschikbaar']]],
+            ['fields' => [['id' => 'status', 'label' => 'Status', 'value' => 'Op oproep']]],
+            ['fields' => [['id' => 'vehicle-types', 'label' => 'Voertuigtypes', 'value' => 'Personenwagen, Bestelwagen']]],
             ['fields' => [['id' => 'handled-calls', 'label' => 'Afgehandelde oproepen', 'value' => '87']]],
+            ['fields' => [['id' => 'refusals-this-week', 'label' => 'Weigeringen deze week', 'value' => '1 van 3']]],
         ],
     ],
 ];
