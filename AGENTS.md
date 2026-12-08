@@ -7,13 +7,7 @@
 - Het ontwerp staat in Figma: https://www.figma.com/design/EfATRyyyWXhL1sEAYd0qaw/Pechverhelping_Roadly
 
 ## Testaccounts
-Deze accounts werken pas zodra de database en het aanmelden gebouwd zijn. Gebruik ze dan als seed-data.
-
-| Rol | E-mail | Wachtwoord |
-|-----|--------|------------|
-| Medewerker (admin) | admin@admin.com | Admin |
-| Klant | user@user.com | User |
-| Pechverhelper | helper@helper.com | Helper |
+Er is een testaccount per rol (admin, klant, pechverhelper). De gegevens staan niet in git: elke teamgenoot krijgt ze privé en zet ze in een eigen `.env`-bestand (kopie van `.env.example`). `.env` staat in `.gitignore`. Schrijf de gegevens nooit in code, documentatie of een commit.
 
 ## Codestijl
 - Geef variabelen en functies namen waaruit hun doel duidelijk blijkt.
@@ -31,8 +25,13 @@ Deze accounts werken pas zodra de database en het aanmelden gebouwd zijn. Gebrui
 - Geef alles duidelijke en consistente namen in `snake_case` (zie Taal). Enkelvoud of meervoud maakt niet uit, zolang je één keuze maakt en die aanhoudt.
 - Elke tabel heeft een primary key.
 - Definieer altijd een foreign key wanneer tabellen aan elkaar gerelateerd zijn.
+- Het schema staat in `database/schema.sql`. Een kolom heet hetzelfde als het `name`-attribuut van het formulier (`birth_date`, `postal_code`, `build_year`…), behalve `password_hash`.
+- MAMP draait MySQL 5.7: `CHECK`-regels worden daar niet uitgevoerd. Een klasse controleert die regels dus ook zelf.
+- De provincie is geschrapt: geen kolom en geen veld.
+- Wachtwoord vergeten werkt zonder e-mail: `password_resets` bewaart alleen de hash van een token dat 1 uur geldig is, en de app toont de link op het scherm.
 
 ### Database instellen
+- Elke teamgenoot kopieert `settings/settings.example.php` naar `settings/settings.php` en vult zijn eigen gegevens in (MAMP: poort 8889, XAMPP: poort 3306). `settings.php` staat in `.gitignore`.
 - Database en tabellen in `utf8mb4` met collation `utf8mb4_unicode_ci`, anders gaan "België", "één" en "€" stuk.
 - PDO-verbinding met `charset=utf8mb4`, bv. `mysql:host=localhost;dbname=roadly;charset=utf8mb4`.
 - Zet bovenaan `date_default_timezone_set('Europe/Brussels');`.
@@ -67,10 +66,11 @@ Deze sectie is tijdelijk: ze legt alleen uit hoe we de database en de klassen mo
   - Zet inloggegevens in een configbestand of `.env` en voeg dat bestand toe aan `.gitignore`.
 - Bescherm tegen SQL-injectie door elke keer parameterized queries (PDO prepared statements) te gebruiken.
   - Variabelen mogen nooit rechtstreeks in een SQL-string terechtkomen.
-  - Voorbeeld: `$stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email');`
+  - Voorbeeld: `$stmt = $pdo->prepare('SELECT * FROM customers WHERE email = :email');`
 - Bescherm tegen XSS door elke waarde die je toont door `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` te halen, bij elke `echo`. Dat geldt ook voor foutmeldingen, waarden uit de database en waarden uit een klasse.
 - Maak wachtwoordhashes met `password_hash()` en controleer ze met `password_verify()`. Wachtwoorden in platte tekst, MD5 en SHA1 zijn niet toegestaan.
 - Controleer elk formulier ook op de server. `required` in de HTML is niet genoeg.
+- Elke pagina controleert op de server of de aangemelde persoon de juiste rol heeft (klant, pechverhelper of admin). Zo niet, dan stuurt ze hem weg. Dit bouwen we samen met het aanmelden.
 
 ## Red flags
 Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveiliging". Schrijf zelf nooit code met een red flag. Zie je er een in bestaande code, waarschuw dan de student, leg uit waarom het een probleem is en stel een oplossing voor. Pas code buiten het issue niet aan zonder toestemming.

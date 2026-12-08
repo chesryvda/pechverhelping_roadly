@@ -2,7 +2,7 @@
 
 > Wat bouwen we, voor wie, met welke regels, en wat bewust niet.
 > Vak: Back-end development (Thomas More, SEM3) · Klant: docent
-> Deadline: begin januari 2027 · Laatste update: 2026-12-06
+> Deadline: begin januari 2027 · Laatste update: 2026-12-08
 
 ## 1. Probleem
 
@@ -345,3 +345,9 @@ jaar, terwijl elke oproep 100 € kost: vanaf de 3e oproep is een lid verlieslat
 | 2026-12-06 | Max. 1 actieve oproep per auto (vervangt: per klant) | 2 auto's van één gezin kunnen tegelijk in panne staan |
 | 2026-12-06 | Eén account mag op meerdere toestellen tegelijk ingelogd zijn | Een gezin deelt één account, aparte logins vallen buiten de scope |
 | 2026-12-06 | Telefoonnummer per oproep, standaard dat van het account | De pechverhelper moet de persoon bij de auto kunnen bellen, niet de eigenaar van het account |
+| 2026-12-08 | Toewijzing via een voorstel van 60 s bevestigd, geen lijst waaruit de pechverhelper zelf kiest | Teambeslissing: volgt S1 |
+| 2026-12-08 | Locatie niet gevonden → geen oproep. "Locatie aanpassen" wordt "Opnieuw zoeken" | Met een zelf getypt adres vindt de pechverhelper de klant misschien niet |
+| 2026-12-08 | Klant met 2 voertuigen: één dashboard, duidelijk gesplitst per nummerplaat | De klant ziet alles in één oogopslag |
+| 2026-12-08 | Wachtwoord vergeten zonder e-mail: de app toont een link die 1 uur werkt | Echte e-mail valt buiten de scope |
+| 2026-12-08 | Tijdelijk wachtwoord van een pechverhelper geeft de admin zelf door, geen welkomstmail | Echte e-mail valt buiten de scope |
+| 2026-12-08 | Bij Doorverwezen naar garage factureert de garage de herstelling zelf, los van Roadly | De garage is een tweede partij. Roadly betaalt alleen de 100 € van de oproep |
