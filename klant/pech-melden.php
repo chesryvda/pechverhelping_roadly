@@ -153,8 +153,8 @@ $showOffline = $reportState === 'geen-verbinding';
                 <!-- Verwerkt nog niets: later maakt een klasse de oproep aan en gaat de klant naar pech-bevestiging.php -->
                 <form class="form__fields form__fields--compact" action="pech-melden.php" method="post">
                     <!-- Later komt hier de echte kaart met een speld op je locatie (PRD K2.4) -->
-                    <div class="map-placeholder">
-                        <p class="map-placeholder__text">Kaart met je locatie in <?php echo htmlspecialchars($location['place'], ENT_QUOTES, 'UTF-8'); ?> (komt later)</p>
+                    <div class="map map--low" role="img" aria-label="Kaart met je locatie in <?php echo htmlspecialchars($location['place'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <p class="map__text">Hier komt de kaart</p>
                     </div>
 
                     <div class="card card--brand klant-pech-melden__location">

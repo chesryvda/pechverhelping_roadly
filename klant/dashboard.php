@@ -382,8 +382,8 @@ $showSafetyTips = $callPhase !== 'geen' || $dashboardState === 'twee-oproepen';
                                 <?php endif; ?>
 
                                 <?php if ($vehicleHelperIsComing): ?>
-                                    <div class="map-placeholder">
-                                        <p class="map-placeholder__text">Kaart met jouw locatie en die van <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> (komt later)</p>
+                                    <div class="map map--low" role="img" aria-label="Kaart met jouw locatie en die van <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        <p class="map__text">Hier komt de kaart</p>
                                     </div>
                                     <a class="button button--secondary" href="tel:<?php echo htmlspecialchars($activeCall['helperPhoneLink'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
                                 <?php elseif ($vehicleCanCancel): ?>
@@ -426,8 +426,8 @@ $showSafetyTips = $callPhase !== 'geen' || $dashboardState === 'twee-oproepen';
 
                 <?php if ($helperIsComing): ?>
                     <!-- Later komt hier de echte kaart met beide locaties (PRD K3.2) -->
-                    <div class="map-placeholder">
-                        <p class="map-placeholder__text">Kaart met jouw locatie en die van <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?> (komt later)</p>
+                    <div class="map map--low" role="img" aria-label="Kaart met jouw locatie en die van <?php echo htmlspecialchars($activeCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <p class="map__text">Hier komt de kaart</p>
                     </div>
                 <?php endif; ?>
 
