@@ -69,6 +69,11 @@
     content: none;
 }
 
+/* Lange waarde zonder spaties, bv. een e-mailadres */
+.admin-table__cell--break {
+    overflow-wrap: break-word;
+}
+
 .admin-table__cell--hide-mobile {
     display: none;
 }
