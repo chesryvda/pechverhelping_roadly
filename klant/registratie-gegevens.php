@@ -7,8 +7,11 @@ $headerTitle = 'Word klant';
 $headerBackPage = 'index.php';
 
 // Nepdata: later controleert een klasse het formulier en vult ze $formValues en $errors.
-$hasErrors = false;
-// $hasErrors = true; // Haal // weg om de foutstaat K01b te zien
+// Toestanden (Figma):
+//   'leeg'      K01  eerste keer op de pagina
+//   'fouten'    K01b het e-mailadres bestaat al en de geboortedatum bestaat niet
+//   'te-jong'   de klant is jonger dan 18, registreren kan niet (PRD K1.1)
+$formState = 'leeg';
 
 // Zonder fout zijn de velden leeg. Na een fout toont het formulier de ingevulde waarden opnieuw, behalve het wachtwoord.
 $formValues = [
@@ -19,7 +22,7 @@ $formValues = [
 // Per veld de foutmelding, met de naam van het veld als sleutel
 $errors = [];
 
-if ($hasErrors) {
+if ($formState === 'fouten') {
     $formValues = [
         'firstName' => 'Sofie', 'lastName' => 'Peeters', 'email' => 'sofie.peeters@telenet.be', 'phone' => '0478 12 34 56', 'birthDate' => '31/02/1994',
         'street' => 'Kerkstraat', 'houseNumber' => '12', 'postalCode' => '9052', 'city' => 'Zwijnaarde', 'country' => 'België',
@@ -29,6 +32,18 @@ if ($hasErrors) {
         'birthDate' => 'Deze datum bestaat niet. Gebruik dd/mm/jjjj, bijvoorbeeld 14/05/1994.',
     ];
 }
+
+if ($formState === 'te-jong') {
+    $formValues = [
+        'firstName' => 'Lars', 'lastName' => 'Peeters', 'email' => 'lars.peeters@telenet.be', 'phone' => '0478 65 43 21', 'birthDate' => '02/09/2010',
+        'street' => 'Kerkstraat', 'houseNumber' => '12', 'postalCode' => '9052', 'city' => 'Zwijnaarde', 'country' => 'België',
+    ];
+    $errors = [
+        'birthDate' => 'Je moet minstens 18 jaar zijn om klant te worden.',
+    ];
+}
+
+$errorSummary = count($errors) === 1 ? 'Controleer het veld met een fout.' : 'Controleer de ' . count($errors) . ' velden met een fout.';
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -57,7 +72,7 @@ if ($hasErrors) {
             <?php if (!empty($errors)): ?>
                 <div class="alert alert--error" role="alert">
                     <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
-                    <p class="alert__text">Controleer de <?php echo htmlspecialchars(count($errors), ENT_QUOTES, 'UTF-8'); ?> velden met een fout.</p>
+                    <p class="alert__text"><?php echo htmlspecialchars($errorSummary, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             <?php endif; ?>
 
