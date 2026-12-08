@@ -39,6 +39,13 @@
     text-decoration: underline;
 }
 
+.header-link--button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
 .header-link:focus-visible,
 .app-bar__logo-link:focus-visible,
 .top-nav__link:focus-visible {

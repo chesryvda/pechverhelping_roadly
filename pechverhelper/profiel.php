@@ -46,7 +46,7 @@ $helper = [
                 </dl>
             </section>
 
-            <button class="button button--secondary button--large" type="button">Gegevens aanpassen</button>
+            <a class="button button--secondary button--large" href="gegevens-aanpassen.php">Gegevens aanpassen</a>
 
             <form action="profiel.php" method="post">
                 <button class="button button--tertiary" type="submit" name="action" value="logout">Afmelden</button>

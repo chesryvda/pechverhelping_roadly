@@ -155,7 +155,13 @@ class Header
         return SitePath::url('klant/aanmelden.php');
     }
 
-    // Er is nog geen afmeldpagina: voorlopig terug naar het aanmeldscherm
+    // Afmelden in de header: alleen voor een aangemelde admin (klant en pechverhelper melden af op hun profiel)
+    public function showsLogout(): bool
+    {
+        return $this->isAdmin() && $this->type !== 'login';
+    }
+
+    // Er is nog geen afmeldpagina: het formulier post voorlopig naar het aanmeldscherm
     public function getLogoutUrl(): string
     {
         return $this->navigation->getPageUrl('aanmelden.php');

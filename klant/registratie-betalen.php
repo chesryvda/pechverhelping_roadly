@@ -123,7 +123,7 @@ if ($paymentState === 'niet-ontvangen') {
                     </label>
                 <?php endif; ?>
 
-                <a class="button button--tertiary" href="privacy.php">Lees de privacyvoorwaarden</a>
+                <a class="button button--tertiary" href="privacy.php?terug=registratie">Lees de privacyvoorwaarden</a>
 
                 <button class="button button--primary form__button" type="submit">Account aanmaken</button>
             </form>

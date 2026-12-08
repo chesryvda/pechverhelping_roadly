@@ -1,4 +1,14 @@
 # Elk adres dat niet bestaat toont onze eigen 404-pagina in plaats van die van Apache.
-# Het pad moet beginnen vanaf htdocs. Dit klopt als je het project installeert zoals in de README
-# (htdocs/pechverhelping_roadly). Staat het project in een andere map, pas dan dit pad aan.
+
+# Werkt in elke map: bestaat het gevraagde bestand of de map niet, dan toont Apache 404.php uit deze map.
+# 404.php stuurt zelf de statuscode 404. Nodig: mod_rewrite (zie README).
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ 404.php [L]
+</IfModule>
+
+# Reserve als mod_rewrite uit staat. Het pad moet beginnen vanaf htdocs en klopt alleen
+# als het project in htdocs/pechverhelping_roadly staat, zoals in de README.
 ErrorDocument 404 /pechverhelping_roadly/404.php
