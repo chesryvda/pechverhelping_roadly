@@ -10,16 +10,18 @@
     white-space: nowrap;
 }
 
-/* Geel: de klant wacht nog en kan nog annuleren */
+/* Geel: wachten, of tijdelijk niet beschikbaar (pauze) */
 .badge--wachten,
 .badge--toegewezen,
-.badge--openstaand {
+.badge--openstaand,
+.badge--pauze {
     background-color: var(--color-yellow-light);
     color: var(--color-yellow-dark);
 }
 
-/* Blauw: de hulp komt. Vol blauw: de hulp is er. */
-.badge--onderweg {
+/* Blauw: de hulp komt (de pechverhelper is op oproep). Vol blauw: de hulp is er. */
+.badge--onderweg,
+.badge--op-oproep {
     background-color: var(--color-blue-light);
     color: var(--color-blue);
 }
@@ -44,7 +46,7 @@
 
 .badge--geannuleerd,
 .badge--gedeactiveerd,
-.badge--niet-beschikbaar {
+.badge--offline {
     background-color: var(--color-grey-lighter);
     color: var(--color-grey-darker);
 }
