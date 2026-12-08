@@ -6,15 +6,37 @@ $headerType = 'main';
 
 // Nepdata: later haalt een klasse de lopende oproep van de aangemelde pechverhelper uit de database.
 // Klant en voertuig ziet alleen de pechverhelper die de oproep accepteerde.
+// Toestanden van deze pagina (PRD P3):
+//   'onderweg'    aanvaard, je rijdt naar de klant
+//   'bezig'       binnen ±100 m van de klant, je bent aan het werk
+//   'afgesloten'  V06c het dossier is al afgesloten, bv. na een dubbele klik
+$callState = 'onderweg';
+
+// Codes zoals calls.status en calls.breakdown_type in database/schema.sql
+$statusLabels = [
+    'onderweg' => 'Onderweg',
+    'bezig' => 'Bezig',
+    'opgelost' => 'Opgelost',
+];
+
+$breakdownTypeLabels = [
+    'battery' => 'Batterij leeg',
+    'tyre' => 'Lekke band',
+    'engine' => 'Motorpanne',
+    'other' => 'Iets anders',
+];
+
 $call = [
     'id' => 101,
-    'title' => 'Batterij leeg',
+    'status' => 'onderweg',
+    'breakdownType' => 'battery',
     'acceptedAt' => '14:41',
+    'arrivedAt' => '14:58',
     'minutesSinceCall' => 12,
     'customerName' => 'Sofie Peeters',
     'customerFirstName' => 'Sofie',
-    'customerPhone' => '0478 12 34 56',
-    'customerPhoneLink' => '+32478123456',
+    // Telefoon van de oproep, niet per se die van het account (calls.contact_phone)
+    'contactPhone' => '+32478123456',
     'road' => 'E17 richting Antwerpen, km 52,3',
     'place' => '9052 Zwijnaarde',
     'description' => 'Start niet meer na tankbeurt.',
@@ -25,9 +47,19 @@ $call = [
     ],
 ];
 
-// Later zet de klasse dit op true als het dossier al afgesloten is (V06c), bv. na een dubbele klik
-$callClosed = false;
-// $callClosed = true; // Haal // weg om de toestand V06c te zien
+if ($callState === 'bezig') {
+    $call['status'] = 'bezig';
+}
+
+if ($callState === 'afgesloten') {
+    $call['status'] = 'opgelost';
+}
+
+$callClosed = $callState === 'afgesloten';
+$isAtCustomer = $call['status'] === 'bezig';
+
+$callTitle = $breakdownTypeLabels[$call['breakdownType']];
+$statusLabel = $statusLabels[$call['status']];
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -42,17 +74,18 @@ $callClosed = false;
     <main id="main" tabindex="-1" class="wrapper">
         <div class="pechverhelper-oproep">
             <section class="pechverhelper-oproep__details">
-                <?php if ($callClosed): ?>
-                    <span class="badge badge--opgelost pechverhelper-oproep__status">Opgelost</span>
-                <?php else: ?>
-                    <span class="badge badge--onderweg pechverhelper-oproep__status">Onderweg</span>
-                <?php endif; ?>
-                <h1><?php echo htmlspecialchars($call['title'], ENT_QUOTES, 'UTF-8'); ?></h1>
+                <span class="badge badge--<?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?> pechverhelper-oproep__status"><?php echo htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8'); ?></span>
+                <h1><?php echo htmlspecialchars($callTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
 
                 <div class="pechverhelper-oproep__counters">
                     <div class="counter-tile">
-                        <p class="counter-tile__value"><time datetime="<?php echo htmlspecialchars($call['acceptedAt'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['acceptedAt'], ENT_QUOTES, 'UTF-8'); ?></time></p>
-                        <p class="counter-tile__label">geaccepteerd om</p>
+                        <?php if ($isAtCustomer): ?>
+                            <p class="counter-tile__value"><time datetime="<?php echo htmlspecialchars($call['arrivedAt'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['arrivedAt'], ENT_QUOTES, 'UTF-8'); ?></time></p>
+                            <p class="counter-tile__label">aangekomen om</p>
+                        <?php else: ?>
+                            <p class="counter-tile__value"><time datetime="<?php echo htmlspecialchars($call['acceptedAt'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['acceptedAt'], ENT_QUOTES, 'UTF-8'); ?></time></p>
+                            <p class="counter-tile__label">geaccepteerd om</p>
+                        <?php endif; ?>
                     </div>
                     <div class="counter-tile">
                         <p class="counter-tile__value"><?php echo htmlspecialchars($call['minutesSinceCall'], ENT_QUOTES, 'UTF-8'); ?> min</p>
@@ -60,11 +93,24 @@ $callClosed = false;
                     </div>
                 </div>
 
+                <?php if ($isAtCustomer): ?>
+                    <div class="alert alert--info" role="status">
+                        <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
+                        <p class="alert__text">Je bent bij de klant. Sluit het dossier af zodra je klaar bent.</p>
+                    </div>
+                <?php endif; ?>
+
+                <!-- Vlak voor de kaart: later toont een script jouw locatie en die van de klant -->
+                <div class="map" role="img" aria-label="Kaart met jouw locatie en die van de klant">
+                    <p class="map__text">Hier komt de kaart</p>
+                </div>
+
                 <section class="card">
                     <h2 class="card__label">Klant</h2>
                     <p class="card__title"><?php echo htmlspecialchars($call['customerName'], ENT_QUOTES, 'UTF-8'); ?></p>
-                    <p class="card__body"><?php echo htmlspecialchars($call['customerPhone'], ENT_QUOTES, 'UTF-8'); ?></p>
-                    <a class="button button--secondary button--large" href="tel:<?php echo htmlspecialchars($call['customerPhoneLink'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($call['customerFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
+                    <p class="card__text">Telefoon voor deze oproep</p>
+                    <p class="card__body"><?php echo htmlspecialchars($call['contactPhone'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <a class="button button--secondary button--large" href="tel:<?php echo htmlspecialchars($call['contactPhone'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($call['customerFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
                 </section>
 
                 <section class="card">

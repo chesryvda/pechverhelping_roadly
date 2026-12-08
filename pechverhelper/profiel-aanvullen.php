@@ -5,6 +5,15 @@ $role = 'pechverhelper';
 $headerType = 'sub';
 $headerTitle = 'Eerste aanmelding';
 $headerBackPage = 'nieuw-wachtwoord.php';
+
+// Nepdata: later haalt een klasse de voertuigtypes uit de tabel vehicle_types.
+// Codes zoals vehicle_types.vehicle_type in database/schema.sql
+$vehicleTypeLabels = [
+    'motorfiets' => 'Motorfiets',
+    'personenwagen' => 'Personenwagen',
+    'bestelwagen' => 'Bestelwagen',
+    'camper' => 'Camper',
+];
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -51,6 +60,19 @@ $headerBackPage = 'nieuw-wachtwoord.php';
                     </div>
                     <p class="input__hint" id="region-help">Je ziet oproepen in en rond deze regio.</p>
                 </div>
+
+                <!-- Minstens één aanvinken kan HTML niet afdwingen: later controleert een klasse dat op de server -->
+                <fieldset class="choice-tile-group" aria-describedby="vehicle-types-help">
+                    <legend class="choice-tile-group__legend">Welke voertuigen kan je vervoeren?</legend>
+
+                    <?php foreach ($vehicleTypeLabels as $vehicleType => $label): ?>
+                        <label class="choice-tile">
+                            <input class="choice-tile__input" type="checkbox" name="vehicle_types[]" value="<?php echo htmlspecialchars($vehicleType, ENT_QUOTES, 'UTF-8'); ?>">
+                            <span class="choice-tile__label"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </fieldset>
+                <p class="input__hint" id="vehicle-types-help">Vink alles aan wat je kan vervoeren, minstens één. Je krijgt alleen oproepen voor deze types.</p>
 
                 <button class="button button--primary button--large" type="submit">Opslaan en starten</button>
             </form>
