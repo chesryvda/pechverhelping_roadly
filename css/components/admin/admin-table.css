@@ -73,6 +73,11 @@
     display: none;
 }
 
+/* Alleen op een breed scherm */
+.admin-table__cell--wide-only {
+    display: none;
+}
+
 /* Klikbare rij zonder JS: de link in de naamcel krijgt een onzichtbare laag over de hele rij.
    Op mobiel staat de link in de kaarttitel, vanaf tablet in de cel Naam (de andere is verborgen). */
 .admin-table__row--link {
@@ -183,6 +188,11 @@
         width: 10rem; /* 160px */
     }
 
+    /* Korte waarden: postcode, aantal */
+    .admin-table__heading--narrow {
+        width: 7rem; /* 112px */
+    }
+
     .admin-table__cell {
         border-top: var(--border-width-thin) solid var(--color-grey-light);
     }
@@ -197,7 +207,9 @@
 
     /* Op tablet zijn er minder kolommen */
     .admin-table__heading--hide-tablet,
-    .admin-table__cell--hide-tablet {
+    .admin-table__cell--hide-tablet,
+    .admin-table__heading--wide-only,
+    .admin-table__cell--wide-only {
         display: none;
     }
 }
@@ -210,6 +222,13 @@
 
     .admin-table__heading--hide-tablet,
     .admin-table__cell--hide-tablet {
+        display: table-cell;
+    }
+}
+
+@media (min-width: 1280px) {
+    .admin-table__heading--wide-only,
+    .admin-table__cell--wide-only {
         display: table-cell;
     }
 }
