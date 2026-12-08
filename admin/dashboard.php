@@ -20,8 +20,8 @@ $incomeFilters = [
 // \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
 $kpis = [
     ['label' => 'Inkomsten', 'value' => "€\u{00A0}31.120", 'caption' => "150 abonnementen €\u{00A0}30.000 + 14 extra oproepen €\u{00A0}1.120"],
-    ['label' => 'Kosten', 'value' => "€\u{00A0}21.200", 'caption' => "212 opgeloste oproepen × €\u{00A0}100"],
-    ['label' => 'Winst', 'value' => "€\u{00A0}9.920", 'caption' => 'Inkomsten min kosten'],
+    ['label' => 'Kosten', 'value' => "€\u{00A0}25.300", 'caption' => "253 afgehandelde oproepen (opgelost + garage) × €\u{00A0}100"],
+    ['label' => 'Winst', 'value' => "€\u{00A0}5.820", 'caption' => 'Inkomsten min kosten'],
     ['label' => 'Per klant', 'value' => '1,7', 'caption' => 'Gemiddeld aantal oproepen: 253 afgehandeld / 150 klanten'],
 ];
 

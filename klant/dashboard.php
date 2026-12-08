@@ -107,7 +107,7 @@ if ($dashboardState === 'betaling-te-laat') {
         ['value' => $subscription['daysToRenewal'], 'label' => 'dagen tot verlenging'],
     ];
     $showOverview = false;
-    $notice = ['type' => 'warning', 'text' => 'Je factuur van ' . $subscription['invoiceAmount'] . ' moest betaald zijn op ' . $subscription['invoiceDueDate'] . '. Er komt een toeslag bij. Pech melden blijft gewoon werken.'];
+    $notice = ['type' => 'warning', 'text' => 'Je factuur van ' . $subscription['invoiceAmount'] . ' moest betaald zijn op ' . $subscription['invoiceDueDate'] . '. Betaal ze eerst, daarna kun je weer pech melden.'];
     $noticePosition = 'top';
 }
 
@@ -207,7 +207,7 @@ if ($dashboardState === 'garage') {
         'badge' => 'garage',
         'title' => 'Je auto gaat naar een garage',
         'text' => $activeCall['helperFirstName'] . ' kon de auto niet ter plaatse herstellen: startmotor defect. De auto gaat naar de Opel-dealer in 9000 Gent. Deze oproep telt als ' . $activeCall['callNumber'] . ' van ' . $subscription['callsIncluded'] . '.',
-        'nextStep' => 'De garage neemt contact met je op over de herstelling.',
+        'nextStep' => 'De garage neemt contact met je op over de herstelling. De garage stuurt je daarvoor zelf een factuur, los van Roadly.',
     ];
     $counters = [
         ['value' => '1/3', 'label' => 'oproepen over'],

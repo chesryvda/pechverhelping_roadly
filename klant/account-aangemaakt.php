@@ -60,7 +60,7 @@ $summaryRows = [
             <?php if ($paidWithInvoice): ?>
                 <div class="alert alert--info" role="status">
                     <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                    <p class="alert__text">Betaal <?php echo htmlspecialchars($subscription['amount'], ENT_QUOTES, 'UTF-8'); ?> voor <?php echo htmlspecialchars($subscription['invoiceDueDate'], ENT_QUOTES, 'UTF-8'); ?>. Daarna komt er een toeslag bij.</p>
+                    <p class="alert__text">Betaal <?php echo htmlspecialchars($subscription['amount'], ENT_QUOTES, 'UTF-8'); ?> voor <?php echo htmlspecialchars($subscription['invoiceDueDate'], ENT_QUOTES, 'UTF-8'); ?>. Daarna kun je geen pech melden tot de factuur betaald is.</p>
                 </div>
             <?php endif; ?>
 

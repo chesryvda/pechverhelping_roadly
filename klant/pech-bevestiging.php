@@ -40,7 +40,7 @@ if ($extraCallsUsed > 0) {
     <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact" aria-labelledby="confirm-title">
             <h1 id="confirm-title">Dit is je <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?>e oproep in deze periode</h1>
-            <p><?php echo htmlspecialchars($usedText, ENT_QUOTES, 'UTF-8'); ?> Voor deze oproep krijg je een factuur via mail of post.</p>
+            <p><?php echo htmlspecialchars($usedText, ENT_QUOTES, 'UTF-8'); ?> De factuur van deze oproep vind je bij Abonnement, onder Facturen.</p>
 
             <dl class="summary summary--outline">
                 <div class="summary__row">

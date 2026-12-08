@@ -16,7 +16,7 @@ $paymentState = 'leeg';
 
 $paymentMethods = [
     ['value' => 'now', 'name' => 'Nu betalen', 'description' => 'Je gaat naar de betaalpagina.'],
-    ['value' => 'invoice', 'name' => 'Met factuur', 'description' => 'Betaal binnen 30 dagen. Daarna rekenen we een toeslag aan.'],
+    ['value' => 'invoice', 'name' => 'Met factuur', 'description' => 'Betaal binnen 30 dagen. Daarna kun je geen pech melden tot de factuur betaald is.'],
 ];
 
 // \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan

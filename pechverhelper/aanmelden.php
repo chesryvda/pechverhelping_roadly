@@ -9,7 +9,7 @@ $headerType = 'login';
 //   'leeg'                V01  eerste keer op de pagina
 //   'fout'                V01c e-mail of wachtwoord klopt niet
 //   'gedeactiveerd'       V01b de admin heeft het account gedeactiveerd
-//   'firstlogin-gebruikt' V01d het tijdelijke wachtwoord firstLogin is al eens gebruikt
+//   'firstlogin-gebruikt' V01d het tijdelijke wachtwoord is al eens gebruikt
 $loginState = 'leeg';
 
 // Bij een fout toont het formulier het ingevulde e-mailadres opnieuw. Het wachtwoord nooit, om veiligheidsredenen.
@@ -69,7 +69,7 @@ if ($loginState === 'firstlogin-gebruikt') {
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
                     </div>
-                    <p class="input__hint" id="password-help">Eerste keer? Gebruik firstLogin uit je welkomstmail.</p>
+                    <p class="input__hint" id="password-help">Eerste keer? Gebruik het tijdelijke wachtwoord dat je van de admin kreeg.</p>
                 </div>
 
                 <button class="button button--primary button--large" type="submit">Aanmelden</button>
