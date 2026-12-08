@@ -73,8 +73,8 @@ if ($loginState === 'firstlogin-gebruikt') {
                 </div>
 
                 <button class="button button--primary button--large" type="submit">Aanmelden</button>
-                <!-- Zelfde flow als bij de klant (K00c); de pagina voor de pechverhelper bestaat nog niet -->
-                <a class="button button--tertiary" href="#">Wachtwoord vergeten?</a>
+                <!-- Zelfde pagina als bij de klant (K00c), via het gedeelde include -->
+                <a class="button button--tertiary" href="wachtwoord-vergeten.php">Wachtwoord vergeten?</a>
             </form>
         </section>
     </main>
