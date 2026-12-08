@@ -45,11 +45,11 @@ $headerBackPage = 'nieuw-wachtwoord.php';
                 </div>
 
                 <div class="input">
-                    <label class="input__label" for="postal-code">Werkregio (postcode)</label>
+                    <label class="input__label" for="region">Werkregio (postcode)</label>
                     <div class="input__box">
-                        <input class="input__control" id="postal-code" name="postal_code" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{4}" maxlength="4" aria-describedby="postal-code-help" required>
+                        <input class="input__control" id="region" name="region" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{4}" maxlength="4" aria-describedby="region-help" required>
                     </div>
-                    <p class="input__hint" id="postal-code-help">Je ziet oproepen in en rond deze regio.</p>
+                    <p class="input__hint" id="region-help">Je ziet oproepen in en rond deze regio.</p>
                 </div>
 
                 <button class="button button--primary button--large" type="submit">Opslaan en starten</button>
