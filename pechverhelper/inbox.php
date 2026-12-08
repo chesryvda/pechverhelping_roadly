@@ -4,42 +4,66 @@ $role = 'pechverhelper';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later bepaalt een klasse de toestand en de oproepen uit de database. De HTML hieronder blijft dan gelijk.
-// Toestanden van de inbox (Figma):
-//   'beschikbaar'      V04  open oproepen in je regio
-//   'lopende-oproep'   V04b je hebt al een oproep, accepteren kan niet
+// Nepdata: later bepaalt een klasse de toestand, het voorstel en de weigeringen uit de database. De HTML hieronder blijft dan gelijk.
+// Toestanden van de inbox (PRD P3, S1 en Toewijzing):
+//   'geen-voorstel'    ingeklokt, er is nu geen oproep voor jou
+//   'voorstel'         je krijgt een voorstel en hebt 60 s om te aanvaarden of te weigeren
+//   'max-weigeringen'  voorstel zonder knop Weigeren: je weigerde deze week al 3 keer
+//   'geannuleerd'      de klant annuleerde de oproep tijdens het voorstel
+//   'lopende-oproep'   je hebt al een oproep, je krijgt geen nieuw voorstel
 //   'niet-beschikbaar' V05  beschikbaarheid staat uit, inbox verborgen
-//   'al-aangenomen'    V09  een collega was je net voor
-//   'geannuleerd'      V09b de klant heeft de oproep geannuleerd
-//   'geen-oproepen'    V10  er wacht niemand in je regio
-$inboxState = 'beschikbaar';
+$inboxState = 'voorstel';
 
 $region = '9000';
 
-$calls = [
-    ['id' => 101, 'title' => 'Batterij leeg', 'location' => 'E17 richting Antwerpen, km 52,3 · 9052 Zwijnaarde', 'description' => 'Start niet meer na tankbeurt.', 'minutes' => 12],
-    ['id' => 102, 'title' => 'Lekke band', 'location' => 'R4 richting Merelbeke · 9050 Gentbrugge', 'description' => 'Band rechts achter plat. Reservewiel aanwezig.', 'minutes' => 4],
-    ['id' => 103, 'title' => 'Sleutels in de auto', 'location' => 'Kerkstraat 40 · 9000 Gent', 'description' => 'Auto op slot, sleutels liggen op de zetel.', 'minutes' => 1],
+// Max. 3 weigeringen per kalenderweek (PRD Toewijzing)
+$maxRefusalsPerWeek = 3;
+$refusalsThisWeek = 1;
+
+// Codes zoals calls.breakdown_type en vehicle_types.vehicle_type in database/schema.sql
+$breakdownTypeLabels = [
+    'battery' => 'Batterij leeg',
+    'tyre' => 'Lekke band',
+    'engine' => 'Motorpanne',
+    'other' => 'Iets anders',
 ];
+
+$vehicleTypeLabels = [
+    'motorfiets' => 'Motorfiets',
+    'personenwagen' => 'Personenwagen',
+    'bestelwagen' => 'Bestelwagen',
+    'camper' => 'Camper',
+];
+
+// Het voorstel: alleen afstand, voertuigtype en gemeente. Klantgegevens zie je pas na het aanvaarden.
+$offer = [
+    'callId' => 101,
+    'breakdownType' => 'battery',
+    'distanceKm' => 4.2,
+    'vehicleType' => 'personenwagen',
+    'postalCode' => '9052',
+    'city' => 'Zwijnaarde',
+];
+
+if ($inboxState === 'max-weigeringen') {
+    $refusalsThisWeek = $maxRefusalsPerWeek;
+}
 
 $isAvailable = $inboxState !== 'niet-beschikbaar';
 $hasActiveCall = $inboxState === 'lopende-oproep';
+$hasOffer = $inboxState === 'voorstel' || $inboxState === 'max-weigeringen';
+$canRefuse = $refusalsThisWeek < $maxRefusalsPerWeek;
 
-// V09 en V09b: de eerste oproep is net weg uit de lijst, de pechverhelper krijgt een waarschuwing
+// Teksten van het voorstel, klaar om te tonen
+$offerTitle = $breakdownTypeLabels[$offer['breakdownType']];
+$offerDistance = number_format($offer['distanceKm'], 1, ',', '') . ' km';
+$offerVehicleType = $vehicleTypeLabels[$offer['vehicleType']];
+$offerPlace = $offer['postalCode'] . ' ' . $offer['city'];
+
 $warning = '';
 
-if ($inboxState === 'al-aangenomen') {
-    $goneCall = array_shift($calls);
-    $warning = 'Een collega heeft "' . $goneCall['title'] . '" net aangenomen. Kies een andere oproep.';
-}
-
 if ($inboxState === 'geannuleerd') {
-    $goneCall = array_shift($calls);
-    $warning = 'De klant heeft "' . $goneCall['title'] . '" geannuleerd. Kies een andere oproep.';
-}
-
-if ($inboxState === 'geen-oproepen') {
-    $calls = [];
+    $warning = 'De klant heeft de oproep geannuleerd. Je krijgt een nieuw voorstel zodra iemand hulp nodig heeft.';
 }
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -85,54 +109,70 @@ if ($inboxState === 'geen-oproepen') {
 
                     <div class="empty-state">
                         <h2 class="empty-state__title">Je inbox is verborgen</h2>
-                        <p class="empty-state__text">Zet je beschikbaarheid aan om de open oproepen in je regio te zien.</p>
+                        <p class="empty-state__text">Zet je beschikbaarheid aan om voorstellen te krijgen.</p>
                         <button class="button button--primary button--large" type="button">Beschikbaar worden</button>
                     </div>
-                <?php else: ?>
-                    <h1>Open oproepen</h1>
+                <?php elseif ($hasActiveCall): ?>
+                    <h1>Inbox</h1>
 
-                    <?php if ($hasActiveCall): ?>
-                        <div class="alert alert--info" role="status" id="active-call-info">
+                    <div class="alert alert--info" role="status">
+                        <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
+                        <p class="alert__text">Je hebt een lopende oproep. Je krijgt pas een nieuw voorstel als je die hebt afgesloten.</p>
+                    </div>
+
+                    <a class="button button--primary button--large" href="oproep.php">Naar mijn oproep</a>
+                <?php elseif ($hasOffer): ?>
+                    <h1>Nieuw voorstel</h1>
+
+                    <?php if (!$canRefuse): ?>
+                        <div class="alert alert--info" role="status">
                             <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                            <p class="alert__text">Je hebt al een lopende oproep. Sluit die eerst af voor je een nieuwe aanneemt of je beschikbaarheid uitzet.</p>
+                            <p class="alert__text">Je hebt deze week al <?php echo htmlspecialchars($maxRefusalsPerWeek, ENT_QUOTES, 'UTF-8'); ?> keer geweigerd. Tot maandag kun je een voorstel alleen nog aanvaarden.</p>
                         </div>
                     <?php endif; ?>
 
-                    <?php if (empty($calls)): ?>
-                        <div class="empty-state">
-                            <img class="empty-state__icon" src="../assets/icons/info-circle.svg" alt="" width="24" height="24">
-                            <h2 class="empty-state__title">Geen open oproepen</h2>
-                            <p class="empty-state__text">Er wacht nu niemand in regio <?php echo htmlspecialchars($region, ENT_QUOTES, 'UTF-8'); ?> en omgeving. De lijst ververst vanzelf elke 15 seconden.</p>
+                    <article class="card" aria-labelledby="offer-title">
+                        <div class="card__header">
+                            <span class="badge badge--toegewezen">Toegewezen</span>
+                            <!-- Vaste tekst: later telt een script af van 60 naar 0 -->
+                            <p class="card__meta">Nog 60 s</p>
                         </div>
-                    <?php else: ?>
-                        <p class="note note--small"><?php echo htmlspecialchars(count($calls), ENT_QUOTES, 'UTF-8'); ?> in je regio. De lijst ververst vanzelf. Voertuiggegevens zie je na het accepteren.</p>
+                        <h2 class="card__title card__title--large" id="offer-title"><?php echo htmlspecialchars($offerTitle, ENT_QUOTES, 'UTF-8'); ?></h2>
 
-                        <ul class="pechverhelper-inbox__list">
-                            <?php foreach ($calls as $call): ?>
-                                <li>
-                                    <article class="card">
-                                        <div class="card__header">
-                                            <span class="badge badge--wachten">Wachten op hulp</span>
-                                            <time class="card__meta" datetime="PT<?php echo htmlspecialchars($call['minutes'], ENT_QUOTES, 'UTF-8'); ?>M"><?php echo htmlspecialchars($call['minutes'], ENT_QUOTES, 'UTF-8'); ?> min</time>
-                                        </div>
-                                        <h2 class="card__title card__title--large"><?php echo htmlspecialchars($call['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
-                                        <p class="card__body"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                        <p class="card__text"><?php echo htmlspecialchars($call['description'], ENT_QUOTES, 'UTF-8'); ?></p>
+                        <dl class="summary summary--plain">
+                            <div class="summary__row">
+                                <dt class="summary__label">Afstand</dt>
+                                <dd class="summary__value"><?php echo htmlspecialchars($offerDistance, ENT_QUOTES, 'UTF-8'); ?></dd>
+                            </div>
+                            <div class="summary__row">
+                                <dt class="summary__label">Voertuig</dt>
+                                <dd class="summary__value"><?php echo htmlspecialchars($offerVehicleType, ENT_QUOTES, 'UTF-8'); ?></dd>
+                            </div>
+                            <div class="summary__row">
+                                <dt class="summary__label">Gemeente</dt>
+                                <dd class="summary__value"><?php echo htmlspecialchars($offerPlace, ENT_QUOTES, 'UTF-8'); ?></dd>
+                            </div>
+                        </dl>
 
-                                        <!-- Verwerkt nog niets: later zet de klasse een lock op de oproep (V09 als een collega sneller was) -->
-                                        <form action="inbox.php" method="post">
-                                            <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($call['id'], ENT_QUOTES, 'UTF-8'); ?>">
-                                            <?php if ($hasActiveCall): ?>
-                                                <button class="button button--primary button--large" type="submit" disabled aria-describedby="active-call-info">Accepteren</button>
-                                            <?php else: ?>
-                                                <button class="button button--primary button--large" type="submit">Accepteren</button>
-                                            <?php endif; ?>
-                                        </form>
-                                    </article>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    <?php endif; ?>
+                        <!-- Verwerkt nog niets: later bewaart een klasse het antwoord in call_offers.response -->
+                        <form class="pechverhelper-inbox__offer-actions" action="inbox.php" method="post">
+                            <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($offer['callId'], ENT_QUOTES, 'UTF-8'); ?>">
+                            <button class="button button--primary button--large" type="submit" name="response" value="aanvaard">Aanvaarden</button>
+                            <?php if ($canRefuse): ?>
+                                <button class="button button--secondary button--large" type="submit" name="response" value="geweigerd">Weigeren</button>
+                            <?php endif; ?>
+                        </form>
+
+                        <p class="card__text">Weigeringen deze week: <?php echo htmlspecialchars($refusalsThisWeek, ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($maxRefusalsPerWeek, ENT_QUOTES, 'UTF-8'); ?></p>
+                    </article>
+                <?php else: ?>
+                    <h1>Inbox</h1>
+
+                    <div class="empty-state">
+                        <img class="empty-state__icon" src="../assets/icons/info-circle.svg" alt="" width="24" height="24">
+                        <h2 class="empty-state__title">Wachten op een oproep</h2>
+                        <p class="empty-state__text">Je krijgt een voorstel zodra iemand in regio <?php echo htmlspecialchars($region, ENT_QUOTES, 'UTF-8'); ?> en omgeving hulp nodig heeft.</p>
+                    </div>
                 <?php endif; ?>
             </section>
         </div>
