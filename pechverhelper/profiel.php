@@ -4,20 +4,21 @@ $role = 'pechverhelper';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later haalt een klasse de gegevens van de aangemelde pechverhelper uit de database.
-$helper = [
-    'name' => 'Kevin Claes',
-    'account' => 'Actief',
-    'accountBadge' => 'actief',
-    'details' => [
-        'Personeelsnummer' => 'V-0142',
-        'Bedrijfs-e-mail' => 'kevin.claes@roadly.be',
-        'Bedrijfstelefoon' => '09 123 45 67',
-        'Werkregio' => '9000',
-    ],
-    // Uit helper_vehicle_types: de voertuigtypes die hij kan vervoeren
-    'vehicleTypes' => ['personenwagen', 'bestelwagen'],
-];
+require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../classes/Models/Helper.php';
+
+// Tijdelijk: later uit de sessie na het aanmelden (G-01)
+$helperId = 1;
+
+// De klasse Helper haalt het profiel uit de database, met dezelfde sleutels als de vroegere nepdata
+$helperModel = new Helper();
+$helper = $helperModel->getProfile($helperId);
+
+// Bestaat deze pechverhelper niet, dan tonen we de foutpagina (404) en stoppen we hier
+if ($helper === null) {
+    include __DIR__ . '/fout.php';
+    exit;
+}
 
 // Codes zoals vehicle_types.vehicle_type in database/schema.sql
 $vehicleTypeLabels = [
