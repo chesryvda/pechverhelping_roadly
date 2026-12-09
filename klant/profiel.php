@@ -4,28 +4,62 @@ $role = 'klant';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later haalt een klasse de gegevens van de aangemelde klant uit de database en slaat ze wijzigingen op.
-$isSaved = false;
-// $isSaved = true; // Haal // weg om de bevestiging K12b te zien
+require_once __DIR__ . '/../classes/Models/Customer.php';
 
-$customer = [
-    'firstName' => 'Sofie',
-    'lastName' => 'Peeters',
-    'email' => 'sofie.peeters@telenet.be',
-    'phone' => '0478 12 34 56',
-    'birthDate' => '14/05/1994',
-    'street' => 'Kerkstraat',
-    'houseNumber' => '12',
-    'postalCode' => '9052',
-    'city' => 'Zwijnaarde',
-    'country' => 'België',
-];
+// Tijdelijk: later uit de sessie na het aanmelden (G-01)
+$customerId = 1;
+
+$isSaved = false;
+$error = '';
+
+if (!empty($_POST)) {
+    try {
+        $updatedCustomer = new Customer();
+        $updatedCustomer->setId($customerId);
+        $updatedCustomer->setFirstName($_POST['first_name']);
+        $updatedCustomer->setLastName($_POST['last_name']);
+        $updatedCustomer->setEmail($_POST['email']);
+        $updatedCustomer->setPhone($_POST['phone']);
+        $updatedCustomer->setBirthDate($_POST['birth_date']);
+        $updatedCustomer->setStreet($_POST['street']);
+        $updatedCustomer->setHouseNumber($_POST['house_number']);
+        $updatedCustomer->setPostalCode($_POST['postal_code']);
+        $updatedCustomer->setCity($_POST['city']);
+        $updatedCustomer->setCountry($_POST['country']);
+        $updatedCustomer->update();
+        $isSaved = true;
+    } catch (PDOException $e) {
+        // Databasefout: toon de technische melding niet aan de klant
+        $error = 'Je gegevens konden niet worden opgeslagen. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
+
+if ($error === '') {
+    // Gewoon bezoek of net opgeslagen: toon wat in de database staat
+    $customer = Customer::getById($customerId);
+} else {
+    // Fout: toon wat de klant ingevuld had, zodat hij niet alles opnieuw moet typen
+    $customer = [
+        'firstName' => $_POST['first_name'],
+        'lastName' => $_POST['last_name'],
+        'email' => $_POST['email'],
+        'phone' => $_POST['phone'],
+        'birthDate' => $_POST['birth_date'],
+        'street' => $_POST['street'],
+        'houseNumber' => $_POST['house_number'],
+        'postalCode' => $_POST['postal_code'],
+        'city' => $_POST['city'],
+        'country' => $_POST['country'],
+    ];
+}
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Je gegevens - Roadly</title>
+    <title><?php if ($error !== '') echo 'Fout: '; ?>Je gegevens - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
@@ -42,7 +76,13 @@ $customer = [
                 </div>
             <?php endif; ?>
 
-            <!-- Verwerkt nog niets: later slaat een klasse de wijzigingen op en toont ze K12b -->
+            <?php if ($error !== ''): ?>
+                <div class="alert alert--error" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                    <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
+            <?php endif; ?>
+
             <form class="form__fields form__fields--compact" action="profiel.php" method="post">
                 <div class="form__row form__row--stack-mobile">
                     <div class="input">
