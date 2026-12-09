@@ -14,6 +14,12 @@ $helperId = 1;
 $helperModel = new Helper();
 $helper = $helperModel->getProfile($helperId);
 
+// Bestaat deze pechverhelper niet, dan tonen we de foutpagina (404) en stoppen we hier
+if ($helper === null) {
+    include __DIR__ . '/fout.php';
+    exit;
+}
+
 // Codes zoals vehicle_types.vehicle_type in database/schema.sql
 $vehicleTypeLabels = [
     'motorfiets' => 'Motorfiets',
