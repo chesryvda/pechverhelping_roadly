@@ -29,94 +29,103 @@ $successMessage = '';
 
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 
-// Welke auto: bij POST uit het formulier (verplicht), anders uit de URL (zonder id: de eerste auto)
-$vehicleFound = false;
-if ($isPost) {
-    $requestedVehicleId = '';
-    if (isset($_POST['vehicle_id'])) {
-        $requestedVehicleId = $_POST['vehicle_id'];
-    }
-    if ($requestedVehicleId !== '') {
+// Lukt de database niet, dan geen technische fout op het scherm: alleen in het serverlog
+try {
+    // Welke auto: bij POST uit het formulier (verplicht), anders uit de URL (zonder id: de eerste auto)
+    $vehicleFound = false;
+    if ($isPost) {
+        $requestedVehicleId = '';
+        if (isset($_POST['vehicle_id'])) {
+            $requestedVehicleId = $_POST['vehicle_id'];
+        }
+        if ($requestedVehicleId !== '') {
+            $vehicleFound = $vehicle->loadForCustomer($requestedVehicleId);
+        }
+    } else {
+        $requestedVehicleId = null;
+        if (isset($_GET['vehicle_id'])) {
+            $requestedVehicleId = $_GET['vehicle_id'];
+        }
         $vehicleFound = $vehicle->loadForCustomer($requestedVehicleId);
     }
-} else {
-    $requestedVehicleId = null;
-    if (isset($_GET['vehicle_id'])) {
-        $requestedVehicleId = $_GET['vehicle_id'];
+
+    // Eenmalige melding na het opslaan: meteen uit de sessie, zodat ze bij vernieuwen niet terugkomt
+    $savedVehicleId = null;
+    if (isset($_SESSION['vehicle_saved'])) {
+        $savedVehicleId = $_SESSION['vehicle_saved'];
+        unset($_SESSION['vehicle_saved']);
     }
-    $vehicleFound = $vehicle->loadForCustomer($requestedVehicleId);
-}
 
-// Eenmalige melding na het opslaan: meteen uit de sessie, zodat ze bij vernieuwen niet terugkomt
-$savedVehicleId = null;
-if (isset($_SESSION['vehicle_saved'])) {
-    $savedVehicleId = $_SESSION['vehicle_saved'];
-    unset($_SESSION['vehicle_saved']);
-}
-
-if (!$vehicleFound) {
-    $errorMessage = 'Dit voertuig werd niet gevonden.';
-} else {
-    $formValues = $vehicle->getFormValues();
-    $nextChangeDate = $vehicle->getNextChangeDate();
-
-    if (!$isPost && $savedVehicleId === $vehicle->getVehicleId()) {
-        $successMessage = 'Je voertuig is gewijzigd.';
-        $licensePlateIsFree = true;
+    if (!$vehicleFound) {
+        $errorMessage = 'Dit voertuig werd niet gevonden.';
     } else {
-        $blockMessage = $vehicle->getBlockReason();
-    }
+        $formValues = $vehicle->getFormValues();
+        $nextChangeDate = $vehicle->getNextChangeDate();
 
-    if ($isPost && $blockMessage === '') {
-        $postedToken = '';
-        if (isset($_POST['csrf_token'])) {
-            $postedToken = $_POST['csrf_token'];
-        }
-
-        if (!$csrf->isValid($postedToken)) {
-            $errorMessage = 'Je sessie is verlopen. Probeer opnieuw.';
+        if (!$isPost && $savedVehicleId === $vehicle->getVehicleId()) {
+            $successMessage = 'Je voertuig is gewijzigd.';
+            $licensePlateIsFree = true;
         } else {
-            $postedLicensePlate = '';
-            if (isset($_POST['license_plate'])) {
-                $postedLicensePlate = $_POST['license_plate'];
-            }
-            $postedVehicleType = '';
-            if (isset($_POST['vehicle_type'])) {
-                $postedVehicleType = $_POST['vehicle_type'];
-            }
-            $postedBuildYear = '';
-            if (isset($_POST['build_year'])) {
-                $postedBuildYear = $_POST['build_year'];
+            $blockMessage = $vehicle->getBlockReason();
+        }
+
+        if ($isPost && $blockMessage === '') {
+            $postedToken = '';
+            if (isset($_POST['csrf_token'])) {
+                $postedToken = $_POST['csrf_token'];
             }
 
-            $vehicle->setLicensePlate($postedLicensePlate);
-            $vehicle->setVehicleType($postedVehicleType);
-            $vehicle->setBuildYear($postedBuildYear);
-
-            // De klant ziet wat hij typte, ook als er een fout is
-            $formValues = $vehicle->getFormValues();
-            $errors = $vehicle->validate();
-
-            if (isset($errors['licensePlate'])) {
-                $licensePlateError = $errors['licensePlate'];
-            }
-            if (isset($errors['vehicleType'])) {
-                $vehicleTypeError = $errors['vehicleType'];
-            }
-            if (isset($errors['buildYear'])) {
-                $buildYearError = $errors['buildYear'];
-            }
-
-            if (empty($errors)) {
-                if ($vehicle->save()) {
-                    $_SESSION['vehicle_saved'] = $vehicle->getVehicleId();
-                    header('Location: voertuig-wijzigen.php?vehicle_id=' . $vehicle->getVehicleId());
-                    exit;
+            if (!$csrf->isValid($postedToken)) {
+                $errorMessage = 'Je sessie is verlopen. Probeer opnieuw.';
+            } else {
+                $postedLicensePlate = '';
+                if (isset($_POST['license_plate'])) {
+                    $postedLicensePlate = $_POST['license_plate'];
                 }
-                $errorMessage = 'Opslaan is niet gelukt. Probeer later opnieuw.';
+                $postedVehicleType = '';
+                if (isset($_POST['vehicle_type'])) {
+                    $postedVehicleType = $_POST['vehicle_type'];
+                }
+                $postedBuildYear = '';
+                if (isset($_POST['build_year'])) {
+                    $postedBuildYear = $_POST['build_year'];
+                }
+
+                $vehicle->setLicensePlate($postedLicensePlate);
+                $vehicle->setVehicleType($postedVehicleType);
+                $vehicle->setBuildYear($postedBuildYear);
+
+                // De klant ziet wat hij typte, ook als er een fout is
+                $formValues = $vehicle->getFormValues();
+                $errors = $vehicle->validate();
+
+                if (isset($errors['licensePlate'])) {
+                    $licensePlateError = $errors['licensePlate'];
+                }
+                if (isset($errors['vehicleType'])) {
+                    $vehicleTypeError = $errors['vehicleType'];
+                }
+                if (isset($errors['buildYear'])) {
+                    $buildYearError = $errors['buildYear'];
+                }
+
+                if (empty($errors)) {
+                    if ($vehicle->save()) {
+                        $_SESSION['vehicle_saved'] = $vehicle->getVehicleId();
+                        header('Location: voertuig-wijzigen.php?vehicle_id=' . $vehicle->getVehicleId());
+                        exit;
+                    }
+                    $errorMessage = 'Opslaan is niet gelukt. Probeer later opnieuw.';
+                }
             }
         }
     }
+} catch (PDOException $exception) {
+    error_log('voertuig-wijzigen.php: ' . $exception->getMessage());
+    $vehicleFound = false;
+    $blockMessage = '';
+    $successMessage = '';
+    $errorMessage = 'Er ging iets mis. Probeer later opnieuw.';
 }
 
 $showForm = $vehicleFound && $blockMessage === '' && $successMessage === '';
