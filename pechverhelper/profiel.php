@@ -10,12 +10,10 @@ require_once __DIR__ . '/../classes/Models/Helper.php';
 // Tijdelijk: later uit de sessie na het aanmelden (G-01)
 $helperId = 1;
 
-// De klasse Helper haalt het profiel uit de database, met dezelfde sleutels als de vroegere nepdata
-$helperModel = new Helper();
-$helper = $helperModel->getProfile($helperId);
+$helper = Helper::getById($helperId);
 
 // Bestaat deze pechverhelper niet, dan tonen we de foutpagina (404) en stoppen we hier
-if ($helper === null) {
+if (!$helper) {
     include __DIR__ . '/fout.php';
     exit;
 }
@@ -28,14 +26,26 @@ $vehicleTypeLabels = [
     'camper' => 'Camper',
 ];
 
-// De codes worden labels, bv. "Personenwagen, Bestelwagen", als extra rij in de lijst
+// De codes worden labels, bv. "Personenwagen, Bestelwagen"
 $vehicleTypeNames = [];
-
-foreach ($helper['vehicleTypes'] as $vehicleType) {
+foreach (Helper::getVehicleTypes($helperId) as $vehicleType) {
     $vehicleTypeNames[] = $vehicleTypeLabels[$vehicleType];
 }
 
-$helper['details']['Voertuigtypes'] = implode(', ', $vehicleTypeNames);
+// Een personeelsnummer is niet verplicht in de database
+$employeeNumber = $helper['employee_number'];
+if ($employeeNumber === null) {
+    $employeeNumber = '-';
+}
+
+// De rijen van de lijst op het profiel: label => waarde
+$details = [
+    'Personeelsnummer' => $employeeNumber,
+    'Bedrijfs-e-mail' => $helper['email'],
+    'Bedrijfstelefoon' => $helper['phone'],
+    'Werkregio' => $helper['region'],
+    'Voertuigtypes' => implode(', ', $vehicleTypeNames),
+];
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -53,11 +63,11 @@ $helper['details']['Voertuigtypes'] = implode(', ', $vehicleTypeNames);
 
             <section class="card">
                 <div class="card__header">
-                    <h2 class="card__title"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></h2>
-                    <span class="badge badge--<?php echo htmlspecialchars($helper['accountBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($helper['account'], ENT_QUOTES, 'UTF-8'); ?></span>
+                    <h2 class="card__title"><?php echo htmlspecialchars($helper['first_name'] . ' ' . $helper['last_name'], ENT_QUOTES, 'UTF-8'); ?></h2>
+                    <span class="badge badge--<?php echo htmlspecialchars(Helper::getAccountBadge($helper['is_active']), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(Helper::getAccountLabel($helper['is_active']), ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
                 <dl class="summary">
-                    <?php foreach ($helper['details'] as $label => $value): ?>
+                    <?php foreach ($details as $label => $value): ?>
                         <div class="summary__row">
                             <dt class="summary__label"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></dt>
                             <dd class="summary__value"><?php echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); ?></dd>
