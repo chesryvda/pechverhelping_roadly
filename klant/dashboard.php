@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../classes/Models/Call.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
@@ -106,14 +108,6 @@ if ($dashboardState === 'bezig') {
 if (in_array($dashboardState, ['opgelost', 'garage'])) {
     $callPhase = 'afgesloten';
 }
-
-// Badge en label van een lopende oproep. Later levert een klasse het label (getStatusLabel()).
-$callStatuses = [
-    'wachten' => ['badge' => 'wachten', 'status' => 'Wachten op hulp'],
-    'toegewezen' => ['badge' => 'toegewezen', 'status' => 'Toegewezen'],
-    'onderweg' => ['badge' => 'onderweg', 'status' => 'Onderweg'],
-    'bezig' => ['badge' => 'bezig', 'status' => 'Bezig'],
-];
 
 // Annuleren kan alleen zolang niemand de oproep aanvaard heeft (PRD K3.3)
 $canCancel = in_array($callPhase, ['wachten', 'toegewezen']);
@@ -338,7 +332,7 @@ $showSafetyTips = $callPhase !== 'geen' || $dashboardState === 'twee-oproepen';
                     <p><?php echo htmlspecialchars($closedCall['nextStep'], ENT_QUOTES, 'UTF-8'); ?></p>
                 <?php else: ?>
                     <h1 class="visually-hidden">Je oproep</h1>
-                    <span class="badge badge--<?php echo htmlspecialchars($callStatuses[$callPhase]['badge'], ENT_QUOTES, 'UTF-8'); ?> klant-dashboard__status"><?php echo htmlspecialchars($callStatuses[$callPhase]['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="badge badge--<?php echo htmlspecialchars($callPhase, ENT_QUOTES, 'UTF-8'); ?> klant-dashboard__status"><?php echo htmlspecialchars(Call::getStatusLabel($callPhase), ENT_QUOTES, 'UTF-8'); ?></span>
                 <?php endif; ?>
 
                 <?php if ($notice !== null && $noticePosition === 'after-title'): ?>
@@ -372,7 +366,7 @@ $showSafetyTips = $callPhase !== 'geen' || $dashboardState === 'twee-oproepen';
                                 <div class="card__header">
                                     <h3 class="card__title" id="vehicle-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($vehicleCard['licensePlate'] . ' · ' . $vehicleCard['type'], ENT_QUOTES, 'UTF-8'); ?></h3>
                                     <?php if ($vehicleCall !== null): ?>
-                                        <span class="badge badge--<?php echo htmlspecialchars($callStatuses[$vehicleCall['phase']]['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($callStatuses[$vehicleCall['phase']]['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <span class="badge badge--<?php echo htmlspecialchars($vehicleCall['phase'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(Call::getStatusLabel($vehicleCall['phase']), ENT_QUOTES, 'UTF-8'); ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <p class="card__text"><?php echo htmlspecialchars($vehicleCard['subscriptionText'], ENT_QUOTES, 'UTF-8'); ?></p>

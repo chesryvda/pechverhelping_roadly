@@ -29,6 +29,40 @@ class Helper
         return $vehicleTypes;
     }
 
+    // Voertuigtypes die een pechverhelper kan vervoeren: code zoals vehicle_types.vehicle_type => label
+    public static function getVehicleTypeLabels()
+    {
+        return [
+            'motorfiets' => 'Motorfiets',
+            'personenwagen' => 'Personenwagen',
+            'bestelwagen' => 'Bestelwagen',
+            'camper' => 'Camper',
+        ];
+    }
+
+    // Shiftstatus zoals helpers.shift_status => tekst op de badge
+    public static function getShiftLabel($shiftStatus)
+    {
+        $labels = [
+            'beschikbaar' => 'Beschikbaar',
+            'pauze' => 'Pauze',
+            'offline' => 'Uitgeklokt',
+        ];
+        return $labels[$shiftStatus];
+    }
+
+    // Een pechverhelper mag max. 3 voorstellen per kalenderweek weigeren (PRD Toewijzing)
+    public static function getMaxRefusalsPerWeek()
+    {
+        return 3;
+    }
+
+    // true als de pechverhelper deze week nog een voorstel mag weigeren
+    public static function canRefuse($refusalsThisWeek)
+    {
+        return $refusalsThisWeek < Helper::getMaxRefusalsPerWeek();
+    }
+
     // Zet is_active om naar de tekst op de badge
     public static function getAccountLabel($isActive)
     {

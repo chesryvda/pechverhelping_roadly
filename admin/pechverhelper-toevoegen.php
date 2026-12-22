@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../classes/Models/Helper.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
@@ -17,12 +19,7 @@ $vehicleTypesMissing = false;
 // $vehicleTypesMissing = true; // Haal // weg om de foutstaat zonder voertuigtype te zien
 
 // Nepdata: later komen de voertuigtypes uit de tabel vehicle_types. De sleutel is de code, de waarde het label.
-$vehicleTypeLabels = [
-    'motorfiets' => 'Motorfiets',
-    'personenwagen' => 'Personenwagen',
-    'bestelwagen' => 'Bestelwagen',
-    'camper' => 'Camper',
-];
+$vehicleTypeLabels = Helper::getVehicleTypeLabels();
 
 // Na een fout toont het formulier de ingevulde waarden opnieuw, anders zijn de velden leeg.
 // Geen veld voor employee_number: het systeem maakt het personeelsnummer later zelf aan.

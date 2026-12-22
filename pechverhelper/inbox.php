@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../classes/Models/Helper.php';
+require_once __DIR__ . '/../classes/Models/Call.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
@@ -17,24 +20,12 @@ $inboxState = 'voorstel';
 
 $region = '9000';
 
-// Max. 3 weigeringen per kalenderweek (PRD Toewijzing)
-$maxRefusalsPerWeek = 3;
+// Max. 3 weigeringen per kalenderweek (PRD Toewijzing): de regel staat in Helper
+$maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
 $refusalsThisWeek = 1;
 
-// Codes zoals calls.breakdown_type en vehicle_types.vehicle_type in database/schema.sql
-$breakdownTypeLabels = [
-    'battery' => 'Batterij leeg',
-    'tyre' => 'Lekke band',
-    'engine' => 'Motorpanne',
-    'other' => 'Iets anders',
-];
-
-$vehicleTypeLabels = [
-    'motorfiets' => 'Motorfiets',
-    'personenwagen' => 'Personenwagen',
-    'bestelwagen' => 'Bestelwagen',
-    'camper' => 'Camper',
-];
+// Codes zoals vehicle_types.vehicle_type in database/schema.sql
+$vehicleTypeLabels = Helper::getVehicleTypeLabels();
 
 // Het voorstel: alleen afstand, voertuigtype en gemeente. Klantgegevens zie je pas na het aanvaarden.
 $offer = [
@@ -57,20 +48,14 @@ if ($inboxState === 'pauze' || $inboxState === 'offline') {
     $shiftStatus = $inboxState;
 }
 
-$shiftLabels = [
-    'beschikbaar' => 'Beschikbaar',
-    'pauze' => 'Pauze',
-    'offline' => 'Uitgeklokt',
-];
-
 $isAvailable = $shiftStatus === 'beschikbaar';
 $hasActiveCall = $inboxState === 'lopende-oproep';
 $hasOffer = $inboxState === 'voorstel' || $inboxState === 'max-weigeringen';
-$canRefuse = $refusalsThisWeek < $maxRefusalsPerWeek;
+$canRefuse = Helper::canRefuse($refusalsThisWeek);
 
 // Teksten van het voorstel, klaar om te tonen
-$offerTitle = $breakdownTypeLabels[$offer['breakdownType']];
-$offerDistance = number_format($offer['distanceKm'], 1, ',', '') . ' km';
+$offerTitle = Call::getBreakdownTypeLabel($offer['breakdownType']);
+$offerDistance = Call::formatDistance($offer['distanceKm']);
 $offerVehicleType = $vehicleTypeLabels[$offer['vehicleType']];
 $offerPlace = $offer['postalCode'] . ' ' . $offer['city'];
 
@@ -103,7 +88,7 @@ if ($inboxState === 'geannuleerd') {
                 <section class="card <?php echo htmlspecialchars($isAvailable ? 'card--brand' : 'card--muted', ENT_QUOTES, 'UTF-8'); ?>" aria-labelledby="shift-title">
                     <div class="card__header">
                         <h2 class="card__title" id="shift-title">Je shift</h2>
-                        <span class="badge badge--<?php echo htmlspecialchars($shiftStatus, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($shiftLabels[$shiftStatus], ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span class="badge badge--<?php echo htmlspecialchars($shiftStatus, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(Helper::getShiftLabel($shiftStatus), ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
 
                     <?php if ($shiftStatus === 'beschikbaar'): ?>

@@ -19,12 +19,7 @@ if (!$helper) {
 }
 
 // Codes zoals vehicle_types.vehicle_type in database/schema.sql
-$vehicleTypeLabels = [
-    'motorfiets' => 'Motorfiets',
-    'personenwagen' => 'Personenwagen',
-    'bestelwagen' => 'Bestelwagen',
-    'camper' => 'Camper',
-];
+$vehicleTypeLabels = Helper::getVehicleTypeLabels();
 
 // De codes worden labels, bv. "Personenwagen, Bestelwagen"
 $vehicleTypeNames = [];
