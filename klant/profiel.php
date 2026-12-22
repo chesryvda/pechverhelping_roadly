@@ -39,20 +39,12 @@ if (!empty($_POST)) {
 if ($error === '') {
     // Gewoon bezoek of net opgeslagen: toon wat in de database staat
     $customer = Customer::getById($customerId);
+    // In de database staat 1999-07-13, op de pagina 13/07/1999
+    $customer['birth_date'] = date('d/m/Y', strtotime($customer['birth_date']));
 } else {
-    // Fout: toon wat de klant ingevuld had, zodat hij niet alles opnieuw moet typen
-    $customer = [
-        'firstName' => $_POST['first_name'],
-        'lastName' => $_POST['last_name'],
-        'email' => $_POST['email'],
-        'phone' => $_POST['phone'],
-        'birthDate' => $_POST['birth_date'],
-        'street' => $_POST['street'],
-        'houseNumber' => $_POST['house_number'],
-        'postalCode' => $_POST['postal_code'],
-        'city' => $_POST['city'],
-        'country' => $_POST['country'],
-    ];
+    // Fout: toon wat de klant ingevuld had, zodat hij niet alles opnieuw moet typen.
+    // De namen in het formulier zijn dezelfde als de kolommen in de database.
+    $customer = $_POST;
 }
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -88,14 +80,14 @@ if ($error === '') {
                     <div class="input">
                         <label class="input__label" for="first-name">Voornaam</label>
                         <div class="input__box">
-                            <input class="input__control" id="first-name" value="<?php echo htmlspecialchars($customer['firstName'], ENT_QUOTES, 'UTF-8'); ?>" name="first_name" type="text" autocomplete="given-name" required>
+                            <input class="input__control" id="first-name" value="<?php echo htmlspecialchars($customer['first_name'], ENT_QUOTES, 'UTF-8'); ?>" name="first_name" type="text" autocomplete="given-name" required>
                         </div>
                     </div>
 
                     <div class="input">
                         <label class="input__label" for="last-name">Familienaam</label>
                         <div class="input__box">
-                            <input class="input__control" id="last-name" value="<?php echo htmlspecialchars($customer['lastName'], ENT_QUOTES, 'UTF-8'); ?>" name="last_name" type="text" autocomplete="family-name" required>
+                            <input class="input__control" id="last-name" value="<?php echo htmlspecialchars($customer['last_name'], ENT_QUOTES, 'UTF-8'); ?>" name="last_name" type="text" autocomplete="family-name" required>
                         </div>
                     </div>
                 </div>
@@ -117,7 +109,7 @@ if ($error === '') {
                 <div class="input">
                     <label class="input__label" for="birth-date">Geboortedatum</label>
                     <div class="input__box">
-                        <input class="input__control" id="birth-date" value="<?php echo htmlspecialchars($customer['birthDate'], ENT_QUOTES, 'UTF-8'); ?>" name="birth_date" type="text" inputmode="numeric" autocomplete="bday" aria-describedby="birth-date-hint" required>
+                        <input class="input__control" id="birth-date" value="<?php echo htmlspecialchars($customer['birth_date'], ENT_QUOTES, 'UTF-8'); ?>" name="birth_date" type="text" inputmode="numeric" autocomplete="bday" aria-describedby="birth-date-hint" required>
                     </div>
                     <p class="input__hint" id="birth-date-hint">dd/mm/jjjj</p>
                 </div>
@@ -135,7 +127,7 @@ if ($error === '') {
                     <div class="input form__field-small">
                         <label class="input__label" for="house-number">Huisnummer</label>
                         <div class="input__box">
-                            <input class="input__control" id="house-number" value="<?php echo htmlspecialchars($customer['houseNumber'], ENT_QUOTES, 'UTF-8'); ?>" name="house_number" type="text" required>
+                            <input class="input__control" id="house-number" value="<?php echo htmlspecialchars($customer['house_number'], ENT_QUOTES, 'UTF-8'); ?>" name="house_number" type="text" required>
                         </div>
                     </div>
                 </div>
@@ -144,7 +136,7 @@ if ($error === '') {
                     <div class="input">
                         <label class="input__label" for="postal-code">Postcode</label>
                         <div class="input__box">
-                            <input class="input__control" id="postal-code" value="<?php echo htmlspecialchars($customer['postalCode'], ENT_QUOTES, 'UTF-8'); ?>" name="postal_code" type="text" inputmode="numeric" pattern="[1-9][0-9]{3}" autocomplete="postal-code" required>
+                            <input class="input__control" id="postal-code" value="<?php echo htmlspecialchars($customer['postal_code'], ENT_QUOTES, 'UTF-8'); ?>" name="postal_code" type="text" inputmode="numeric" pattern="[1-9][0-9]{3}" autocomplete="postal-code" required>
                         </div>
                     </div>
 

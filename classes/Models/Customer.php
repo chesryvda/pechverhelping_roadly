@@ -15,38 +15,30 @@ class Customer
     private $city;
     private $country;
 
-    // Haalt één klant op, met dezelfde sleutels als de nepdata op de pagina
+    // Haalt één klant op als rij uit de database (sleutels = kolomnamen), of false
     public static function getById($customerId)
     {
         $conn = Db::getConnection();
         $statement = $conn->prepare('SELECT * FROM customers WHERE customer_id = :customer_id');
         $statement->bindValue(':customer_id', $customerId);
         $statement->execute();
-        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
 
-        if (!$row) {
-            return false;
-        }
-
-        return [
-            'firstName' => $row['first_name'],
-            'lastName' => $row['last_name'],
-            'email' => $row['email'],
-            'phone' => $row['phone'],
-            // In de database staat 1999-07-13, op de pagina 13/07/1999
-            'birthDate' => date('d/m/Y', strtotime($row['birth_date'])),
-            'street' => $row['street'],
-            'houseNumber' => $row['house_number'],
-            'postalCode' => $row['postal_code'],
-            'city' => $row['city'],
-            'country' => $row['country'],
-        ];
+    public function getId()
+    {
+        return $this->id;
     }
 
     public function setId($id)
     {
         $this->id = $id;
         return $this;
+    }
+
+    public function getFirstName()
+    {
+        return $this->firstName;
     }
 
     public function setFirstName($firstName)
@@ -59,6 +51,11 @@ class Customer
         return $this;
     }
 
+    public function getLastName()
+    {
+        return $this->lastName;
+    }
+
     public function setLastName($lastName)
     {
         $lastName = trim($lastName);
@@ -67,6 +64,11 @@ class Customer
         }
         $this->lastName = $lastName;
         return $this;
+    }
+
+    public function getEmail()
+    {
+        return $this->email;
     }
 
     // Roep eerst setId() op: het e-mailadres mag wel bij deze klant zelf horen
@@ -93,6 +95,11 @@ class Customer
         return $this;
     }
 
+    public function getPhone()
+    {
+        return $this->phone;
+    }
+
     // "0478 12 34 56" wordt "+32478123456", zoals in de database
     public function setPhone($phone)
     {
@@ -108,6 +115,11 @@ class Customer
         }
         $this->phone = $phone;
         return $this;
+    }
+
+    public function getBirthDate()
+    {
+        return $this->birthDate;
     }
 
     // Krijgt dd/mm/jjjj van het formulier en bewaart jjjj-mm-dd voor de database
@@ -134,6 +146,11 @@ class Customer
         return $this;
     }
 
+    public function getStreet()
+    {
+        return $this->street;
+    }
+
     public function setStreet($street)
     {
         $street = trim($street);
@@ -144,6 +161,11 @@ class Customer
         return $this;
     }
 
+    public function getHouseNumber()
+    {
+        return $this->houseNumber;
+    }
+
     public function setHouseNumber($houseNumber)
     {
         $houseNumber = trim($houseNumber);
@@ -152,6 +174,11 @@ class Customer
         }
         $this->houseNumber = $houseNumber;
         return $this;
+    }
+
+    public function getPostalCode()
+    {
+        return $this->postalCode;
     }
 
     // Zelfde regel als het pattern-attribuut in het formulier
@@ -165,6 +192,11 @@ class Customer
         return $this;
     }
 
+    public function getCity()
+    {
+        return $this->city;
+    }
+
     public function setCity($city)
     {
         $city = trim($city);
@@ -173,6 +205,11 @@ class Customer
         }
         $this->city = $city;
         return $this;
+    }
+
+    public function getCountry()
+    {
+        return $this->country;
     }
 
     public function setCountry($country)
@@ -189,17 +226,17 @@ class Customer
     {
         $conn = Db::getConnection();
         $statement = $conn->prepare('UPDATE customers SET first_name = :first_name, last_name = :last_name, email = :email, phone = :phone, birth_date = :birth_date, street = :street, house_number = :house_number, postal_code = :postal_code, city = :city, country = :country WHERE customer_id = :customer_id');
-        $statement->bindValue(':first_name', $this->firstName);
-        $statement->bindValue(':last_name', $this->lastName);
-        $statement->bindValue(':email', $this->email);
-        $statement->bindValue(':phone', $this->phone);
-        $statement->bindValue(':birth_date', $this->birthDate);
-        $statement->bindValue(':street', $this->street);
-        $statement->bindValue(':house_number', $this->houseNumber);
-        $statement->bindValue(':postal_code', $this->postalCode);
-        $statement->bindValue(':city', $this->city);
-        $statement->bindValue(':country', $this->country);
-        $statement->bindValue(':customer_id', $this->id);
+        $statement->bindValue(':first_name', $this->getFirstName());
+        $statement->bindValue(':last_name', $this->getLastName());
+        $statement->bindValue(':email', $this->getEmail());
+        $statement->bindValue(':phone', $this->getPhone());
+        $statement->bindValue(':birth_date', $this->getBirthDate());
+        $statement->bindValue(':street', $this->getStreet());
+        $statement->bindValue(':house_number', $this->getHouseNumber());
+        $statement->bindValue(':postal_code', $this->getPostalCode());
+        $statement->bindValue(':city', $this->getCity());
+        $statement->bindValue(':country', $this->getCountry());
+        $statement->bindValue(':customer_id', $this->getId());
         return $statement->execute();
     }
 }
