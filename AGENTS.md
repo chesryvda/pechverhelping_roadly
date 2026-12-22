@@ -204,17 +204,27 @@ Datums (dd/mm/jjjj) en bedragen (€ met vaste spatie) maak je op in één hulpm
 
 ### Statussen
 - Een status in de database is een korte, vaste code, gelijk aan de badge-klasse: `onderweg`, `opgelost`, `garage`, `geannuleerd`…
-- Het Nederlandse label ("Doorverwezen naar garage") staat op één plek in een klasse, bv. `getStatusLabel()`.
+- Het Nederlandse label ("Doorverwezen naar garage") staat op één plek in een klasse: `Call::getStatusLabel()`.
 
-## Van nepdata naar database (tijdelijk)
-Deze sectie is tijdelijk: ze legt alleen uit hoe we de database en de klassen moeten bouwen. Schrap ze zodra de pagina's echte gegevens gebruiken.
+## Van nepdata naar database
+Veel pagina's gebruiken nog nepdata: PHP-arrays en een toestandsvariabele bovenaan de pagina (bv. `$dashboardState`). Zoek in het project op `Nepdata` om alle plaatsen te vinden waar een klasse de gegevens moet leveren. Werk zo, één pagina per keer, en volg daarbij "OOP zoals in de les":
 
-- De pagina's van klant, pechverhelper en admin gebruiken nu nepdata: PHP-arrays en een toestandsvariabele bovenaan elke pagina. Zoek in het project op `Nepdata` om alle plaatsen te vinden waar later een klasse de gegevens levert.
-- Paginatoestanden zoals `$dashboardState` zijn geen kolommen. Een klasse berekent ze uit de echte gegevens.
-- Bij de overstap naar de database:
-  - Een klasse geeft de rij terug met de kolomnamen (`$customer['first_name']`). Pas de sleutels in de HTML één keer aan (`firstName` wordt `first_name`).
-  - Queries staan in een klasse, nooit in een bestand dat HTML toont.
-  - Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
+1. Kijk in `database/schema.sql` welke tabellen en kolommen je nodig hebt, en in `database/seed.sql` welke testgegevens er zijn.
+2. Zoek de klasse in `classes/Models/` die bij de gegevens hoort (`Customer`, `Vehicle`, `Helper`, `Call`…). Bestaat ze nog niet, maak ze dan.
+3. Schrijf in die klasse een `static` methode die de gegevens ophaalt: `getById($id)` voor één rij, `getAll()` of `getByCustomerId($customerId)` voor een lijst. Bestaat er al een methode die doet wat je nodig hebt, gebruik die dan.
+4. Vervang op de pagina de nepdata door een `require_once` van de klasse en een aanroep van de methode. Geen rij gevonden (`false`)? Toon dan de foutpagina van de rol (`fout.php`).
+5. Pas in de HTML de sleutels één keer aan naar de kolomnamen: `$customer['firstName']` wordt `$customer['first_name']`.
+6. Labels en opmaak komen uit de klasse, niet uit de pagina: `Call::getStatusLabel($call['status'])`, `Helper::getVehicleTypeLabels()`. Een datum uit de database (`1999-07-13`) toon je als `13/07/1999`.
+7. Een formulier verwerk je zoals in "De pagina": de setters controleren de invoer, `save()` of `update()` slaat op.
+8. Test met de gegevens uit `seed.sql`, ook de fouten (lege velden, gegevens van een andere klant). Controleer in phpMyAdmin wat er in de database staat.
+
+Daarbij geldt altijd:
+- Queries staan in een klasse, nooit in een bestand dat HTML toont.
+- Paginatoestanden zoals `$dashboardState` zijn geen kolommen. Een methode van de klasse berekent ze uit de echte gegevens.
+- Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
+- Zolang aanmelden nog niet bestaat, staat bovenaan de pagina tijdelijk een vaste id uit `seed.sql`, bv. `$customerId = 1;` met het commentaar `// Tijdelijk: later uit de sessie na het aanmelden`.
+
+Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pechverhelper/profiel.php` (Helper) en `klant/voertuig-wijzigen.php` (Vehicle).
 
 ## Beveiliging
 - Hou geheimen en gevoelige gegevens buiten commits, zoals wachtwoorden, API-sleutels, privésleutels en databasegegevens.
