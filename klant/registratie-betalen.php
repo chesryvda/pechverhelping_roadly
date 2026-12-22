@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Format;
+use Roadly\Price;
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: tussenstap: Terug en een titel
@@ -19,12 +23,12 @@ $paymentMethods = [
     ['value' => 'invoice', 'name' => 'Met factuur', 'description' => 'Betaal binnen 30 dagen. Daarna kun je geen pech melden tot de factuur betaald is.'],
 ];
 
-// \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
+// Vaste prijzen uit Price, opgemaakt met Format
 $order = [
     'planName' => 'Roadly Basis, 1 jaar',
-    'priceExclVat' => "€\u{00A0}200,00",
-    'vat' => "€\u{00A0}42,00",
-    'total' => "€\u{00A0}242,00",
+    'priceExclVat' => Format::money(Price::getSubscriptionPrice()),
+    'vat' => Format::money(Price::getVat(Price::getSubscriptionPrice())),
+    'total' => Format::money(Price::withVat(Price::getSubscriptionPrice())),
 ];
 
 $selectedMethod = 'now';
@@ -95,7 +99,7 @@ if ($paymentState === 'niet-ontvangen') {
                         <dd class="summary__value summary__value--regular"><?php echo htmlspecialchars($order['priceExclVat'], ENT_QUOTES, 'UTF-8'); ?></dd>
                     </div>
                     <div class="summary__row">
-                        <dt class="summary__label">btw 21%</dt>
+                        <dt class="summary__label">btw <?php echo htmlspecialchars(Price::getVatPercentage(), ENT_QUOTES, 'UTF-8'); ?>%</dt>
                         <dd class="summary__value summary__value--regular"><?php echo htmlspecialchars($order['vat'], ENT_QUOTES, 'UTF-8'); ?></dd>
                     </div>
                     <div class="summary__row">

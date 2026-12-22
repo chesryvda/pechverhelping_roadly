@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Format;
+use Roadly\Price;
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: tussenstap: Terug en een titel
@@ -11,7 +15,12 @@ $hasErrors = false;
 // $hasErrors = true; // Haal // weg om de foutstaat K02b te zien
 
 // Er is maar één abonnement: 1 auto, 1 jaar (PRD Lidmaatschap). Plus en Gezin zijn geschrapt (beslissing 06/12).
-$plan = ['name' => 'Roadly Basis', 'price' => "€\u{00A0}242 per jaar", 'description' => "1 voertuig, 1 jaar. 3 oproepen per periode, daarna €\u{00A0}96,80 per oproep. Prijzen met btw."];
+// Vaste prijzen uit Price, opgemaakt met Format
+$plan = [
+    'name' => 'Roadly Basis',
+    'price' => Format::moneyWithoutCents(Price::withVat(Price::getSubscriptionPrice())) . ' per jaar',
+    'description' => '1 voertuig, 1 jaar. 3 oproepen per periode, daarna ' . Format::money(Price::withVat(Price::getExtraCallPrice())) . ' per oproep. Prijzen met btw.',
+];
 
 $vehicleTypes = [
     'personenwagen' => 'Personenwagen',

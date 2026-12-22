@@ -2,6 +2,7 @@
 namespace Roadly\Models;
 
 use Roadly\Db;
+use Roadly\Format;
 use PDO;
 use Exception;
 
@@ -74,7 +75,7 @@ class Vehicle
         }
 
         if ($subscription['vehicle_changed_at'] !== null) {
-            $changedOn = date('d/m/Y', strtotime($subscription['vehicle_changed_at']));
+            $changedOn = Format::date($subscription['vehicle_changed_at']);
             return 'Je wijzigde je voertuig al op ' . $changedOn . '. Opnieuw mogelijk vanaf ' . Vehicle::getNextChangeDate($vehicleId) . '.';
         }
 
@@ -93,7 +94,7 @@ class Vehicle
         if (!$subscription) {
             return '';
         }
-        return date('d/m/Y', strtotime($subscription['end_date'] . ' +1 day'));
+        return Format::date($subscription['end_date'] . ' +1 day');
     }
 
     // De codes zoals in de database, met het label voor op het scherm
