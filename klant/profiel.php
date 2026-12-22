@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop

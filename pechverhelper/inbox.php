@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../classes/Models/Helper.php';
 require_once __DIR__ . '/../classes/Models/Call.php';
 

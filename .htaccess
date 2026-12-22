@@ -11,7 +11,8 @@ Options -Indexes
     # Nooit via de browser: verborgen bestanden (.env met wachtwoorden, .git, .DS_Store),
     # mappen met code of gegevens, en documentatie of SQL. De bezoeker ziet gewoon onze 404.
     RewriteRule (^|/)\. 404.php [L]
-    RewriteRule ^(includes|classes|settings|database)(/|$) 404.php [L]
+    RewriteRule ^(includes|classes|settings|database|vendor)(/|$) 404.php [L]
+    RewriteRule ^composer\.(json|lock)$ 404.php [L]
     RewriteRule ^bootstrap\.php$ 404.php [L]
     # Bestanden voor Railway (Docker)
     RewriteRule ^(Dockerfile|docker)(/|$) 404.php [L]
@@ -25,7 +26,7 @@ Options -Indexes
 
 # Reserve als mod_rewrite uit staat: verborgen bestanden, documentatie en SQL blokkeren.
 <IfModule !mod_rewrite.c>
-    <FilesMatch "^\.|^Dockerfile$|\.(md|sql|sh)$">
+    <FilesMatch "^\.|^Dockerfile$|^composer\.(json|lock)$|\.(md|sql|sh)$">
         Require all denied
     </FilesMatch>
 </IfModule>

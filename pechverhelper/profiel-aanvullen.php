@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../classes/Models/Helper.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
