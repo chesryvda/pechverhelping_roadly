@@ -8,7 +8,9 @@ if (PHP_SAPI !== 'cli') {
     exit('Alleen uitvoeren via de terminal.');
 }
 
-require_once __DIR__ . '/../classes/Db.php';
+require_once __DIR__ . '/../bootstrap.php';
+
+use Roadly\Db;
 
 $conn = Db::getConnection();
 

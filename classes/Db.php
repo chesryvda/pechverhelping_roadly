@@ -1,4 +1,8 @@
 <?php
+namespace Roadly;
+
+use PDO;
+
     // Eenmalige DB connectie met PDO (Singleton Pattern)
     // Lokaal: settings/settings.php met je eigen gegevens (staat niet op GitHub).
     // Online (Railway) is er geen settings.php: dan komen de gegevens uit de variabelen van Railway.

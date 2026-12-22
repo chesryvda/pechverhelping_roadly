@@ -1,5 +1,8 @@
 <?php
-require_once __DIR__ . '/../Db.php';
+namespace Roadly\Models;
+
+use Roadly\Db;
+use PDO;
 
 class Helper
 {
