@@ -81,7 +81,12 @@ Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveilig
 
 ## Eerst een issue
 - Begin nooit met coderen zonder issuenummer. Geeft de student er geen, vraag er dan naar. Bestaat er nog geen issue, vraag de student om er een aan te maken op GitHub met de issue-template. Maak zelf geen issues aan.
-- Een issue is een user story ("Als <rol> wil ik <doel> zodat <nut>") of een opruimtaak met `[Chore]` in de titel, en heeft minstens één controleerbaar criterium als `- [ ] …` onder "Wanneer is het klaar?".
+- Een issue is een user story ("Als <rol> wil ik <doel>, zodat <nut>") en heeft minstens één controleerbaar criterium als `- [ ] …` onder "Wanneer is het klaar?".
+- De titel is de volledige user story, met het voorvoegsel van de template ervoor en zonder punt op het einde:
+  - `[Taak]` voor iets nieuws (template "Nieuwe taak / feature"), bv. `[Taak] Als klant wil ik mijn gegevens aanpassen, zodat Roadly mij altijd kan bereiken`
+  - `[Bug]` voor een fout (template "Bug")
+  - `[Chore]` voor opruimwerk
+- Hou het issue bij terwijl je eraan werkt: vink een criterium af zodra het klaar is, zet nieuw werk erbij en schrijf een beslissing onder "Wat weet ik nog niet?".
 - Elke commit verwijst naar het issue: `Refs #N` terwijl je eraan werkt, `Fixes #N` wanneer het issue klaar is.
 
 ## Pull requests
