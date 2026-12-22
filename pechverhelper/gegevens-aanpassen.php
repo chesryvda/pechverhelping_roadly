@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../classes/Models/Helper.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
 // Kop van deze pagina: tussenstap: Terug en een titel
@@ -22,12 +24,7 @@ $helper = [
 ];
 
 // Codes zoals vehicle_types.vehicle_type in database/schema.sql
-$vehicleTypeLabels = [
-    'motorfiets' => 'Motorfiets',
-    'personenwagen' => 'Personenwagen',
-    'bestelwagen' => 'Bestelwagen',
-    'camper' => 'Camper',
-];
+$vehicleTypeLabels = Helper::getVehicleTypeLabels();
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>

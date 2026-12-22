@@ -17,7 +17,162 @@ Er is een testaccount per rol (admin, klant, pechverhelper). De gegevens staan n
 ### Taal
 - Code is Engels: variabelen, array-sleutels, tabellen en kolommen.
 - Inhoud is Nederlands: wat de gebruiker te zien krijgt.
-- Tabellen en kolommen in `snake_case` (`first_name`), PHP in `camelCase` (`firstName`). Zet de namen op één plek om, in de klasse, en niet in elke pagina.
+- Tabellen en kolommen in `snake_case` (`first_name`), PHP-variabelen, properties en methodes in `camelCase` (`$firstName`, `getFirstName()`).
+- Een rij uit de database houdt de kolomnamen: `$customer['first_name']`. Zet ze niet om naar camelCase.
+
+## OOP zoals in de les
+We schrijven OOP zoals we het in de les gezien hebben: eenvoudig, en in elke klasse op dezelfde manier. Twijfel je, kies dan de eenvoudigste versie.
+
+### Waar staat wat?
+- `classes/Db.php`: de databaseverbinding (`Db::getConnection()`). Die blijft zoals ze is.
+- `classes/Models/`: één klasse per ding uit de database: `Customer.php`, `Vehicle.php`, `Helper.php`, `Call.php`… Alleen hier staan queries.
+- `includes/`: stukken HTML die op meerdere pagina's terugkomen (header, footer, navigatie). Dat zijn gewone includes zonder klasse. Een pagina zet een paar variabelen (`$role`, `$headerType`…) en de include toont met `if` de juiste versie.
+- De pagina (bv. `klant/voertuig-wijzigen.php`): bovenaan de PHP die de klasse gebruikt, daaronder de HTML.
+
+### De klasse
+- `private` properties, en voor elke property een getter en een setter.
+- De setter controleert de waarde. Is ze fout, dan gooit hij `throw new Exception('…')` met de foutmelding voor de gebruiker, in het Nederlands. Is ze juist, dan bewaart hij ze en geeft hij `return $this;` terug.
+- `save()` (nieuw), `update()` (wijzigen) en `delete()` (verwijderen) werken met de properties van het object.
+- Ophalen gebeurt met een `static` methode: `getById($id)` geeft één rij terug met `fetch(PDO::FETCH_ASSOC)`, `getAll()` een lijst met `fetchAll(PDO::FETCH_ASSOC)`. Geen rij gevonden? Dan geeft `fetch` `false` terug.
+- Elke methode met een query begint met `$conn = Db::getConnection();` en gebruikt `prepare`, `bindValue` en `execute`.
+- Een wachtwoord heeft geen getter. De setter maakt meteen de hash met `password_hash()`.
+
+```php
+<?php
+require_once __DIR__ . '/../Db.php';
+
+class Vehicle
+{
+    private $customerId;
+    private $licensePlate;
+    private $buildYear;
+
+    public function getCustomerId()
+    {
+        return $this->customerId;
+    }
+
+    public function setCustomerId($customerId)
+    {
+        $this->customerId = $customerId;
+        return $this;
+    }
+
+    public function getLicensePlate()
+    {
+        return $this->licensePlate;
+    }
+
+    public function setLicensePlate($licensePlate)
+    {
+        if (empty($licensePlate)) {
+            throw new Exception('Vul je nummerplaat in.');
+        }
+        $this->licensePlate = $licensePlate;
+        return $this;
+    }
+
+    public function getBuildYear()
+    {
+        return $this->buildYear;
+    }
+
+    public function setBuildYear($buildYear)
+    {
+        if ($buildYear < 1901 || $buildYear > date('Y') + 1) {
+            throw new Exception('Vul een geldig bouwjaar in, bijvoorbeeld 2021.');
+        }
+        $this->buildYear = $buildYear;
+        return $this;
+    }
+
+    public function save()
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare('INSERT INTO vehicles (customer_id, license_plate, build_year) VALUES (:customer_id, :license_plate, :build_year)');
+        $query->bindValue(':customer_id', $this->getCustomerId());
+        $query->bindValue(':license_plate', $this->getLicensePlate());
+        $query->bindValue(':build_year', $this->getBuildYear());
+        return $query->execute();
+    }
+
+    public static function getByCustomerId($customerId)
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare('SELECT * FROM vehicles WHERE customer_id = :customer_id');
+        $query->bindValue(':customer_id', $customerId);
+        $query->execute();
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
+}
+```
+
+### De pagina
+- Bovenaan staan de `require_once` van de klassen die de pagina nodig heeft.
+- Een formulier verwerk je in `if (!empty($_POST)) { … }`, met daarin een `try`:
+  - maak het object met `new`, roep de setters aan en daarna `save()` of `update()`
+  - na het opslaan stuur je door met `header('Location: …');` en `exit;`
+- `catch (PDOException $e)` vangt een databasefout op en toont een algemene melding, want de technische melding hoort niet op het scherm. Daarna vangt `catch (Exception $e)` de fout uit een setter op met `$error = $e->getMessage();`.
+- De HTML toont één foutmelding boven het formulier met `if (isset($error))`, en escapet ze met `htmlspecialchars`.
+
+```php
+<?php
+require_once __DIR__ . '/../classes/Models/Vehicle.php';
+include __DIR__ . '/../includes/csrf.php';
+
+if (!empty($_POST)) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        $vehicle = new Vehicle();
+        $vehicle->setCustomerId($customerId); // later uit de sessie na het aanmelden
+        $vehicle->setLicensePlate($_POST['license_plate']);
+        $vehicle->setBuildYear($_POST['build_year']);
+        $vehicle->save();
+
+        header('Location: dashboard.php');
+        exit;
+    } catch (PDOException $e) {
+        $error = 'Je voertuig kon niet worden opgeslagen. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
+
+$vehicles = Vehicle::getByCustomerId($customerId);
+?>
+<!-- HTML -->
+<?php if (isset($error)): ?>
+    <p class="alert alert--error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+<?php endif; ?>
+
+<form action="" method="post">
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+    <!-- velden -->
+</form>
+
+<?php foreach ($vehicles as $vehicle): ?>
+    <p><?php echo htmlspecialchars($vehicle['license_plate'], ENT_QUOTES, 'UTF-8'); ?></p>
+<?php endforeach; ?>
+```
+
+### CSRF
+`includes/csrf.php` maakt één keer per sessie een geheim token in `$_SESSION['csrf_token']`. Daarvoor moet de sessie gestart zijn (`session_start()` in `bootstrap.php`). Zet bovenaan dat bestand een kort commentaar dat uitlegt wat het doet. Elk formulier met `method="post"`:
+1. laadt `includes/csrf.php` in
+2. heeft een verborgen veld `csrf_token`
+3. controleert vóór het opslaan met `hash_equals()` of het token klopt, zoals in het voorbeeld hierboven
+
+### Niet gebruiken (nog niet gezien in de les)
+- type hints en returntypes (`string $name`, `: bool`, `?string`, `mixed`)
+- `const` in een klasse en `static` properties (behalve in `Db`)
+- `InvalidArgumentException` of eigen exceptions: gebruik gewoon `Exception`
+- interfaces, traits, abstracte klassen, namespaces en Composer
+- klassen die HTML maken of links berekenen (zoals de vroegere View-klassen): gebruik een include
+- een `validate()` die een array met fouten teruggeeft: de setter gooit een `Exception`
+- een constructor met parameters: gebruik `new` en daarna de setters
+- transacties, `filter_var` met opties en andere functies die we nog niet zagen. Denk je dat je ze nodig hebt, vraag het dan eerst aan de student en leg uit waarom
 
 ## Database
 - Ontwerp tabellen met normalisatie in gedachten (1NF, 2NF en 3NF).
@@ -49,17 +204,27 @@ Datums (dd/mm/jjjj) en bedragen (€ met vaste spatie) maak je op in één hulpm
 
 ### Statussen
 - Een status in de database is een korte, vaste code, gelijk aan de badge-klasse: `onderweg`, `opgelost`, `garage`, `geannuleerd`…
-- Het Nederlandse label ("Doorverwezen naar garage") staat op één plek in een klasse, bv. `getStatusLabel()`.
+- Het Nederlandse label ("Doorverwezen naar garage") staat op één plek in een klasse: `Call::getStatusLabel()`.
 
-## Van nepdata naar database (tijdelijk)
-Deze sectie is tijdelijk: ze legt alleen uit hoe we de database en de klassen moeten bouwen. Schrap ze zodra de pagina's echte gegevens gebruiken.
+## Van nepdata naar database
+Veel pagina's gebruiken nog nepdata: PHP-arrays en een toestandsvariabele bovenaan de pagina (bv. `$dashboardState`). Zoek in het project op `Nepdata` om alle plaatsen te vinden waar een klasse de gegevens moet leveren. Werk zo, één pagina per keer, en volg daarbij "OOP zoals in de les":
 
-- De pagina's van klant, pechverhelper en admin gebruiken nu nepdata: PHP-arrays en een toestandsvariabele bovenaan elke pagina. Zoek in het project op `Nepdata` om alle plaatsen te vinden waar later een klasse de gegevens levert.
-- Paginatoestanden zoals `$dashboardState` zijn geen kolommen. Een klasse berekent ze uit de echte gegevens.
-- De HTML blijft gelijk:
-  - Een klasse geeft arrays terug met dezelfde sleutels als de nepdata (`$customer['firstName']`, `$call['badge']`…). Dan hoeft de HTML niet te veranderen.
-  - Queries staan in een klasse, nooit in een bestand dat HTML toont.
-  - Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
+1. Kijk in `database/schema.sql` welke tabellen en kolommen je nodig hebt, en in `database/seed.sql` welke testgegevens er zijn.
+2. Zoek de klasse in `classes/Models/` die bij de gegevens hoort (`Customer`, `Vehicle`, `Helper`, `Call`…). Bestaat ze nog niet, maak ze dan.
+3. Schrijf in die klasse een `static` methode die de gegevens ophaalt: `getById($id)` voor één rij, `getAll()` of `getByCustomerId($customerId)` voor een lijst. Bestaat er al een methode die doet wat je nodig hebt, gebruik die dan.
+4. Vervang op de pagina de nepdata door een `require_once` van de klasse en een aanroep van de methode. Geen rij gevonden (`false`)? Toon dan de foutpagina van de rol (`fout.php`).
+5. Pas in de HTML de sleutels één keer aan naar de kolomnamen: `$customer['firstName']` wordt `$customer['first_name']`.
+6. Labels en opmaak komen uit de klasse, niet uit de pagina: `Call::getStatusLabel($call['status'])`, `Helper::getVehicleTypeLabels()`. Een datum uit de database (`1999-07-13`) toon je als `13/07/1999`.
+7. Een formulier verwerk je zoals in "De pagina": de setters controleren de invoer, `save()` of `update()` slaat op.
+8. Test met de gegevens uit `seed.sql`, ook de fouten (lege velden, gegevens van een andere klant). Controleer in phpMyAdmin wat er in de database staat.
+
+Daarbij geldt altijd:
+- Queries staan in een klasse, nooit in een bestand dat HTML toont.
+- Paginatoestanden zoals `$dashboardState` zijn geen kolommen. Een methode van de klasse berekent ze uit de echte gegevens.
+- Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
+- Zolang aanmelden nog niet bestaat, staat bovenaan de pagina tijdelijk een vaste id uit `seed.sql`, bv. `$customerId = 1;` met het commentaar `// Tijdelijk: later uit de sessie na het aanmelden`.
+
+Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pechverhelper/profiel.php` (Helper) en `klant/voertuig-wijzigen.php` (Vehicle).
 
 ## Beveiliging
 - Hou geheimen en gevoelige gegevens buiten commits, zoals wachtwoorden, API-sleutels, privésleutels en databasegegevens.
@@ -77,11 +242,17 @@ Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveilig
 
 - **Queries in de frontend:** geen SQL in bestanden of blokken die HTML tonen. Queries horen in een aparte klasse.
 - **Geen OOP:** logica in losse functies of losse code terwijl die in een klasse hoort.
+- **Te ingewikkelde OOP:** iets uit "Niet gebruiken" onder "OOP zoals in de les".
 - **Spaghetticode:** logica, database en HTML door elkaar. Splits duidelijk op in klassen, elk met één verantwoordelijkheid.
 
 ## Eerst een issue
 - Begin nooit met coderen zonder issuenummer. Geeft de student er geen, vraag er dan naar. Bestaat er nog geen issue, vraag de student om er een aan te maken op GitHub met de issue-template. Maak zelf geen issues aan.
-- Een issue is een user story ("Als <rol> wil ik <doel> zodat <nut>") of een opruimtaak met `[Chore]` in de titel, en heeft minstens één controleerbaar criterium als `- [ ] …` onder "Wanneer is het klaar?".
+- Een issue is een user story ("Als <rol> wil ik <doel>, zodat <nut>") en heeft minstens één controleerbaar criterium als `- [ ] …` onder "Wanneer is het klaar?".
+- De titel is de volledige user story, met het voorvoegsel van de template ervoor en zonder punt op het einde:
+  - `[Taak]` voor iets nieuws (template "Nieuwe taak / feature"), bv. `[Taak] Als klant wil ik mijn gegevens aanpassen, zodat Roadly mij altijd kan bereiken`
+  - `[Bug]` voor een fout (template "Bug")
+  - `[Chore]` voor opruimwerk
+- Hou het issue bij terwijl je eraan werkt: vink een criterium af zodra het klaar is, zet nieuw werk erbij en schrijf een beslissing onder "Wat weet ik nog niet?".
 - Elke commit verwijst naar het issue: `Refs #N` terwijl je eraan werkt, `Fixes #N` wanneer het issue klaar is.
 
 ## Pull requests

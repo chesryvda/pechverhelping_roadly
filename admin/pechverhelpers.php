@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../classes/Models/Helper.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
@@ -18,13 +20,8 @@ $helpers = [
 ];
 
 // Nepdata: later komen de labels uit een klasse en het maximum uit de config
-$vehicleTypeLabels = [
-    'motorfiets' => 'Motorfiets',
-    'personenwagen' => 'Personenwagen',
-    'bestelwagen' => 'Bestelwagen',
-    'camper' => 'Camper',
-];
-$maxRefusalsPerWeek = 3;
+$vehicleTypeLabels = Helper::getVehicleTypeLabels();
+$maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>

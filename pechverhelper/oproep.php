@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../classes/Models/Call.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
@@ -11,20 +13,6 @@ $headerType = 'main';
 //   'bezig'       binnen ±100 m van de klant, je bent aan het werk
 //   'afgesloten'  V06c het dossier is al afgesloten, bv. na een dubbele klik
 $callState = 'onderweg';
-
-// Codes zoals calls.status en calls.breakdown_type in database/schema.sql
-$statusLabels = [
-    'onderweg' => 'Onderweg',
-    'bezig' => 'Bezig',
-    'opgelost' => 'Opgelost',
-];
-
-$breakdownTypeLabels = [
-    'battery' => 'Batterij leeg',
-    'tyre' => 'Lekke band',
-    'engine' => 'Motorpanne',
-    'other' => 'Iets anders',
-];
 
 $call = [
     'id' => 101,
@@ -58,8 +46,9 @@ if ($callState === 'afgesloten') {
 $callClosed = $callState === 'afgesloten';
 $isAtCustomer = $call['status'] === 'bezig';
 
-$callTitle = $breakdownTypeLabels[$call['breakdownType']];
-$statusLabel = $statusLabels[$call['status']];
+// De labels bij de codes van calls.breakdown_type en calls.status staan in Call
+$callTitle = Call::getBreakdownTypeLabel($call['breakdownType']);
+$statusLabel = Call::getStatusLabel($call['status']);
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>

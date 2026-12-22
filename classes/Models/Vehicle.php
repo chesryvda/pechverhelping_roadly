@@ -1,87 +1,99 @@
 <?php
-// Eén voertuig van één klant: laden, controleren en wijzigen (K-08).
-
 require_once __DIR__ . '/../Db.php';
 
 class Vehicle
 {
-    private $vehicleId = null;
+    private $id;
     private $customerId;
-    private $licensePlate = '';
-    private $vehicleType = '';
-    private $buildYear = '';
+    private $licensePlate;
+    private $vehicleType;
+    private $buildYear;
 
-    // Lopend abonnement van dit voertuig (null = geen lopend abonnement)
-    private $subscriptionId = null;
-    private $subscriptionEndDate = null;
-    private $vehicleChangedAt = null;
-
-    public function __construct($customerId)
+    // Haalt één voertuig van deze klant op als rij uit de database, of false
+    public static function getById($vehicleId, $customerId)
     {
-        $this->customerId = (int) $customerId;
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM vehicles WHERE vehicle_id = :vehicle_id AND customer_id = :customer_id');
+        $statement->bindValue(':vehicle_id', $vehicleId);
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function getVehicleId()
+    // Haalt het eerste voertuig van de klant op, of false
+    public static function getFirstByCustomerId($customerId)
     {
-        return $this->vehicleId;
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM vehicles WHERE customer_id = :customer_id ORDER BY vehicle_id LIMIT 1');
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function getCustomerId()
+    // Kiest welk voertuig de klant wil wijzigen: het gevraagde voertuig ($vehicleId),
+    // of zijn eerste voertuig als er geen gevraagd is (null). Geeft de rij terug, of false.
+    public static function getForCustomer($vehicleId, $customerId)
     {
-        return $this->customerId;
+        if ($vehicleId === null) {
+            return Vehicle::getFirstByCustomerId($customerId);
+        }
+        return Vehicle::getById($vehicleId, $customerId);
     }
 
-    public function getLicensePlate()
+    // Haalt het abonnement op dat vandaag loopt voor dit voertuig, of false
+    public static function getCurrentSubscription($vehicleId)
     {
-        return $this->licensePlate;
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM subscriptions WHERE vehicle_id = :vehicle_id AND start_date <= CURDATE() AND end_date >= CURDATE() ORDER BY start_date DESC LIMIT 1');
+        $statement->bindValue(':vehicle_id', $vehicleId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function setLicensePlate($licensePlate)
+    // true als er voor dit voertuig een oproep loopt
+    public static function hasActiveCall($vehicleId)
     {
-        if (!is_string($licensePlate)) {
-            $licensePlate = '';
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT COUNT(*) FROM calls INNER JOIN subscriptions ON calls.subscription_id = subscriptions.subscription_id WHERE subscriptions.vehicle_id = :vehicle_id AND calls.status IN ('wachten', 'toegewezen', 'onderweg', 'bezig')");
+        $statement->bindValue(':vehicle_id', $vehicleId);
+        $statement->execute();
+        return $statement->fetchColumn() > 0;
+    }
+
+    // Waarom de klant dit voertuig nu niet mag wijzigen, of '' als het wel mag
+    public static function getBlockReason($vehicleId)
+    {
+        $subscription = Vehicle::getCurrentSubscription($vehicleId);
+
+        if (!$subscription) {
+            return 'Je hebt geen lopend abonnement voor dit voertuig. Verleng eerst je abonnement.';
         }
 
-        $licensePlate = strtoupper(trim($licensePlate));
-        $licensePlate = str_replace(' ', '', $licensePlate);
-
-        // 1ABC234 wordt 1-ABC-234
-        if (preg_match('/^[0-9][A-Z]{3}[0-9]{3}$/', $licensePlate)) {
-            $licensePlate = substr($licensePlate, 0, 1) . '-' . substr($licensePlate, 1, 3) . '-' . substr($licensePlate, 4, 3);
+        if ($subscription['vehicle_changed_at'] !== null) {
+            $changedOn = date('d/m/Y', strtotime($subscription['vehicle_changed_at']));
+            return 'Je wijzigde je voertuig al op ' . $changedOn . '. Opnieuw mogelijk vanaf ' . Vehicle::getNextChangeDate($vehicleId) . '.';
         }
 
-        $this->licensePlate = $licensePlate;
-    }
-
-    public function getVehicleType()
-    {
-        return $this->vehicleType;
-    }
-
-    public function setVehicleType($vehicleType)
-    {
-        if (!is_string($vehicleType)) {
-            $vehicleType = '';
+        if (Vehicle::hasActiveCall($vehicleId)) {
+            return 'Kan niet zolang je oproep loopt. Daarna nog 1 keer mogelijk in deze periode.';
         }
 
-        $this->vehicleType = trim($vehicleType);
+        return '';
     }
 
-    public function getBuildYear()
+    // Vanaf wanneer de klant dit voertuig opnieuw mag wijzigen (dd/mm/jjjj), of '' zonder lopend abonnement.
+    // De volgende periode start de dag na de einddatum van het abonnement.
+    public static function getNextChangeDate($vehicleId)
     {
-        return $this->buildYear;
-    }
-
-    public function setBuildYear($buildYear)
-    {
-        if (!is_string($buildYear)) {
-            $buildYear = '';
+        $subscription = Vehicle::getCurrentSubscription($vehicleId);
+        if (!$subscription) {
+            return '';
         }
-
-        $this->buildYear = trim($buildYear);
+        return date('d/m/Y', strtotime($subscription['end_date'] . ' +1 day'));
     }
 
-    public function getVehicleTypes()
+    // De codes zoals in de database, met het label voor op het scherm
+    public static function getVehicleTypes()
     {
         return [
             'personenwagen' => 'Personenwagen',
@@ -91,234 +103,122 @@ class Vehicle
         ];
     }
 
-    public function loadForCustomer($vehicleId)
+    public function getId()
     {
-        $conn = Db::getConnection();
+        return $this->id;
+    }
 
-        if ($vehicleId === null || $vehicleId === '') {
-            $statement = $conn->prepare(
-                'SELECT vehicle_id, license_plate, vehicle_type, build_year
-                 FROM vehicles
-                 WHERE customer_id = :customer_id
-                 ORDER BY vehicle_id
-                 LIMIT 1'
-            );
-            $statement->bindValue(':customer_id', $this->customerId, PDO::PARAM_INT);
-        } else {
-            $vehicleId = filter_var($vehicleId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-            if ($vehicleId === false) {
-                return false;
-            }
+    public function setId($id)
+    {
+        $this->id = $id;
+        return $this;
+    }
 
-            $statement = $conn->prepare(
-                'SELECT vehicle_id, license_plate, vehicle_type, build_year
-                 FROM vehicles
-                 WHERE vehicle_id = :vehicle_id AND customer_id = :customer_id'
-            );
-            $statement->bindValue(':vehicle_id', $vehicleId, PDO::PARAM_INT);
-            $statement->bindValue(':customer_id', $this->customerId, PDO::PARAM_INT);
+    public function getCustomerId()
+    {
+        return $this->customerId;
+    }
+
+    public function setCustomerId($customerId)
+    {
+        $this->customerId = $customerId;
+        return $this;
+    }
+
+    public function getLicensePlate()
+    {
+        return $this->licensePlate;
+    }
+
+    // Roep eerst setId() op: de nummerplaat mag wel bij dit voertuig zelf horen
+    public function setLicensePlate($licensePlate)
+    {
+        // "1abc 234" wordt "1ABC234"
+        $licensePlate = strtoupper(str_replace(' ', '', $licensePlate));
+        if (empty($licensePlate)) {
+            throw new Exception('Vul je nummerplaat in.');
         }
 
+        // "1ABC234" wordt "1-ABC-234"
+        if (preg_match('/^[0-9][A-Z]{3}[0-9]{3}$/', $licensePlate)) {
+            $licensePlate = substr($licensePlate, 0, 1) . '-' . substr($licensePlate, 1, 3) . '-' . substr($licensePlate, 4, 3);
+        }
+        if (!preg_match('/^[1-9]-[A-Z]{3}-[0-9]{3}$/', $licensePlate)) {
+            throw new Exception('Gebruik de vorm 1-ABC-234.');
+        }
+
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT vehicle_id FROM vehicles WHERE license_plate = :license_plate AND vehicle_id != :vehicle_id');
+        $statement->bindValue(':license_plate', $licensePlate);
+        $statement->bindValue(':vehicle_id', $this->getId());
         $statement->execute();
-        $row = $statement->fetch(PDO::FETCH_ASSOC);
-
-        if ($row === false) {
-            return false;
+        if ($statement->fetch()) {
+            throw new Exception('Deze nummerplaat hoort al bij een ander abonnement.');
         }
 
-        $this->vehicleId = (int) $row['vehicle_id'];
-        $this->licensePlate = (string) $row['license_plate'];
-        $this->vehicleType = (string) $row['vehicle_type'];
-        $this->buildYear = (string) $row['build_year'];
-
-        $this->loadCurrentSubscription();
-
-        return true;
+        $this->licensePlate = $licensePlate;
+        return $this;
     }
 
-    public function getFormValues()
+    public function getVehicleType()
     {
-        return [
-            'licensePlate' => $this->licensePlate,
-            'vehicleType' => $this->vehicleType,
-            'buildYear' => $this->buildYear,
-        ];
+        return $this->vehicleType;
     }
 
-    public function hasActiveCall()
+    public function setVehicleType($vehicleType)
     {
-        $conn = Db::getConnection();
-        $statement = $conn->prepare(
-            "SELECT COUNT(*)
-             FROM calls
-             INNER JOIN subscriptions ON calls.subscription_id = subscriptions.subscription_id
-             WHERE subscriptions.vehicle_id = :vehicle_id
-               AND calls.status IN ('wachten', 'toegewezen', 'onderweg', 'bezig')"
-        );
-        $statement->bindValue(':vehicle_id', $this->vehicleId, PDO::PARAM_INT);
-        $statement->execute();
-
-        $activeCalls = (int) $statement->fetchColumn();
-
-        if ($activeCalls > 0) {
-            return true;
+        if (!array_key_exists($vehicleType, Vehicle::getVehicleTypes())) {
+            throw new Exception('Kies een type voertuig.');
         }
-
-        return false;
+        $this->vehicleType = $vehicleType;
+        return $this;
     }
 
-    public function getBlockReason()
+    public function getBuildYear()
     {
-        if ($this->subscriptionId === null) {
-            return 'Je hebt geen lopend abonnement voor dit voertuig. Verleng eerst je abonnement.';
-        }
-
-        if ($this->vehicleChangedAt !== null) {
-            $changedOn = date('d/m/Y', strtotime($this->vehicleChangedAt));
-            return 'Je wijzigde je voertuig al op ' . $changedOn . '. Opnieuw mogelijk vanaf ' . $this->getNextChangeDate() . '.';
-        }
-
-        if ($this->hasActiveCall()) {
-            return 'Kan niet zolang je oproep loopt. Daarna nog 1 keer mogelijk in deze periode.';
-        }
-
-        return '';
+        return $this->buildYear;
     }
 
-    public function getNextChangeDate()
+    public function setBuildYear($buildYear)
     {
-        if ($this->subscriptionEndDate === null) {
-            return '';
+        $buildYear = trim($buildYear);
+        if (empty($buildYear)) {
+            throw new Exception('Vul het bouwjaar in.');
         }
-
-        // De volgende periode start de dag na de einddatum
-        return date('d/m/Y', strtotime($this->subscriptionEndDate . ' +1 day'));
+        if (!preg_match('/^[0-9]{4}$/', $buildYear) || $buildYear < 1901 || $buildYear > date('Y') + 1) {
+            throw new Exception('Vul een geldig bouwjaar in, bijvoorbeeld 2021.');
+        }
+        $this->buildYear = $buildYear;
+        return $this;
     }
 
-    public function validate()
+    public function update()
     {
-        $errors = [];
-
-        if ($this->licensePlate === '') {
-            $errors['licensePlate'] = 'Vul je nummerplaat in.';
-        } elseif (!preg_match('/^[1-9]-[A-Z]{3}-[0-9]{3}$/', $this->licensePlate)) {
-            $errors['licensePlate'] = 'Gebruik de vorm 1-ABC-234.';
-        } elseif ($this->isLicensePlateTaken()) {
-            $errors['licensePlate'] = 'Deze nummerplaat hoort al bij een ander abonnement.';
-        }
-
-        $vehicleTypes = $this->getVehicleTypes();
-        if (!array_key_exists($this->vehicleType, $vehicleTypes)) {
-            $errors['vehicleType'] = 'Kies een type voertuig.';
-        }
-
-        $highestBuildYear = (int) date('Y') + 1;
-        if ($this->buildYear === '') {
-            $errors['buildYear'] = 'Vul het bouwjaar in.';
-        } elseif (!preg_match('/^[0-9]{4}$/', $this->buildYear)) {
-            $errors['buildYear'] = 'Vul een geldig bouwjaar in, bijvoorbeeld 2021.';
-        } elseif ((int) $this->buildYear < 1901 || (int) $this->buildYear > $highestBuildYear) {
-            $errors['buildYear'] = 'Vul een geldig bouwjaar in, bijvoorbeeld 2021.';
-        }
-
-        return $errors;
-    }
-
-    public function save()
-    {
-        if ($this->vehicleId === null || $this->subscriptionId === null) {
-            return false;
+        $subscription = Vehicle::getCurrentSubscription($this->getId());
+        if (!$subscription) {
+            throw new Exception('Je hebt geen lopend abonnement voor dit voertuig. Verleng eerst je abonnement.');
         }
 
         $conn = Db::getConnection();
 
-        try {
-            $conn->beginTransaction();
-
-            $statement = $conn->prepare(
-                'UPDATE vehicles
-                 SET license_plate = :license_plate, vehicle_type = :vehicle_type, build_year = :build_year
-                 WHERE vehicle_id = :vehicle_id AND customer_id = :customer_id'
-            );
-            $statement->bindValue(':license_plate', $this->licensePlate);
-            $statement->bindValue(':vehicle_type', $this->vehicleType);
-            $statement->bindValue(':build_year', (int) $this->buildYear, PDO::PARAM_INT);
-            $statement->bindValue(':vehicle_id', $this->vehicleId, PDO::PARAM_INT);
-            $statement->bindValue(':customer_id', $this->customerId, PDO::PARAM_INT);
-            $statement->execute();
-
-            // vehicle_changed_at IS NULL: wie 2x tegelijk verstuurt, kan maar 1x wijzigen
-            $statement = $conn->prepare(
-                'UPDATE subscriptions
-                 SET vehicle_changed_at = CURDATE()
-                 WHERE subscription_id = :subscription_id AND vehicle_id = :vehicle_id AND vehicle_changed_at IS NULL'
-            );
-            $statement->bindValue(':subscription_id', $this->subscriptionId, PDO::PARAM_INT);
-            $statement->bindValue(':vehicle_id', $this->vehicleId, PDO::PARAM_INT);
-            $statement->execute();
-
-            if ($statement->rowCount() !== 1) {
-                $conn->rollBack();
-                return false;
-            }
-
-            $conn->commit();
-            $this->vehicleChangedAt = date('Y-m-d');
-            return true;
-        } catch (PDOException $exception) {
-            if ($conn->inTransaction()) {
-                $conn->rollBack();
-            }
-            // Alleen in het serverlog, nooit op het scherm
-            error_log('Vehicle::save: ' . $exception->getMessage());
-            return false;
-        }
-    }
-
-    private function isLicensePlateTaken()
-    {
-        $conn = Db::getConnection();
-        $statement = $conn->prepare(
-            'SELECT COUNT(*)
-             FROM vehicles
-             WHERE license_plate = :license_plate AND vehicle_id <> :vehicle_id'
-        );
-        $statement->bindValue(':license_plate', $this->licensePlate);
-        $statement->bindValue(':vehicle_id', $this->vehicleId, PDO::PARAM_INT);
+        // Eerst noteren dat de klant deze periode zijn voertuig wijzigt.
+        // "vehicle_changed_at IS NULL": wie twee keer tegelijk verstuurt, kan maar één keer wijzigen.
+        $statement = $conn->prepare('UPDATE subscriptions SET vehicle_changed_at = CURDATE() WHERE subscription_id = :subscription_id AND vehicle_id = :vehicle_id AND vehicle_changed_at IS NULL');
+        $statement->bindValue(':subscription_id', $subscription['subscription_id']);
+        $statement->bindValue(':vehicle_id', $this->getId());
         $statement->execute();
 
-        $count = (int) $statement->fetchColumn();
-
-        if ($count > 0) {
-            return true;
+        // rowCount() telt de gewijzigde rijen: 0 betekent dat het al gewijzigd was
+        if ($statement->rowCount() === 0) {
+            throw new Exception('Je hebt je voertuig in deze periode al gewijzigd.');
         }
 
-        return false;
-    }
-
-    private function loadCurrentSubscription()
-    {
-        $conn = Db::getConnection();
-        $statement = $conn->prepare(
-            'SELECT subscription_id, end_date, vehicle_changed_at
-             FROM subscriptions
-             WHERE vehicle_id = :vehicle_id AND start_date <= CURDATE() AND end_date >= CURDATE()
-             ORDER BY start_date DESC
-             LIMIT 1'
-        );
-        $statement->bindValue(':vehicle_id', $this->vehicleId, PDO::PARAM_INT);
-        $statement->execute();
-        $row = $statement->fetch(PDO::FETCH_ASSOC);
-
-        if ($row === false) {
-            $this->subscriptionId = null;
-            $this->subscriptionEndDate = null;
-            $this->vehicleChangedAt = null;
-            return;
-        }
-
-        $this->subscriptionId = (int) $row['subscription_id'];
-        $this->subscriptionEndDate = $row['end_date'];
-        $this->vehicleChangedAt = $row['vehicle_changed_at'];
+        $statement = $conn->prepare('UPDATE vehicles SET license_plate = :license_plate, vehicle_type = :vehicle_type, build_year = :build_year WHERE vehicle_id = :vehicle_id AND customer_id = :customer_id');
+        $statement->bindValue(':license_plate', $this->getLicensePlate());
+        $statement->bindValue(':vehicle_type', $this->getVehicleType());
+        $statement->bindValue(':build_year', $this->getBuildYear());
+        $statement->bindValue(':vehicle_id', $this->getId());
+        $statement->bindValue(':customer_id', $this->getCustomerId());
+        return $statement->execute();
     }
 }

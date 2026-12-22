@@ -67,7 +67,7 @@ $showOffline = $reportState === 'geen-verbinding';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $showOffline ? 'Geen verbinding' : 'Pech melden'; ?> - Roadly</title>
+    <title><?php echo htmlspecialchars($showOffline ? 'Geen verbinding' : 'Pech melden', ENT_QUOTES, 'UTF-8'); ?> - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
