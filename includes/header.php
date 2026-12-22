@@ -5,79 +5,150 @@
 //   $headerTitle = 'Pech melden';            // alleen bij 'sub' en 'main-sub'
 //   $headerBackPage = 'dashboard.php';       // alleen bij 'sub' en 'main-sub'
 //   include __DIR__ . '/../includes/header.php';
-require_once __DIR__ . '/../classes/View/Header.php';
+//
+// Welke balken bovenaan staan (Figma: Appbalk, Topnavigatie, Header publiek):
+//   'public'   homepage: logo en Aanmelden
+//   'login'    aanmeldpagina van pechverhelper en admin: logo en een label
+//   'main'     gewone pagina: appbalk op mobiel en tablet, topnavigatie op desktop, tabbalk onderaan
+//   'sub'      tussenstap: "Terug" en een titel, op elk scherm
+//   'main-sub' pech melden: "Terug" en een titel, op desktop met de topnavigatie erboven
+require_once __DIR__ . '/navigation.php';
 
-$header = new Header(
-    $role ?? '',
-    $headerType ?? '',
-    basename($_SERVER['SCRIPT_NAME'] ?? ''),
-    $headerTitle ?? '',
-    $headerBackPage ?? ''
-);
+// Nepdata: later komen deze gegevens uit de sessie van de aangemelde gebruiker
+$headerLicensePlate = '1-ABC-234';
+$headerHelperName = 'Kevin Claes';
+$headerHelperCode = 'V-0142';
+
+$headerLogoUrl = $rootUrl . '/assets/logo/roadly-logo-kobalt.svg';
+$headerPhoneIconUrl = $rootUrl . '/assets/icons/phone.svg';
+$headerHomeUrl = $rootUrl . '/' . $role . '/' . $homePages[$role];
+// Er is nog geen afmeldpagina: het formulier post voorlopig naar het aanmeldscherm
+$headerLogoutUrl = $rootUrl . '/' . $role . '/aanmelden.php';
+
+if (isset($headerBackPage)) {
+    $headerBackUrl = $rootUrl . '/' . $role . '/' . $headerBackPage;
+}
+
+// Klein label naast het logo in de topnavigatie (de klant heeft er geen)
+$headerRoleLabel = '';
+if ($role === 'admin') {
+    $headerRoleLabel = 'Admin';
+}
+if ($role === 'pechverhelper') {
+    $headerRoleLabel = 'Pechverhelper';
+}
+
+// Het kader rechts in de appbalk: nummerplaat, verhelpercode of rol.
+// Nog niet aangemeld (login): je weet nog niet wie het is, dus toon de rol.
+if ($role === 'klant') {
+    $headerBadge = $headerLicensePlate;
+} elseif ($headerType === 'login' || $role === 'admin') {
+    $headerBadge = $headerRoleLabel;
+} else {
+    $headerBadge = $headerHelperCode;
+}
+
+// Afmelden in de header: alleen voor een aangemelde admin (klant en pechverhelper melden af op hun profiel)
+$headerShowsLogout = $role === 'admin' && $headerType !== 'login';
+
+// Welke sectie van het menu actief is: de pagina zelf, of de sectie waar de subpagina bij hoort
+$headerActiveSection = '';
+foreach ($navigationLinks[$role] as $navSection => $navItem) {
+    if ($navItem[1] === $currentPage) {
+        $headerActiveSection = $navSection;
+    }
+}
+if ($headerActiveSection === '' && isset($subpages[$role][$currentPage])) {
+    $headerActiveSection = $subpages[$role][$currentPage];
+}
+
+// De links van het menu, klaar voor de HTML
+$headerLinks = [];
+foreach ($navigationLinks[$role] as $navSection => $navItem) {
+    $navLabel = $navItem[0];
+    $navPage = $navItem[1];
+    $navIcon = $navItem[2];
+
+    $navShortLabel = $navLabel;
+    if (isset($shortLabels[$navLabel])) {
+        $navShortLabel = $shortLabels[$navLabel];
+    }
+
+    $headerLinks[] = [
+        'label' => $navLabel,
+        'shortLabel' => $navShortLabel,
+        'url' => $rootUrl . '/' . $role . '/' . $navPage,
+        // De SVG komt inline in de HTML, niet via <img>: alleen zo neemt het icoon
+        // de tekstkleur van de link over (blauw als actief, grijs als niet actief)
+        'icon' => file_get_contents(__DIR__ . '/../assets/icons/nav-' . $navIcon . '.svg'),
+        'isActive' => $navSection === $headerActiveSection,
+        'isCurrentPage' => $navPage === $currentPage,
+    ];
+}
 ?>
 <a class="skip-link" href="#main">Naar de inhoud</a>
 
 <header class="site-header">
-    <?php if ($header->showsPublicBar()): ?>
+    <?php if ($headerType === 'public'): ?>
         <div class="app-bar app-bar--public">
             <div class="app-bar__inner">
-                <a class="app-bar__logo-link" href="<?php echo htmlspecialchars($header->getPublicHomeUrl(), ENT_QUOTES, 'UTF-8'); ?>">
-                    <img class="app-bar__logo" src="<?php echo htmlspecialchars($header->getLogoUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly home" width="113" height="32">
+                <a class="app-bar__logo-link" href="<?php echo htmlspecialchars($rootUrl . '/klant/index.php', ENT_QUOTES, 'UTF-8'); ?>">
+                    <img class="app-bar__logo" src="<?php echo htmlspecialchars($headerLogoUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly home" width="113" height="32">
                 </a>
-                <a class="header-link" href="<?php echo htmlspecialchars($header->getLoginUrl(), ENT_QUOTES, 'UTF-8'); ?>">Aanmelden</a>
+                <a class="header-link" href="<?php echo htmlspecialchars($rootUrl . '/klant/aanmelden.php', ENT_QUOTES, 'UTF-8'); ?>">Aanmelden</a>
             </div>
         </div>
     <?php endif; ?>
 
-    <?php if ($header->showsMainBar()): ?>
-        <div class="app-bar<?php echo $header->mainBarIsMobileOnly() ? ' app-bar--mobile-only' : ''; ?>">
+    <?php if ($headerType === 'login' || $headerType === 'main'): ?>
+        <div class="app-bar<?php echo $headerType === 'main' ? ' app-bar--mobile-only' : ''; ?>">
             <div class="app-bar__inner">
-                <?php if ($header->mainBarIsMobileOnly()): ?>
-                    <a class="app-bar__logo-link" href="<?php echo htmlspecialchars($header->getHomeUrl(), ENT_QUOTES, 'UTF-8'); ?>">
-                        <img class="app-bar__logo" src="<?php echo htmlspecialchars($header->getLogoUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly home" width="113" height="32">
+                <?php if ($headerType === 'main'): ?>
+                    <a class="app-bar__logo-link" href="<?php echo htmlspecialchars($headerHomeUrl, ENT_QUOTES, 'UTF-8'); ?>">
+                        <img class="app-bar__logo" src="<?php echo htmlspecialchars($headerLogoUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly home" width="113" height="32">
                     </a>
                 <?php else: ?>
-                    <img class="app-bar__logo" src="<?php echo htmlspecialchars($header->getLogoUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly" width="113" height="32">
+                    <img class="app-bar__logo" src="<?php echo htmlspecialchars($headerLogoUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly" width="113" height="32">
                 <?php endif; ?>
 
                 <div class="app-bar__end">
-                    <?php if ($header->isCustomer()): ?>
-                        <a class="header-link" href="<?php echo htmlspecialchars($header->getPhoneLink(), ENT_QUOTES, 'UTF-8'); ?>">
-                            <img src="<?php echo htmlspecialchars($header->getPhoneIconUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="" width="20" height="20">
+                    <?php if ($role === 'klant'): ?>
+                        <a class="header-link" href="<?php echo htmlspecialchars($roadlyTelLink, ENT_QUOTES, 'UTF-8'); ?>">
+                            <img src="<?php echo htmlspecialchars($headerPhoneIconUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="" width="20" height="20">
                             Bel Roadly
                         </a>
-                        <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($header->getBadge(), ENT_QUOTES, 'UTF-8'); ?></p>
+                        <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
                     <?php else: ?>
-                        <?php if ($header->showsLogout()): ?>
+                        <?php if ($headerShowsLogout): ?>
                             <?php include __DIR__ . "/logout-form.php"; ?>
                         <?php endif; ?>
-                        <p class="header-badge"><?php echo htmlspecialchars($header->getBadge(), ENT_QUOTES, 'UTF-8'); ?></p>
+                        <p class="header-badge"><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
                     <?php endif; ?>
                 </div>
             </div>
         </div>
     <?php endif; ?>
 
-    <?php if ($header->showsTopNav()): ?>
+    <?php if ($headerType === 'main' || $headerType === 'main-sub'): ?>
         <div class="top-nav">
             <div class="top-nav__inner">
                 <div class="top-nav__brand">
-                    <a class="app-bar__logo-link" href="<?php echo htmlspecialchars($header->getHomeUrl(), ENT_QUOTES, 'UTF-8'); ?>">
-                        <img class="top-nav__logo" src="<?php echo htmlspecialchars($header->getLogoUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly home" width="113" height="32">
+                    <a class="app-bar__logo-link" href="<?php echo htmlspecialchars($headerHomeUrl, ENT_QUOTES, 'UTF-8'); ?>">
+                        <img class="top-nav__logo" src="<?php echo htmlspecialchars($headerLogoUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="Roadly home" width="113" height="32">
                     </a>
-                    <?php if ($header->getRoleLabel() !== ''): ?>
-                        <span class="top-nav__role"><?php echo htmlspecialchars($header->getRoleLabel(), ENT_QUOTES, 'UTF-8'); ?></span>
+                    <?php if ($headerRoleLabel !== ''): ?>
+                        <span class="top-nav__role"><?php echo htmlspecialchars($headerRoleLabel, ENT_QUOTES, 'UTF-8'); ?></span>
                     <?php endif; ?>
                 </div>
 
                 <nav class="top-nav__menu" aria-label="Hoofdmenu">
                     <ul class="top-nav__list">
-                        <?php foreach ($header->getLinks() as $link): ?>
+                        <?php foreach ($headerLinks as $navLink): ?>
                             <li>
-                                <a class="top-nav__link<?php echo $link['isActive'] ? ' top-nav__link--active' : ''; ?>"
-                                   href="<?php echo htmlspecialchars($link['url'], ENT_QUOTES, 'UTF-8'); ?>"
-                                   <?php if ($link['isCurrentPage']): ?>aria-current="page"<?php elseif ($link['isActive']): ?>aria-current="true"<?php endif; ?>>
-                                    <?php echo htmlspecialchars($link['label'], ENT_QUOTES, 'UTF-8'); ?>
+                                <a class="top-nav__link<?php echo $navLink['isActive'] ? ' top-nav__link--active' : ''; ?>"
+                                   href="<?php echo htmlspecialchars($navLink['url'], ENT_QUOTES, 'UTF-8'); ?>"
+                                   <?php if ($navLink['isCurrentPage']): ?>aria-current="page"<?php elseif ($navLink['isActive']): ?>aria-current="true"<?php endif; ?>>
+                                    <?php echo htmlspecialchars($navLink['label'], ENT_QUOTES, 'UTF-8'); ?>
                                 </a>
                             </li>
                         <?php endforeach; ?>
@@ -85,15 +156,15 @@ $header = new Header(
                 </nav>
 
                 <div class="top-nav__end">
-                    <?php if ($header->isCustomer()): ?>
-                        <a class="header-link" href="<?php echo htmlspecialchars($header->getPhoneLink(), ENT_QUOTES, 'UTF-8'); ?>">
-                            <img src="<?php echo htmlspecialchars($header->getPhoneIconUrl(), ENT_QUOTES, 'UTF-8'); ?>" alt="" width="20" height="20">
+                    <?php if ($role === 'klant'): ?>
+                        <a class="header-link" href="<?php echo htmlspecialchars($roadlyTelLink, ENT_QUOTES, 'UTF-8'); ?>">
+                            <img src="<?php echo htmlspecialchars($headerPhoneIconUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="" width="20" height="20">
                             Bel Roadly
                         </a>
-                        <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($header->getBadge(), ENT_QUOTES, 'UTF-8'); ?></p>
-                    <?php elseif ($header->isHelper()): ?>
-                        <p class="top-nav__user"><?php echo htmlspecialchars($header->getHelperLabel(), ENT_QUOTES, 'UTF-8'); ?></p>
-                    <?php elseif ($header->showsLogout()): ?>
+                        <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php elseif ($role === 'pechverhelper'): ?>
+                        <p class="top-nav__user"><?php echo htmlspecialchars($headerHelperName . ' · ' . $headerHelperCode, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php elseif ($headerShowsLogout): ?>
                         <?php include __DIR__ . "/logout-form.php"; ?>
                     <?php endif; ?>
                 </div>
@@ -101,22 +172,22 @@ $header = new Header(
         </div>
     <?php endif; ?>
 
-    <?php if ($header->showsTabBar()): ?>
+    <?php if ($headerType === 'main'): ?>
         <!-- Tabbalk: staat in de HTML bij de header, maar de CSS zet hem vast onderaan het scherm -->
         <nav class="tab-bar" aria-label="Hoofdmenu">
             <ul class="tab-bar__list">
-                <?php foreach ($header->getLinks() as $link): ?>
+                <?php foreach ($headerLinks as $navLink): ?>
                     <li class="tab-bar__item">
-                        <a class="tab-bar__link<?php echo $link['isActive'] ? ' tab-bar__link--active' : ''; ?>"
-                           href="<?php echo htmlspecialchars($link['url'], ENT_QUOTES, 'UTF-8'); ?>"
-                           <?php if ($link['isCurrentPage']): ?>aria-current="page"<?php elseif ($link['isActive']): ?>aria-current="true"<?php endif; ?>>
-                            <?php echo $link['icon']; // Niet escapen: SVG-code uit onze eigen map assets/icons, geen invoer van een gebruiker ?>
-                            <?php if ($link['shortLabel'] !== $link['label']): ?>
+                        <a class="tab-bar__link<?php echo $navLink['isActive'] ? ' tab-bar__link--active' : ''; ?>"
+                           href="<?php echo htmlspecialchars($navLink['url'], ENT_QUOTES, 'UTF-8'); ?>"
+                           <?php if ($navLink['isCurrentPage']): ?>aria-current="page"<?php elseif ($navLink['isActive']): ?>aria-current="true"<?php endif; ?>>
+                            <?php echo $navLink['icon']; // Niet escapen: SVG-code uit onze eigen map assets/icons, geen invoer van een gebruiker ?>
+                            <?php if ($navLink['shortLabel'] !== $navLink['label']): ?>
                                 <!-- Kort label op het scherm, het volledige label voor schermlezers -->
-                                <span class="tab-bar__label" aria-hidden="true"><?php echo htmlspecialchars($link['shortLabel'], ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span class="visually-hidden"><?php echo htmlspecialchars($link['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="tab-bar__label" aria-hidden="true"><?php echo htmlspecialchars($navLink['shortLabel'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="visually-hidden"><?php echo htmlspecialchars($navLink['label'], ENT_QUOTES, 'UTF-8'); ?></span>
                             <?php else: ?>
-                                <span class="tab-bar__label"><?php echo htmlspecialchars($link['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="tab-bar__label"><?php echo htmlspecialchars($navLink['label'], ENT_QUOTES, 'UTF-8'); ?></span>
                             <?php endif; ?>
                         </a>
                     </li>
@@ -125,11 +196,11 @@ $header = new Header(
         </nav>
     <?php endif; ?>
 
-    <?php if ($header->showsSubBar()): ?>
+    <?php if ($headerType === 'sub' || $headerType === 'main-sub'): ?>
         <div class="sub-bar">
             <div class="sub-bar__inner">
-                <a class="header-link" href="<?php echo htmlspecialchars($header->getBackUrl(), ENT_QUOTES, 'UTF-8'); ?>">Terug</a>
-                <p class="sub-bar__title"><?php echo htmlspecialchars($header->getTitle(), ENT_QUOTES, 'UTF-8'); ?></p>
+                <a class="header-link" href="<?php echo htmlspecialchars($headerBackUrl, ENT_QUOTES, 'UTF-8'); ?>">Terug</a>
+                <p class="sub-bar__title"><?php echo htmlspecialchars($headerTitle, ENT_QUOTES, 'UTF-8'); ?></p>
             </div>
         </div>
     <?php endif; ?>

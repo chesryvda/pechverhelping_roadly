@@ -2,7 +2,7 @@
 // Gedeelde privacypagina (K13) voor klant, pechverhelper en admin.
 // Gebruik in klant/privacy.php, pechverhelper/privacy.php of admin/privacy.php:
 //   $role = 'klant';                         // of 'pechverhelper' of 'admin'
-//   $headerBackPage = 'dashboard.php';       // waar "Terug" naartoe gaat (klant: Navigation::getCustomerBackPage())
+//   $headerBackPage = 'dashboard.php';       // waar "Terug" naartoe gaat (klant: uit $customerBackPages in includes/navigation.php)
 //   include __DIR__ . '/../includes/privacy-page.php';
 
 // Kop van deze pagina: tussenstap: Terug en een titel
@@ -55,7 +55,7 @@ $headerTitle = 'Privacy';
                 <p>Je mag je gegevens inkijken, laten verbeteren of laten wissen. Mail daarvoor naar privacy@roadly.be. Ben je niet tevreden, dan kun je klacht indienen bij de Gegevensbeschermingsautoriteit.</p>
             </section>
 
-            <a class="button button--secondary klant-privacy__button" href="<?php echo htmlspecialchars($header->getBackUrl(), ENT_QUOTES, 'UTF-8'); ?>">Terug</a>
+            <a class="button button--secondary klant-privacy__button" href="<?php echo htmlspecialchars($headerBackUrl, ENT_QUOTES, 'UTF-8'); ?>">Terug</a>
         </article>
     </main>
 
