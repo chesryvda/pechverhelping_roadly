@@ -7,6 +7,7 @@ $role = 'klant';
 $headerType = 'main';
 
 use Roadly\Models\Customer;
+use Roadly\Format;
 
 // Tijdelijk: later uit de sessie na het aanmelden (G-01)
 $customerId = 1;
@@ -42,7 +43,7 @@ if ($error === '') {
     // Gewoon bezoek of net opgeslagen: toon wat in de database staat
     $customer = Customer::getById($customerId);
     // In de database staat 1999-07-13, op de pagina 13/07/1999
-    $customer['birth_date'] = date('d/m/Y', strtotime($customer['birth_date']));
+    $customer['birth_date'] = Format::date($customer['birth_date']);
 } else {
     // Fout: toon wat de klant ingevuld had, zodat hij niet alles opnieuw moet typen.
     // De namen in het formulier zijn dezelfde als de kolommen in de database.
