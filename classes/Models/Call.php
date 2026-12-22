@@ -1,15 +1,51 @@
 <?php
 namespace Roadly\Models;
 
-// Een pechoproep. Voorlopig alleen de labels en opmaak, op één plek voor alle pagina's.
-// De queries komen erbij zodra de pagina's echte oproepen uit de database tonen.
+use Roadly\Db;
+use PDO;
+use Exception;
+
+// Eén pechoproep (tabel calls), met de labels en de opmaak op één plek voor alle pagina's.
+// Dit is de basis uit issue #42. Een oproep maken, toewijzen, aanvaarden of afsluiten
+// komt erbij in de issues van de klant (KB2, KB4, KB5), de pechverhelper (PV3–PV5) en de admin (AD1, AD2).
 class Call
 {
+    private $id;
+    private $subscriptionId;
+    private $helperId;
+    private $status;
+    private $licensePlate;
+    private $breakdownType;
+    private $description;
+    private $contactPhone;
+    private $latitude;
+    private $longitude;
+    private $street;
+    private $postalCode;
+    private $city;
+    private $locationDetail;
+    private $extraFee;
+    private $problem;
+    private $garage;
+    private $acceptedAt;
+    private $arrivedAt;
+    private $closedAt;
+
+    // Haalt één oproep op als rij uit de database (sleutels = kolomnamen), of false
+    public static function getById($callId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM calls WHERE call_id = :call_id');
+        $statement->bindValue(':call_id', $callId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
     // Status zoals calls.status in database/schema.sql => tekst op de badge.
     // De code is ook de CSS-klasse van de badge (badge--onderweg).
-    public static function getStatusLabel($status)
+    public static function getStatuses()
     {
-        $labels = [
+        return [
             'wachten' => 'Wachten op hulp',
             'toegewezen' => 'Toegewezen',
             'onderweg' => 'Onderweg',
@@ -18,24 +54,298 @@ class Call
             'garage' => 'Doorverwezen naar garage',
             'geannuleerd' => 'Geannuleerd',
         ];
-        return $labels[$status];
+    }
+
+    public static function getStatusLabel($status)
+    {
+        $statuses = Call::getStatuses();
+        return $statuses[$status];
     }
 
     // Soort pech zoals calls.breakdown_type in database/schema.sql => tekst op het scherm
-    public static function getBreakdownTypeLabel($breakdownType)
+    public static function getBreakdownTypes()
     {
-        $labels = [
+        return [
             'battery' => 'Batterij leeg',
             'tyre' => 'Lekke band',
             'engine' => 'Motorpanne',
             'other' => 'Iets anders',
         ];
-        return $labels[$breakdownType];
+    }
+
+    public static function getBreakdownTypeLabel($breakdownType)
+    {
+        $breakdownTypes = Call::getBreakdownTypes();
+        return $breakdownTypes[$breakdownType];
     }
 
     // 4.2 wordt "4,2 km"
     public static function formatDistance($distanceKm)
     {
         return number_format($distanceKm, 1, ',', '') . ' km';
+    }
+
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    public function setId($id)
+    {
+        $this->id = $id;
+        return $this;
+    }
+
+    // Het abonnement waarmee de oproep gedaan wordt (vast via het gekozen voertuig)
+    public function getSubscriptionId()
+    {
+        return $this->subscriptionId;
+    }
+
+    public function setSubscriptionId($subscriptionId)
+    {
+        if (empty($subscriptionId)) {
+            throw new Exception('Kies een voertuig met een geldig abonnement.');
+        }
+        $this->subscriptionId = $subscriptionId;
+        return $this;
+    }
+
+    // De pechverhelper die de oproep aanvaardde, of null
+    public function getHelperId()
+    {
+        return $this->helperId;
+    }
+
+    public function setHelperId($helperId)
+    {
+        $this->helperId = $helperId;
+        return $this;
+    }
+
+    // Een code uit getStatuses(), bv. 'wachten'
+    public function getStatus()
+    {
+        return $this->status;
+    }
+
+    public function setStatus($status)
+    {
+        if (!array_key_exists($status, Call::getStatuses())) {
+            throw new Exception('Onbekende status voor een oproep.');
+        }
+        $this->status = $status;
+        return $this;
+    }
+
+    // Nummerplaat op het moment van de oproep
+    public function getLicensePlate()
+    {
+        return $this->licensePlate;
+    }
+
+    public function setLicensePlate($licensePlate)
+    {
+        if (empty($licensePlate)) {
+            throw new Exception('De oproep heeft een nummerplaat nodig.');
+        }
+        $this->licensePlate = $licensePlate;
+        return $this;
+    }
+
+    // Een code uit getBreakdownTypes(), bv. 'battery'
+    public function getBreakdownType()
+    {
+        return $this->breakdownType;
+    }
+
+    public function setBreakdownType($breakdownType)
+    {
+        if (!array_key_exists($breakdownType, Call::getBreakdownTypes())) {
+            throw new Exception('Kies wat er aan de hand is.');
+        }
+        $this->breakdownType = $breakdownType;
+        return $this;
+    }
+
+    // Korte beschrijving van het probleem (optioneel)
+    public function getDescription()
+    {
+        return $this->description;
+    }
+
+    public function setDescription($description)
+    {
+        $this->description = $description;
+        return $this;
+    }
+
+    // Telefoon voor deze oproep (standaard die van de klant, aan te passen)
+    public function getContactPhone()
+    {
+        return $this->contactPhone;
+    }
+
+    public function setContactPhone($contactPhone)
+    {
+        if (empty($contactPhone)) {
+            throw new Exception('Vul een telefoonnummer in waarop we je kunnen bereiken.');
+        }
+        $this->contactPhone = $contactPhone;
+        return $this;
+    }
+
+    // Locatie van de klant
+    public function getLatitude()
+    {
+        return $this->latitude;
+    }
+
+    public function setLatitude($latitude)
+    {
+        if (!is_numeric($latitude)) {
+            throw new Exception('Zonder locatie kan je geen oproep doen.');
+        }
+        $this->latitude = $latitude;
+        return $this;
+    }
+
+    public function getLongitude()
+    {
+        return $this->longitude;
+    }
+
+    public function setLongitude($longitude)
+    {
+        if (!is_numeric($longitude)) {
+            throw new Exception('Zonder locatie kan je geen oproep doen.');
+        }
+        $this->longitude = $longitude;
+        return $this;
+    }
+
+    // Bv. E17 richting Antwerpen (optioneel)
+    public function getStreet()
+    {
+        return $this->street;
+    }
+
+    public function setStreet($street)
+    {
+        $this->street = $street;
+        return $this;
+    }
+
+    public function getPostalCode()
+    {
+        return $this->postalCode;
+    }
+
+    public function setPostalCode($postalCode)
+    {
+        if (empty($postalCode)) {
+            throw new Exception('De postcode van je locatie ontbreekt.');
+        }
+        $this->postalCode = $postalCode;
+        return $this;
+    }
+
+    public function getCity()
+    {
+        return $this->city;
+    }
+
+    public function setCity($city)
+    {
+        if (empty($city)) {
+            throw new Exception('De gemeente van je locatie ontbreekt.');
+        }
+        $this->city = $city;
+        return $this;
+    }
+
+    // Kilometerpaal of straat (optioneel)
+    public function getLocationDetail()
+    {
+        return $this->locationDetail;
+    }
+
+    public function setLocationDetail($locationDetail)
+    {
+        $this->locationDetail = $locationDetail;
+        return $this;
+    }
+
+    // Prijs van een extra oproep zonder btw (Price::getExtraCallPrice()), of 0
+    public function getExtraFee()
+    {
+        return $this->extraFee;
+    }
+
+    public function setExtraFee($extraFee)
+    {
+        if ($extraFee < 0) {
+            throw new Exception('De prijs van een extra oproep kan niet negatief zijn.');
+        }
+        $this->extraFee = $extraFee;
+        return $this;
+    }
+
+    // Wat het probleem was, bij het afsluiten
+    public function getProblem()
+    {
+        return $this->problem;
+    }
+
+    public function setProblem($problem)
+    {
+        $this->problem = $problem;
+        return $this;
+    }
+
+    // Naam van de garage, alleen bij status 'garage'
+    public function getGarage()
+    {
+        return $this->garage;
+    }
+
+    public function setGarage($garage)
+    {
+        $this->garage = $garage;
+        return $this;
+    }
+
+    // Datum en uur: aanvaard (onderweg), aangekomen (bezig) en afgesloten
+    public function getAcceptedAt()
+    {
+        return $this->acceptedAt;
+    }
+
+    public function setAcceptedAt($acceptedAt)
+    {
+        $this->acceptedAt = $acceptedAt;
+        return $this;
+    }
+
+    public function getArrivedAt()
+    {
+        return $this->arrivedAt;
+    }
+
+    public function setArrivedAt($arrivedAt)
+    {
+        $this->arrivedAt = $arrivedAt;
+        return $this;
+    }
+
+    public function getClosedAt()
+    {
+        return $this->closedAt;
+    }
+
+    public function setClosedAt($closedAt)
+    {
+        $this->closedAt = $closedAt;
+        return $this;
     }
 }
