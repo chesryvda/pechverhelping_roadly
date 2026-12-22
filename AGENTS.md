@@ -26,6 +26,7 @@ We schrijven OOP zoals we het in de les gezien hebben: eenvoudig, en in elke kla
 ### Waar staat wat?
 - `classes/` is de namespace `Roadly` (zie "Namespaces en Composer").
 - `classes/Db.php`: de databaseverbinding `Roadly\Db` (`Db::getConnection()`). Die blijft zoals ze is.
+- `classes/Format.php` en `classes/Price.php`: elke datum en elk bedrag op het scherm via `Format` (`Format::date()`, `Format::dateTime()`, `Format::money()`), elke vaste prijs via `Price` (`Price::withVat(Price::getSubscriptionPrice())`). Typ nooit zelf een prijs of een datumformaat in een pagina.
 - `classes/Models/`: één klasse per ding uit de database, met namespace `Roadly\Models`: `Customer.php`, `Vehicle.php`, `Helper.php`, `Call.php`… Alleen hier staan queries.
 - `includes/`: stukken HTML die op meerdere pagina's terugkomen (header, footer, navigatie). Dat zijn gewone includes zonder klasse. Een pagina zet een paar variabelen (`$role`, `$headerType`…) en de include toont met `if` de juiste versie.
 - De pagina (bv. `klant/voertuig-wijzigen.php`): bovenaan de PHP die de klasse gebruikt, daaronder de HTML.
@@ -217,7 +218,7 @@ $vehicles = Vehicle::getByCustomerId($customerId);
 | btw-bedrag | niet opslaan, berekenen uit de prijs zonder btw |
 | telefoonnummer | `VARCHAR` in de vorm `+32478123456` (geen getal, anders verdwijnt de 0) |
 
-Datums (dd/mm/jjjj) en bedragen (€ met vaste spatie) maak je op in één hulpmethode, niet op elke pagina.
+Datums (dd/mm/jjjj) en bedragen (€ met vaste spatie) maak je op met `Format`, niet op elke pagina. Bedragen staan in euro zonder btw, zoals in de databank (`DECIMAL(10,2)`); de btw reken je uit met `Price`.
 
 ### Statussen
 - Een status in de database is een korte, vaste code, gelijk aan de badge-klasse: `onderweg`, `opgelost`, `garage`, `geannuleerd`…
@@ -261,6 +262,31 @@ Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveilig
 - **Geen OOP:** logica in losse functies of losse code terwijl die in een klasse hoort.
 - **Te ingewikkelde OOP:** iets uit "Niet gebruiken" onder "OOP zoals in de les".
 - **Spaghetticode:** logica, database en HTML door elkaar. Splits duidelijk op in klassen, elk met één verantwoordelijkheid.
+
+## Wie beheert welk bestand
+Elk bestand heeft één eigenaar: een groep issues uit de featurelijst. Werk alleen in de bestanden van je eigen issues, dan botsen we niet. Wie welke groep doet, staat in de featurelijst.
+
+| Bestanden | Eigenaar |
+|---|---|
+| Gedeeld: `bootstrap.php`, `classes/Db.php`, `classes/Format.php`, `classes/Price.php`, `includes/`, `css/main.css`, `css/base/`, `css/components/*.css`, `database/`, `settings/`, `composer.json`, `vendor/`, `Dockerfile`, `docker/`, `AGENTS.md`, `README.md` | Algemeen (ALG1–ALG5) |
+| Aanmelden en wachtwoorden: `*/aanmelden.php`, `*/wachtwoord-vergeten.php`, `*/nieuw-wachtwoord.php`, `klant/wachtwoord-wijzigen.php`, en `*/fout.php`, `*/privacy.php`, `klant/index.php` | Algemeen (ALG1–ALG5) |
+| `admin/` en `css/components/admin/` | Admin (AD1–AD5) |
+| `pechverhelper/` (behalve aanmelden en wachtwoorden) en `css/components/pechverhelper/` | Pechverhelper (PV1–PV5) |
+| `klant/registratie-*.php`, `account-aangemaakt.php`, `abonnement.php`, `voertuig-wijzigen.php`, `profiel.php` en hun CSS | Klant A (KA1–KA5) |
+| `klant/dashboard.php`, `pech-melden.php`, `pech-bevestiging.php`, `oproepen.php`, hun CSS en `js/kaart.js` | Klant B (KB1–KB5) |
+
+| Klasse | Eigenaar | Wie gebruikt ze ook |
+|---|---|---|
+| `Customer`, `Vehicle`, `Subscription`, `Invoice` | Klant A (een factuur maken, T-07, zit in KA2) | Klant B, Pechverhelper (factuur extra oproep), Admin |
+| `Call` | Klant B (KB2 maakt een oproep) | Pechverhelper (toewijzen, aanvaarden, afsluiten), Admin |
+| `Helper` | Pechverhelper | Admin (toevoegen, deactiveren) |
+| `Admin` (komt in ALG2) | Algemeen | – |
+
+Afspraken:
+- Heb je een methode nodig in een klasse van iemand anders? Voeg ze onderaan de klasse toe, verander geen bestaande methode, en zeg het in je pull request. Moet een bestaande methode anders, vraag het dan aan de eigenaar.
+- Een nieuw CSS-bestand voeg je toe met één regel `@import` in `css/main.css`, onderaan het blok van je rol.
+- `database/schema.sql` en `seed.sql` pas je alleen aan na overleg met het team. Daarna importeert iedereen eerst `schema.sql` en dan `seed.sql` opnieuw.
+- Na elke merge in `main`: `git pull origin main` in je eigen branch, zodat je met de nieuwste versie werkt.
 
 ## Eerst een issue
 - Begin nooit met coderen zonder issuenummer. Geeft de student er geen, vraag er dan naar. Bestaat er nog geen issue, vraag de student om er een aan te maken op GitHub met de issue-template. Maak zelf geen issues aan.
