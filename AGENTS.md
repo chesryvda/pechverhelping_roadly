@@ -274,6 +274,7 @@ Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveilig
 
 ## Pull requests
 - Commit nooit rechtstreeks op `main`. Werk op de branch van het issue.
+- Een branch heet `<github-naam>/issue<nummer>`, bv. `chesryvda/issue39`. Maak hem vanaf een bijgewerkte `main` (`git switch main`, `git pull`, `git switch -c <github-naam>/issue<nummer>`).
 - Breng een branch in `main` via een pull request, niet via een lokale merge.
 - Zet `Closes #N` in de beschrijving van de pull request.
 - Een teamgenoot reviewt de pull request (Approve of Comment) voordat hij gemerged wordt.
