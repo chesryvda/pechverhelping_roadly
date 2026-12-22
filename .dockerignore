@@ -1,0 +1,7 @@
+# Niet meenemen naar Railway (de Docker-image)
+.git
+.github
+.env
+settings/settings.php
+.DS_Store
+.vscode
