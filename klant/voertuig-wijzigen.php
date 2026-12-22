@@ -21,23 +21,20 @@ $successMessage = '';
 $nextChangeDate = '';
 
 try {
-    // Welke auto: bij versturen uit het formulier, anders uit de URL, en zonder id de eerste auto van de klant
+    // Welke auto: bij versturen uit het formulier, anders uit de URL (zonder id: de eerste auto van de klant)
+    $requestedVehicleId = null;
     if (!empty($_POST)) {
-        $vehicle = Vehicle::getById($_POST['vehicle_id'], $customerId);
+        $requestedVehicleId = $_POST['vehicle_id'];
     } elseif (isset($_GET['vehicle_id'])) {
-        $vehicle = Vehicle::getById($_GET['vehicle_id'], $customerId);
-    } else {
-        $vehicle = Vehicle::getFirstByCustomerId($customerId);
+        $requestedVehicleId = $_GET['vehicle_id'];
     }
 
+    $vehicle = Vehicle::getForCustomer($requestedVehicleId, $customerId);
     if (!$vehicle) {
         throw new Exception('Dit voertuig werd niet gevonden.');
     }
 
-    $subscription = Vehicle::getCurrentSubscription($vehicle['vehicle_id']);
-    if ($subscription) {
-        $nextChangeDate = Vehicle::getNextChangeDate($subscription['end_date']);
-    }
+    $nextChangeDate = Vehicle::getNextChangeDate($vehicle['vehicle_id']);
 
     // Net opgeslagen: de melding één keer tonen en meteen uit de sessie halen
     if (empty($_POST) && isset($_SESSION['vehicle_saved']) && $_SESSION['vehicle_saved'] == $vehicle['vehicle_id']) {
@@ -55,7 +52,6 @@ try {
         $updatedVehicle = new Vehicle();
         $updatedVehicle->setId($vehicle['vehicle_id']);
         $updatedVehicle->setCustomerId($customerId);
-        $updatedVehicle->setSubscriptionId($subscription['subscription_id']);
         $updatedVehicle->setLicensePlate($_POST['license_plate']);
         $updatedVehicle->setVehicleType($_POST['vehicle_type']);
         $updatedVehicle->setBuildYear($_POST['build_year']);

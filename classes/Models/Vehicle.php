@@ -5,7 +5,6 @@ class Vehicle
 {
     private $id;
     private $customerId;
-    private $subscriptionId;
     private $licensePlate;
     private $vehicleType;
     private $buildYear;
@@ -29,6 +28,16 @@ class Vehicle
         $statement->bindValue(':customer_id', $customerId);
         $statement->execute();
         return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Kiest welk voertuig de klant wil wijzigen: het gevraagde voertuig ($vehicleId),
+    // of zijn eerste voertuig als er geen gevraagd is (null). Geeft de rij terug, of false.
+    public static function getForCustomer($vehicleId, $customerId)
+    {
+        if ($vehicleId === null) {
+            return Vehicle::getFirstByCustomerId($customerId);
+        }
+        return Vehicle::getById($vehicleId, $customerId);
     }
 
     // Haalt het abonnement op dat vandaag loopt voor dit voertuig, of false
@@ -62,7 +71,7 @@ class Vehicle
 
         if ($subscription['vehicle_changed_at'] !== null) {
             $changedOn = date('d/m/Y', strtotime($subscription['vehicle_changed_at']));
-            return 'Je wijzigde je voertuig al op ' . $changedOn . '. Opnieuw mogelijk vanaf ' . Vehicle::getNextChangeDate($subscription['end_date']) . '.';
+            return 'Je wijzigde je voertuig al op ' . $changedOn . '. Opnieuw mogelijk vanaf ' . Vehicle::getNextChangeDate($vehicleId) . '.';
         }
 
         if (Vehicle::hasActiveCall($vehicleId)) {
@@ -72,10 +81,15 @@ class Vehicle
         return '';
     }
 
-    // De volgende periode start de dag na de einddatum van het abonnement (dd/mm/jjjj)
-    public static function getNextChangeDate($endDate)
+    // Vanaf wanneer de klant dit voertuig opnieuw mag wijzigen (dd/mm/jjjj), of '' zonder lopend abonnement.
+    // De volgende periode start de dag na de einddatum van het abonnement.
+    public static function getNextChangeDate($vehicleId)
     {
-        return date('d/m/Y', strtotime($endDate . ' +1 day'));
+        $subscription = Vehicle::getCurrentSubscription($vehicleId);
+        if (!$subscription) {
+            return '';
+        }
+        return date('d/m/Y', strtotime($subscription['end_date'] . ' +1 day'));
     }
 
     // De codes zoals in de database, met het label voor op het scherm
@@ -108,17 +122,6 @@ class Vehicle
     public function setCustomerId($customerId)
     {
         $this->customerId = $customerId;
-        return $this;
-    }
-
-    public function getSubscriptionId()
-    {
-        return $this->subscriptionId;
-    }
-
-    public function setSubscriptionId($subscriptionId)
-    {
-        $this->subscriptionId = $subscriptionId;
         return $this;
     }
 
@@ -191,12 +194,17 @@ class Vehicle
 
     public function update()
     {
+        $subscription = Vehicle::getCurrentSubscription($this->getId());
+        if (!$subscription) {
+            throw new Exception('Je hebt geen lopend abonnement voor dit voertuig. Verleng eerst je abonnement.');
+        }
+
         $conn = Db::getConnection();
 
         // Eerst noteren dat de klant deze periode zijn voertuig wijzigt.
         // "vehicle_changed_at IS NULL": wie twee keer tegelijk verstuurt, kan maar één keer wijzigen.
         $statement = $conn->prepare('UPDATE subscriptions SET vehicle_changed_at = CURDATE() WHERE subscription_id = :subscription_id AND vehicle_id = :vehicle_id AND vehicle_changed_at IS NULL');
-        $statement->bindValue(':subscription_id', $this->getSubscriptionId());
+        $statement->bindValue(':subscription_id', $subscription['subscription_id']);
         $statement->bindValue(':vehicle_id', $this->getId());
         $statement->execute();
 
