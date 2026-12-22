@@ -23,4 +23,10 @@ class Format
     {
         return "€\u{00A0}" . number_format($amount, 2, ',', '.');
     }
+
+    // 242 wordt "€ 242", zonder centen (bv. in een titel)
+    public static function moneyWithoutCents($amount)
+    {
+        return "€\u{00A0}" . number_format($amount, 0, ',', '.');
+    }
 }

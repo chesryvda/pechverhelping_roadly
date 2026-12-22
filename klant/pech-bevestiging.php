@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Format;
+use Roadly\Price;
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: Terug en een titel, op desktop met de topnavigatie erboven
@@ -15,11 +19,11 @@ $callNumber = 4;
 $callsIncluded = 3;
 $extraCallsUsed = $callNumber - $callsIncluded - 1;
 
-// \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
+// Vaste prijs van een extra oproep uit Price, opgemaakt met Format
 $cost = [
-    'priceExclVat' => "€\u{00A0}80,00",
-    'vat' => "€\u{00A0}16,80",
-    'total' => "€\u{00A0}96,80",
+    'priceExclVat' => Format::money(Price::getExtraCallPrice()),
+    'vat' => Format::money(Price::getVat(Price::getExtraCallPrice())),
+    'total' => Format::money(Price::withVat(Price::getExtraCallPrice())),
 ];
 
 $usedText = 'Je ' . $callsIncluded . ' inbegrepen oproepen zijn gebruikt.';
@@ -48,7 +52,7 @@ if ($extraCallsUsed > 0) {
                     <dd class="summary__value summary__value--regular"><?php echo htmlspecialchars($cost['priceExclVat'], ENT_QUOTES, 'UTF-8'); ?></dd>
                 </div>
                 <div class="summary__row">
-                    <dt class="summary__label">btw 21%</dt>
+                    <dt class="summary__label">btw <?php echo htmlspecialchars(Price::getVatPercentage(), ENT_QUOTES, 'UTF-8'); ?>%</dt>
                     <dd class="summary__value summary__value--regular"><?php echo htmlspecialchars($cost['vat'], ENT_QUOTES, 'UTF-8'); ?></dd>
                 </div>
                 <div class="summary__row">

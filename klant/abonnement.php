@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Format;
+use Roadly\Price;
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
@@ -102,7 +106,11 @@ $hasTwoSubscriptions = count($subscriptions) > 1;
 // Max. 2 actieve abonnementen per klant
 $canAddVehicle = !$hasTwoSubscriptions;
 // Prijs incl. btw van een tweede abonnement, naast de gewone prijs
-$secondVehicleOffer = ['price' => "€\u{00A0}205,70", 'regularPrice' => "€\u{00A0}242,00"];
+// Vaste prijzen uit Price: met korting en de gewone prijs, allebei met btw
+$secondVehicleOffer = [
+    'price' => Format::money(Price::withVat(Price::getDiscountSubscriptionPrice())),
+    'regularPrice' => Format::money(Price::withVat(Price::getSubscriptionPrice())),
+];
 $showRenewalDialog = $subscriptionState === 'verlenging-dialoog';
 
 // Teksten en rijen per abonnement, zodat de HTML hieronder alleen nog moet tonen
