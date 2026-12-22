@@ -17,7 +17,7 @@ Functionaliteit, prijzen en regels staan in [PRD.md](PRD.md). Afspraken voor ont
 
 ## Installatie
 
-Je hebt Git nodig, en MAMP (Mac) of XAMPP (Windows en Linux).
+Je hebt Git nodig, en MAMP (Mac) of XAMPP (Windows en Linux). Composer is niet nodig: de autoloader (`vendor/`) staat in de repo.
 
 ### Mac (MAMP)
 

@@ -24,8 +24,9 @@ Er is een testaccount per rol (admin, klant, pechverhelper). De gegevens staan n
 We schrijven OOP zoals we het in de les gezien hebben: eenvoudig, en in elke klasse op dezelfde manier. Twijfel je, kies dan de eenvoudigste versie.
 
 ### Waar staat wat?
-- `classes/Db.php`: de databaseverbinding (`Db::getConnection()`). Die blijft zoals ze is.
-- `classes/Models/`: één klasse per ding uit de database: `Customer.php`, `Vehicle.php`, `Helper.php`, `Call.php`… Alleen hier staan queries.
+- `classes/` is de namespace `Roadly` (zie "Namespaces en Composer").
+- `classes/Db.php`: de databaseverbinding `Roadly\Db` (`Db::getConnection()`). Die blijft zoals ze is.
+- `classes/Models/`: één klasse per ding uit de database, met namespace `Roadly\Models`: `Customer.php`, `Vehicle.php`, `Helper.php`, `Call.php`… Alleen hier staan queries.
 - `includes/`: stukken HTML die op meerdere pagina's terugkomen (header, footer, navigatie). Dat zijn gewone includes zonder klasse. Een pagina zet een paar variabelen (`$role`, `$headerType`…) en de include toont met `if` de juiste versie.
 - De pagina (bv. `klant/voertuig-wijzigen.php`): bovenaan de PHP die de klasse gebruikt, daaronder de HTML.
 
@@ -39,7 +40,11 @@ We schrijven OOP zoals we het in de les gezien hebben: eenvoudig, en in elke kla
 
 ```php
 <?php
-require_once __DIR__ . '/../Db.php';
+namespace Roadly\Models;
+
+use Roadly\Db;
+use PDO;
+use Exception;
 
 class Vehicle
 {
@@ -108,7 +113,7 @@ class Vehicle
 ```
 
 ### De pagina
-- Bovenaan staan de `require_once` van de klassen die de pagina nodig heeft.
+- Bovenaan laadt de pagina `bootstrap.php` in (autoloader, sessie, Belgische tijd). Daarna zegt ze met `use` welke klassen ze gebruikt. Een `require_once` van een klasse is niet nodig.
 - Een formulier verwerk je in `if (!empty($_POST)) { … }`, met daarin een `try`:
   - maak het object met `new`, roep de setters aan en daarna `save()` of `update()`
   - na het opslaan stuur je door met `header('Location: …');` en `exit;`
@@ -117,7 +122,8 @@ class Vehicle
 
 ```php
 <?php
-require_once __DIR__ . '/../classes/Models/Vehicle.php';
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Vehicle;
 include __DIR__ . '/../includes/csrf.php';
 
 if (!empty($_POST)) {
@@ -164,11 +170,20 @@ $vehicles = Vehicle::getByCustomerId($customerId);
 2. heeft een verborgen veld `csrf_token`
 3. controleert vóór het opslaan met `hash_equals()` of het token klopt, zoals in het voorbeeld hierboven
 
+### Namespaces en Composer
+- Elke klasse heeft bovenaan een namespace: `namespace Roadly;` in `classes/`, `namespace Roadly\Models;` in `classes/Models/`. De namespace volgt de map: `Roadly\Models\Vehicle` staat in `classes/Models/Vehicle.php`.
+- In een klasse met een namespace zeg je met `use` welke andere klassen je gebruikt, ook die van PHP zelf: `use Roadly\Db;`, `use PDO;`, `use Exception;`.
+- Composer laadt de klassen vanzelf in (PSR-4, zie `composer.json`: `"Roadly\\": "classes/"`). Een nieuwe klasse in `classes/` met de juiste namespace werkt meteen, zonder `require_once` en zonder Composer opnieuw te draaien.
+- `vendor/` staat in git: na een `git pull` werkt alles, je hoeft Composer niet te installeren.
+- Pas `composer.json` alleen aan na overleg met het team. Voer daarna `composer dump-autoload` uit en commit `vendor/` mee.
+
 ### Niet gebruiken (nog niet gezien in de les)
 - type hints en returntypes (`string $name`, `: bool`, `?string`, `mixed`)
 - `const` in een klasse en `static` properties (behalve in `Db`)
 - `InvalidArgumentException` of eigen exceptions: gebruik gewoon `Exception`
-- interfaces, traits, abstracte klassen, namespaces en Composer
+- abstracte klassen
+- interfaces en traits, tenzij er een echte reden is. Vraag het dan eerst aan de student. Voorbeelden van een echte reden: een interface `iUser` zodat klant, pechverhelper en admin allemaal kunnen aanmelden, of een trait `HasContactDetails` voor de setters van naam, e-mail en telefoon die `Customer` en `Helper` allebei nodig hebben
+- externe pakketten via Composer (`composer require`)
 - klassen die HTML maken of links berekenen (zoals de vroegere View-klassen): gebruik een include
 - een `validate()` die een array met fouten teruggeeft: de setter gooit een `Exception`
 - een constructor met parameters: gebruik `new` en daarna de setters
@@ -187,6 +202,8 @@ $vehicles = Vehicle::getByCustomerId($customerId);
 
 ### Database instellen
 - Elke teamgenoot kopieert `settings/settings.example.php` naar `settings/settings.php` en vult zijn eigen gegevens in (MAMP: poort 8889, XAMPP: poort 3306). `settings.php` staat in `.gitignore`.
+- Online (Railway) is er geen `settings.php`: `classes/Db.php` gebruikt dan `settings/settings.railway.php`, dat de variabelen van Railway leest met `getenv()`. Zet daar nooit een wachtwoord in. Hoe je online gaat, staat in de README ("Online zetten (Railway)") en in issue #40.
+- `database/install.php` vult online een lege databank met `schema.sql` en `seed.sql`. Staan de tabellen er al, dan doet het niets. Verander je later `schema.sql`, dan moet die wijziging online apart gebeuren (bv. met `ALTER TABLE`): overleg eerst met het team.
 - Database en tabellen in `utf8mb4` met collation `utf8mb4_unicode_ci`, anders gaan "België", "één" en "€" stuk.
 - PDO-verbinding met `charset=utf8mb4`, bv. `mysql:host=localhost;dbname=roadly;charset=utf8mb4`.
 - Zet bovenaan `date_default_timezone_set('Europe/Brussels');`.
@@ -212,7 +229,7 @@ Veel pagina's gebruiken nog nepdata: PHP-arrays en een toestandsvariabele bovena
 1. Kijk in `database/schema.sql` welke tabellen en kolommen je nodig hebt, en in `database/seed.sql` welke testgegevens er zijn.
 2. Zoek de klasse in `classes/Models/` die bij de gegevens hoort (`Customer`, `Vehicle`, `Helper`, `Call`…). Bestaat ze nog niet, maak ze dan.
 3. Schrijf in die klasse een `static` methode die de gegevens ophaalt: `getById($id)` voor één rij, `getAll()` of `getByCustomerId($customerId)` voor een lijst. Bestaat er al een methode die doet wat je nodig hebt, gebruik die dan.
-4. Vervang op de pagina de nepdata door een `require_once` van de klasse en een aanroep van de methode. Geen rij gevonden (`false`)? Toon dan de foutpagina van de rol (`fout.php`).
+4. Vervang op de pagina de nepdata door een `use` van de klasse (en `bootstrap.php` bovenaan) en een aanroep van de methode. Geen rij gevonden (`false`)? Toon dan de foutpagina van de rol (`fout.php`).
 5. Pas in de HTML de sleutels één keer aan naar de kolomnamen: `$customer['firstName']` wordt `$customer['first_name']`.
 6. Labels en opmaak komen uit de klasse, niet uit de pagina: `Call::getStatusLabel($call['status'])`, `Helper::getVehicleTypeLabels()`. Een datum uit de database (`1999-07-13`) toon je als `13/07/1999`.
 7. Een formulier verwerk je zoals in "De pagina": de setters controleren de invoer, `save()` of `update()` slaat op.
