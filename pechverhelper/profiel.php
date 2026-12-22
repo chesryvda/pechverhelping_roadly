@@ -5,7 +5,7 @@ $role = 'pechverhelper';
 $headerType = 'main';
 
 require_once __DIR__ . '/../bootstrap.php';
-require_once __DIR__ . '/../classes/Models/Helper.php';
+use Roadly\Models\Helper;
 
 // Tijdelijk: later uit de sessie na het aanmelden (G-01)
 $helperId = 1;

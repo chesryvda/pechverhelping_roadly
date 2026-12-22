@@ -1,0 +1,14 @@
+{
+    "name": "chesryvda/roadly",
+    "description": "Roadly: pechverhelping in PHP en MySQL (schoolproject Backend)",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Roadly\\": "classes/"
+        }
+    }
+}

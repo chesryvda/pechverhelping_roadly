@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../classes/Models/Call.php';
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Call;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';

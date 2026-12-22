@@ -1,6 +1,16 @@
 <?php
+namespace Roadly;
+
+use PDO;
+
     // Eenmalige DB connectie met PDO (Singleton Pattern)
-    require_once(__DIR__ . "/../settings/settings.php");
+    // Lokaal: settings/settings.php met je eigen gegevens (staat niet op GitHub).
+    // Online (Railway) is er geen settings.php: dan komen de gegevens uit de variabelen van Railway.
+    if (file_exists(__DIR__ . "/../settings/settings.php")) {
+        require_once(__DIR__ . "/../settings/settings.php");
+    } else {
+        require_once(__DIR__ . "/../settings/settings.railway.php");
+    }
 
     class Db {
         private static $conn;

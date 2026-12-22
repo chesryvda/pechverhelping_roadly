@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../Db.php';
+namespace Roadly\Models;
 
 // Een pechoproep. Voorlopig alleen de labels en opmaak, op één plek voor alle pagina's.
 // De queries komen erbij zodra de pagina's echte oproepen uit de database tonen.

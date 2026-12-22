@@ -11,8 +11,11 @@ Options -Indexes
     # Nooit via de browser: verborgen bestanden (.env met wachtwoorden, .git, .DS_Store),
     # mappen met code of gegevens, en documentatie of SQL. De bezoeker ziet gewoon onze 404.
     RewriteRule (^|/)\. 404.php [L]
-    RewriteRule ^(includes|classes|settings|database)(/|$) 404.php [L]
+    RewriteRule ^(includes|classes|settings|database|vendor)(/|$) 404.php [L]
+    RewriteRule ^composer\.(json|lock)$ 404.php [L]
     RewriteRule ^bootstrap\.php$ 404.php [L]
+    # Bestanden voor Railway (Docker)
+    RewriteRule ^(Dockerfile|docker)(/|$) 404.php [L]
     RewriteRule \.(md|sql)$ 404.php [L]
 
     # Bestaat het gevraagde bestand of de map niet, dan toont Apache 404.php
@@ -23,11 +26,11 @@ Options -Indexes
 
 # Reserve als mod_rewrite uit staat: verborgen bestanden, documentatie en SQL blokkeren.
 <IfModule !mod_rewrite.c>
-    <FilesMatch "^\.|\.(md|sql)$">
+    <FilesMatch "^\.|^Dockerfile$|^composer\.(json|lock)$|\.(md|sql|sh)$">
         Require all denied
     </FilesMatch>
 </IfModule>
 
-# Reserve voor de 404 als mod_rewrite uit staat. Het pad moet beginnen vanaf htdocs en klopt alleen
-# als het project in htdocs/pechverhelping_roadly staat, zoals in de README.
-ErrorDocument 404 /pechverhelping_roadly/404.php
+# Reserve voor de 404 als mod_rewrite uit staat. Het pad begint bij de hoofdmap van de webserver:
+# dat klopt online op Railway, waar Roadly in de hoofdmap staat. In MAMP staat mod_rewrite aan.
+ErrorDocument 404 /404.php

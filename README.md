@@ -4,6 +4,8 @@ Pechverhelping-applicatie in PHP + MySQL (OOP). Klanten worden lid voor een jaar
 
 Functionaliteit, prijzen en regels staan in [PRD.md](PRD.md). Afspraken voor ontwikkelaars en AI staan in [AGENTS.md](AGENTS.md).
 
+**Online:** nog niet, volgt later op Railway (zie [Online zetten](#online-zetten-railway)).
+
 ## Team
 
 | Voornaam | GitHub |
@@ -15,7 +17,7 @@ Functionaliteit, prijzen en regels staan in [PRD.md](PRD.md). Afspraken voor ont
 
 ## Installatie
 
-Je hebt Git nodig, en MAMP (Mac) of XAMPP (Windows en Linux).
+Je hebt Git nodig, en MAMP (Mac) of XAMPP (Windows en Linux). Composer is niet nodig: de autoloader (`vendor/`) staat in de repo.
 
 ### Mac (MAMP)
 
@@ -47,3 +49,24 @@ Je hebt Git nodig, en MAMP (Mac) of XAMPP (Windows en Linux).
    - Windows: open het XAMPP Control Panel en klik bij **Apache** en **MySQL** op **Start**.
    - Linux: `sudo /opt/lampp/lampp start`
 4. Surf naar http://localhost/pechverhelping_roadly/
+
+## Online zetten (Railway)
+
+Roadly is klaar om te draaien op [Railway](https://railway.com) met de `Dockerfile` in deze repo: PHP 8.2 met Apache, net als MAMP. Zo werkt `.htaccess` (de eigen 404 en de afgeschermde mappen) ook online.
+Zodra de repo gekoppeld is, zet Railway elke push naar `main` automatisch online.
+
+1. Railway-project met twee diensten: de app (deze GitHub-repo) en een **MySQL**-databank.
+2. Variabelen van de app (ze verwijzen naar de MySQL-dienst, er staat geen wachtwoord in de code):
+   ```
+   MYSQLHOST=${{MySQL.MYSQLHOST}}
+   MYSQLPORT=${{MySQL.MYSQLPORT}}
+   MYSQLDATABASE=${{MySQL.MYSQLDATABASE}}
+   MYSQLUSER=${{MySQL.MYSQLUSER}}
+   MYSQLPASSWORD=${{MySQL.MYSQLPASSWORD}}
+   PORT=8080
+   ```
+3. Maak bij de app onder **Settings > Networking** een publiek domein aan en zet de link bovenaan deze README.
+4. Bij de eerste start maakt `database/install.php` de tabellen en de testgegevens aan (`database/schema.sql` en `database/seed.sql`).
+   Daarna verandert het script niets meer, zodat de online gegevens bewaard blijven.
+
+Online is er geen `settings/settings.php`: `classes/Db.php` gebruikt dan `settings/settings.railway.php`, dat de variabelen hierboven leest.

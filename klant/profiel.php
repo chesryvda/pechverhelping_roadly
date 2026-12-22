@@ -1,10 +1,12 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-require_once __DIR__ . '/../classes/Models/Customer.php';
+use Roadly\Models\Customer;
 
 // Tijdelijk: later uit de sessie na het aanmelden (G-01)
 $customerId = 1;

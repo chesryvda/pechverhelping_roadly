@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/../classes/Models/Helper.php';
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Helper;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
