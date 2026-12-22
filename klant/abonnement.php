@@ -147,7 +147,7 @@ foreach ($subscriptions as $index => $subscription) {
         <div class="klant-abonnement">
             <div class="klant-abonnement__main">
                 <?php if ($index === 0): ?>
-                    <h1><?php echo $hasTwoSubscriptions ? 'Je abonnementen' : 'Je abonnement'; ?></h1>
+                    <h1><?php echo htmlspecialchars($hasTwoSubscriptions ? 'Je abonnementen' : 'Je abonnement', ENT_QUOTES, 'UTF-8'); ?></h1>
                 <?php endif; ?>
 
                 <?php if (!$subscription['isRenewalOn']): ?>
@@ -157,9 +157,9 @@ foreach ($subscriptions as $index => $subscription) {
                     </div>
                 <?php endif; ?>
 
-                <section class="card" aria-labelledby="plan-title-<?php echo $index; ?>">
+                <section class="card" aria-labelledby="plan-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
                     <div class="card__header">
-                        <h2 class="card__title" id="plan-title-<?php echo $index; ?>"><?php echo htmlspecialchars($subscription['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
+                        <h2 class="card__title" id="plan-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
                         <span class="badge badge--<?php echo htmlspecialchars($subscription['paymentBadge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['paymentStatus'], ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
                     <dl class="summary summary--plain">
@@ -175,10 +175,10 @@ foreach ($subscriptions as $index => $subscription) {
                 <!-- Verlenging aan- of uitzetten werkt pas later (formulier of JS). Uitzetten toont eerst de dialoog K11d. -->
                 <div class="card">
                     <div class="card__header card__header--control">
-                        <label class="card__title" for="auto-renewal-<?php echo $index; ?>">Automatische verlenging</label>
-                        <input class="switch" id="auto-renewal-<?php echo $index; ?>" name="auto_renewal" type="checkbox" role="switch" aria-describedby="auto-renewal-text-<?php echo $index; ?>"<?php if ($subscription['isRenewalOn']) echo ' checked'; ?>>
+                        <label class="card__title" for="auto-renewal-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Automatische verlenging</label>
+                        <input class="switch" id="auto-renewal-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>" name="auto_renewal" type="checkbox" role="switch" aria-describedby="auto-renewal-text-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"<?php if ($subscription['isRenewalOn']) echo ' checked'; ?>>
                     </div>
-                    <p class="card__text" id="auto-renewal-text-<?php echo $index; ?>"><?php echo htmlspecialchars($subscription['renewalText'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="card__text" id="auto-renewal-text-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['renewalText'], ENT_QUOTES, 'UTF-8'); ?></p>
 
                     <?php if (!$subscription['isRenewalOn'] && $subscription['canRenewNow']): ?>
                         <!-- Verwerkt nog niets: later verlengt een klasse het abonnement, aansluitend op de oude periode -->
@@ -202,9 +202,9 @@ foreach ($subscriptions as $index => $subscription) {
             </div>
 
             <div class="klant-abonnement__aside">
-                <section class="card" aria-labelledby="vehicle-title-<?php echo $index; ?>">
+                <section class="card" aria-labelledby="vehicle-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
                     <div class="card__header">
-                        <h2 class="card__title" id="vehicle-title-<?php echo $index; ?>">Je voertuig</h2>
+                        <h2 class="card__title" id="vehicle-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Je voertuig</h2>
                     </div>
                     <dl class="summary summary--plain">
                         <?php foreach ($subscription['vehicleRows'] as $label => $value): ?>
@@ -215,16 +215,16 @@ foreach ($subscriptions as $index => $subscription) {
                         <?php endforeach; ?>
                     </dl>
                     <?php if ($subscription['canChangeVehicle']): ?>
-                        <a class="button button--secondary" href="voertuig-wijzigen.php" aria-describedby="vehicle-text-<?php echo $index; ?>">Nummerplaat wijzigen</a>
+                        <a class="button button--secondary" href="voertuig-wijzigen.php" aria-describedby="vehicle-text-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Nummerplaat wijzigen</a>
                     <?php else: ?>
                         <!-- Uitgeschakeld: geen href, de reden staat eronder -->
-                        <a class="button button--secondary" role="link" aria-disabled="true" aria-describedby="vehicle-text-<?php echo $index; ?>">Nummerplaat wijzigen</a>
+                        <a class="button button--secondary" role="link" aria-disabled="true" aria-describedby="vehicle-text-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Nummerplaat wijzigen</a>
                     <?php endif; ?>
-                    <p class="card__body" id="vehicle-text-<?php echo $index; ?>"><?php echo htmlspecialchars($subscription['vehicleText'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="card__body" id="vehicle-text-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($subscription['vehicleText'], ENT_QUOTES, 'UTF-8'); ?></p>
                 </section>
 
-                <section class="klant-abonnement__invoices" aria-labelledby="invoices-title-<?php echo $index; ?>">
-                    <h2 id="invoices-title-<?php echo $index; ?>">Facturen</h2>
+                <section class="klant-abonnement__invoices" aria-labelledby="invoices-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
+                    <h2 id="invoices-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Facturen</h2>
                     <ul class="klant-abonnement__invoice-list">
                         <?php foreach ($subscription['invoices'] as $invoice): ?>
                             <li class="list-row">

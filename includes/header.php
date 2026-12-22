@@ -101,7 +101,7 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
     <?php endif; ?>
 
     <?php if ($headerType === 'login' || $headerType === 'main'): ?>
-        <div class="app-bar<?php echo $headerType === 'main' ? ' app-bar--mobile-only' : ''; ?>">
+        <div class="app-bar<?php echo htmlspecialchars($headerType === 'main' ? ' app-bar--mobile-only' : '', ENT_QUOTES, 'UTF-8'); ?>">
             <div class="app-bar__inner">
                 <?php if ($headerType === 'main'): ?>
                     <a class="app-bar__logo-link" href="<?php echo htmlspecialchars($headerHomeUrl, ENT_QUOTES, 'UTF-8'); ?>">
@@ -145,7 +145,7 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
                     <ul class="top-nav__list">
                         <?php foreach ($headerLinks as $navLink): ?>
                             <li>
-                                <a class="top-nav__link<?php echo $navLink['isActive'] ? ' top-nav__link--active' : ''; ?>"
+                                <a class="top-nav__link<?php echo htmlspecialchars($navLink['isActive'] ? ' top-nav__link--active' : '', ENT_QUOTES, 'UTF-8'); ?>"
                                    href="<?php echo htmlspecialchars($navLink['url'], ENT_QUOTES, 'UTF-8'); ?>"
                                    <?php if ($navLink['isCurrentPage']): ?>aria-current="page"<?php elseif ($navLink['isActive']): ?>aria-current="true"<?php endif; ?>>
                                     <?php echo htmlspecialchars($navLink['label'], ENT_QUOTES, 'UTF-8'); ?>
@@ -178,7 +178,7 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
             <ul class="tab-bar__list">
                 <?php foreach ($headerLinks as $navLink): ?>
                     <li class="tab-bar__item">
-                        <a class="tab-bar__link<?php echo $navLink['isActive'] ? ' tab-bar__link--active' : ''; ?>"
+                        <a class="tab-bar__link<?php echo htmlspecialchars($navLink['isActive'] ? ' tab-bar__link--active' : '', ENT_QUOTES, 'UTF-8'); ?>"
                            href="<?php echo htmlspecialchars($navLink['url'], ENT_QUOTES, 'UTF-8'); ?>"
                            <?php if ($navLink['isCurrentPage']): ?>aria-current="page"<?php elseif ($navLink['isActive']): ?>aria-current="true"<?php endif; ?>>
                             <?php echo $navLink['icon']; // Niet escapen: SVG-code uit onze eigen map assets/icons, geen invoer van een gebruiker ?>

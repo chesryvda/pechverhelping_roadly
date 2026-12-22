@@ -343,7 +343,7 @@ $showSafetyTips = $callPhase !== 'geen' || $dashboardState === 'twee-oproepen';
 
                 <?php if ($notice !== null && $noticePosition === 'after-title'): ?>
                     <!-- Een waarschuwing krijgt role="alert", info en succes krijgen role="status" -->
-                    <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="<?php echo $notice['type'] === 'warning' ? 'alert' : 'status'; ?>">
+                    <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="<?php echo htmlspecialchars($notice['type'] === 'warning' ? 'alert' : 'status', ENT_QUOTES, 'UTF-8'); ?>">
                         <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
                         <p class="alert__text"><?php echo htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
@@ -368,9 +368,9 @@ $showSafetyTips = $callPhase !== 'geen' || $dashboardState === 'twee-oproepen';
                             $vehicleCanCancel = $vehicleCall !== null && in_array($vehicleCall['phase'], ['wachten', 'toegewezen']);
                             $vehicleHelperIsComing = $vehicleCall !== null && in_array($vehicleCall['phase'], ['onderweg', 'bezig']);
                             ?>
-                            <article class="card" aria-labelledby="vehicle-title-<?php echo $index; ?>">
+                            <article class="card" aria-labelledby="vehicle-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
                                 <div class="card__header">
-                                    <h3 class="card__title" id="vehicle-title-<?php echo $index; ?>"><?php echo htmlspecialchars($vehicleCard['licensePlate'] . ' · ' . $vehicleCard['type'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                                    <h3 class="card__title" id="vehicle-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($vehicleCard['licensePlate'] . ' · ' . $vehicleCard['type'], ENT_QUOTES, 'UTF-8'); ?></h3>
                                     <?php if ($vehicleCall !== null): ?>
                                         <span class="badge badge--<?php echo htmlspecialchars($callStatuses[$vehicleCall['phase']]['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($callStatuses[$vehicleCall['phase']]['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                                     <?php endif; ?>

@@ -100,7 +100,7 @@ if ($inboxState === 'geannuleerd') {
                     </div>
                 <?php endif; ?>
 
-                <section class="card <?php echo $isAvailable ? 'card--brand' : 'card--muted'; ?>" aria-labelledby="shift-title">
+                <section class="card <?php echo htmlspecialchars($isAvailable ? 'card--brand' : 'card--muted', ENT_QUOTES, 'UTF-8'); ?>" aria-labelledby="shift-title">
                     <div class="card__header">
                         <h2 class="card__title" id="shift-title">Je shift</h2>
                         <span class="badge badge--<?php echo htmlspecialchars($shiftStatus, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($shiftLabels[$shiftStatus], ENT_QUOTES, 'UTF-8'); ?></span>
