@@ -11,6 +11,9 @@ class Helper
     private $firstName;
     private $lastName;
     private $selectedVehicleTypes;
+    private $shiftStatus;
+    private $currentLat;
+    private $currentLng;
 
     // Haalt één pechverhelper op als rij uit de database (sleutels = kolomnamen), of false
     public static function getById($helperId)
@@ -49,15 +52,33 @@ class Helper
         ];
     }
 
-    // Shiftstatus zoals helpers.shift_status => tekst op de badge
-    public static function getShiftLabel($shiftStatus)
+    // Shiftstatus zoals helpers.shift_status in database/schema.sql => tekst op de badge.
+    // De code is ook de CSS-klasse van de badge (badge--pauze).
+    public static function getShiftStatuses()
     {
-        $labels = [
+        return [
             'beschikbaar' => 'Beschikbaar',
             'pauze' => 'Pauze',
             'offline' => 'Uitgeklokt',
         ];
-        return $labels[$shiftStatus];
+    }
+
+    public static function getShiftLabel($shiftStatus)
+    {
+        $shiftStatuses = Helper::getShiftStatuses();
+        return $shiftStatuses[$shiftStatus];
+    }
+
+    // true als de pechverhelper een oproep heeft die nog loopt (toegewezen, onderweg of bezig).
+    // Leest alleen de tabel calls: de klasse Call hoort bij Klant B.
+    public static function hasActiveCall($helperId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT COUNT(*) AS active_calls FROM calls WHERE helper_id = :helper_id AND status IN ('toegewezen', 'onderweg', 'bezig')");
+        $statement->bindValue(':helper_id', $helperId);
+        $statement->execute();
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        return $row['active_calls'] > 0;
     }
 
     // Een pechverhelper mag max. 3 voorstellen per kalenderweek weigeren (PRD Toewijzing)
@@ -179,5 +200,81 @@ class Helper
         }
 
         return true;
+    }
+
+    // Een code uit getShiftStatuses(), bv. 'pauze'
+    public function getShiftStatus()
+    {
+        return $this->shiftStatus;
+    }
+
+    // Roep eerst setId() op: pauze en uitklokken mogen niet tijdens een actieve oproep
+    public function setShiftStatus($shiftStatus)
+    {
+        if (!array_key_exists($shiftStatus, Helper::getShiftStatuses())) {
+            throw new Exception('Kies inklokken, pauze of uitklokken.');
+        }
+        if ($shiftStatus !== 'beschikbaar' && Helper::hasActiveCall($this->getId())) {
+            throw new Exception('Pauze en uitklokken kan pas als je oproep afgesloten is.');
+        }
+        $this->shiftStatus = $shiftStatus;
+        return $this;
+    }
+
+    // Laatste locatie: breedtegraad (tussen -90 en 90)
+    public function getCurrentLat()
+    {
+        return $this->currentLat;
+    }
+
+    public function setCurrentLat($currentLat)
+    {
+        if (!is_numeric($currentLat) || $currentLat < -90 || $currentLat > 90) {
+            throw new Exception('Je locatie is niet geldig.');
+        }
+        $this->currentLat = $currentLat;
+        return $this;
+    }
+
+    // Laatste locatie: lengtegraad (tussen -180 en 180)
+    public function getCurrentLng()
+    {
+        return $this->currentLng;
+    }
+
+    public function setCurrentLng($currentLng)
+    {
+        if (!is_numeric($currentLng) || $currentLng < -180 || $currentLng > 180) {
+            throw new Exception('Je locatie is niet geldig.');
+        }
+        $this->currentLng = $currentLng;
+        return $this;
+    }
+
+    // Slaat de shiftstatus op. Bij uitklokken wordt ook de locatie gewist.
+    public function updateShiftStatus()
+    {
+        $conn = Db::getConnection();
+
+        if ($this->getShiftStatus() === 'offline') {
+            $query = $conn->prepare('UPDATE helpers SET shift_status = :shift_status, current_lat = NULL, current_lng = NULL, location_updated_at = NULL WHERE helper_id = :helper_id');
+        } else {
+            $query = $conn->prepare('UPDATE helpers SET shift_status = :shift_status WHERE helper_id = :helper_id');
+        }
+        $query->bindValue(':shift_status', $this->getShiftStatus());
+        $query->bindValue(':helper_id', $this->getId());
+        return $query->execute();
+    }
+
+    // Slaat de locatie op met het huidige uur. Wie uitgeklokt is, deelt geen locatie:
+    // dan verandert er niets (bv. een tabblad dat nog openstond).
+    public function updateLocation()
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare("UPDATE helpers SET current_lat = :current_lat, current_lng = :current_lng, location_updated_at = NOW() WHERE helper_id = :helper_id AND shift_status <> 'offline'");
+        $query->bindValue(':current_lat', $this->getCurrentLat());
+        $query->bindValue(':current_lng', $this->getCurrentLng());
+        $query->bindValue(':helper_id', $this->getId());
+        return $query->execute();
     }
 }

@@ -2,24 +2,57 @@
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
 use Roadly\Models\Call;
+include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later bepaalt een klasse de toestand, het voorstel en de weigeringen uit de database. De HTML hieronder blijft dan gelijk.
-// Toestanden van de inbox (PRD P2, P3, S1 en Toewijzing):
-//   'geen-voorstel'    ingeklokt, er is nu geen oproep voor jou
+// Tijdelijk: later uit de sessie na het aanmelden
+$helperId = 1;
+
+// Inklokken, pauze of uitklokken. Alleen dit formulier stuurt shift_status mee:
+// het formulier van het voorstel (PV4) post ook naar inbox.php.
+if (isset($_POST['shift_status'])) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        $shiftHelper = new Helper();
+        $shiftHelper->setId($helperId);
+        $shiftHelper->setShiftStatus($_POST['shift_status']);
+        $shiftHelper->updateShiftStatus();
+
+        header('Location: inbox.php');
+        exit;
+    } catch (PDOException $e) {
+        $error = 'Je shift kon niet worden aangepast. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
+
+$helper = Helper::getById($helperId);
+
+// Bestaat deze pechverhelper niet, dan tonen we de foutpagina (404) en stoppen we hier
+if (!$helper) {
+    include __DIR__ . '/fout.php';
+    exit;
+}
+
+// De shift komt uit de database: zelfde codes als helpers.shift_status in database/schema.sql
+$shiftStatus = $helper['shift_status'];
+$hasActiveCall = Helper::hasActiveCall($helperId);
+
+// Nepdata (PV4): later bepaalt een klasse het voorstel en de weigeringen uit de database. De HTML hieronder blijft dan gelijk.
+// Toestanden van het voorstel (PRD P3, S1 en Toewijzing), alleen als je beschikbaar bent en geen lopende oproep hebt:
+//   'geen-voorstel'    er is nu geen oproep voor jou
 //   'voorstel'         je krijgt een voorstel en hebt 60 s om te aanvaarden of te weigeren
 //   'max-weigeringen'  voorstel zonder knop Weigeren: je weigerde deze week al 3 keer
 //   'geannuleerd'      de klant annuleerde de oproep tijdens het voorstel
-//   'lopende-oproep'   je hebt al een oproep: geen nieuw voorstel, Pauze en Uitklokken kunnen niet
-//   'pauze'            ingeklokt maar in pauze, je krijgt geen voorstellen
-//   'offline'          uitgeklokt, je krijgt geen voorstellen en deelt je locatie niet
-$inboxState = 'voorstel';
-
-$region = '9000';
+$inboxState = 'geen-voorstel';
 
 // Max. 3 weigeringen per kalenderweek (PRD Toewijzing): de regel staat in Helper
 $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
@@ -42,15 +75,7 @@ if ($inboxState === 'max-weigeringen') {
     $refusalsThisWeek = $maxRefusalsPerWeek;
 }
 
-// Zelfde codes als helpers.shift_status in database/schema.sql
-$shiftStatus = 'beschikbaar';
-
-if ($inboxState === 'pauze' || $inboxState === 'offline') {
-    $shiftStatus = $inboxState;
-}
-
 $isAvailable = $shiftStatus === 'beschikbaar';
-$hasActiveCall = $inboxState === 'lopende-oproep';
 $hasOffer = $inboxState === 'voorstel' || $inboxState === 'max-weigeringen';
 $canRefuse = Helper::canRefuse($refusalsThisWeek);
 
@@ -79,6 +104,13 @@ if ($inboxState === 'geannuleerd') {
     <main id="main" tabindex="-1" class="wrapper">
         <div class="pechverhelper-inbox<?php if (!$isAvailable) echo ' pechverhelper-inbox--uit'; ?>">
             <section class="pechverhelper-inbox__aside">
+                <?php if (isset($error)): ?>
+                    <div class="alert alert--error" role="alert">
+                        <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                        <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                    </div>
+                <?php endif; ?>
+
                 <?php if ($warning !== ''): ?>
                     <div class="alert alert--warning" role="alert">
                         <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
@@ -93,15 +125,16 @@ if ($inboxState === 'geannuleerd') {
                     </div>
 
                     <?php if ($shiftStatus === 'beschikbaar'): ?>
-                        <p class="card__text">Je krijgt voorstellen uit regio <?php echo htmlspecialchars($region, ENT_QUOTES, 'UTF-8'); ?> en omgeving. Zolang je ingeklokt bent, deel je je locatie.</p>
+                        <p class="card__text">Je krijgt voorstellen in de buurt van je locatie. Zolang je ingeklokt bent, deel je je locatie.</p>
                     <?php elseif ($shiftStatus === 'pauze'): ?>
                         <p class="card__text">Je krijgt geen voorstellen tot je de pauze stopt.</p>
                     <?php else: ?>
                         <p class="card__text">Zolang je ingeklokt bent, deel je je locatie en krijg je voorstellen.</p>
                     <?php endif; ?>
 
-                    <!-- Verwerkt nog niets: later bewaart een klasse de keuze in helpers.shift_status -->
+                    <!-- Helper::setShiftStatus() controleert op de server ook dat pauze en uitklokken niet kunnen tijdens een oproep -->
                     <form class="pechverhelper-inbox__shift-actions" action="inbox.php" method="post">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                         <?php if ($shiftStatus === 'offline'): ?>
                             <button class="button button--primary button--large" type="submit" name="shift_status" value="beschikbaar">Inklokken</button>
                         <?php elseif ($shiftStatus === 'pauze'): ?>
@@ -196,7 +229,7 @@ if ($inboxState === 'geannuleerd') {
                     <div class="empty-state">
                         <img class="empty-state__icon" src="../assets/icons/info-circle.svg" alt="" width="24" height="24">
                         <h2 class="empty-state__title">Wachten op een oproep</h2>
-                        <p class="empty-state__text">Je krijgt een voorstel zodra iemand in regio <?php echo htmlspecialchars($region, ENT_QUOTES, 'UTF-8'); ?> en omgeving hulp nodig heeft.</p>
+                        <p class="empty-state__text">Je krijgt een voorstel zodra iemand in de buurt hulp nodig heeft.</p>
                     </div>
                 <?php endif; ?>
             </section>
@@ -204,5 +237,11 @@ if ($inboxState === 'geannuleerd') {
     </main>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+
+    <?php if ($shiftStatus !== 'offline'): ?>
+        <!-- Ingeklokt (ook in pauze): locatie.js stuurt de locatie met dit token naar locatie-opslaan.php -->
+        <input type="hidden" id="csrf-token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+        <script src="../js/pechverhelper/locatie.js"></script>
+    <?php endif; ?>
 </body>
 </html>
