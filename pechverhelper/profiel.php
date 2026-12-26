@@ -38,7 +38,6 @@ $details = [
     'Personeelsnummer' => $employeeNumber,
     'Bedrijfs-e-mail' => $helper['email'],
     'Bedrijfstelefoon' => $helper['phone'],
-    'Werkregio' => $helper['region'],
     'Voertuigtypes' => implode(', ', $vehicleTypeNames),
 ];
 ?><!DOCTYPE html>
