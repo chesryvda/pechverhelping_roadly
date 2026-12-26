@@ -2,6 +2,9 @@
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Format;
 use Roadly\Price;
+use Roadly\Models\Call;
+use Roadly\Models\Vehicle;
+include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
@@ -10,14 +13,74 @@ $headerType = 'main-sub';
 $headerTitle = 'Pech melden';
 $headerBackPage = 'pech-melden.php';
 
-// Nepdata: later telt een klasse de oproepen in deze periode en berekent ze de kost.
-// Welke oproep in de periode (Figma):
-//   4  K06  de eerste extra oproep
-//   5  K06b de tweede extra oproep (er is al 1 extra oproep gebruikt)
-$callNumber = 4;
+// Tijdelijk: later uit de sessie na het aanmelden
+$customerId = 1;
 
-$callsIncluded = 3;
-$extraCallsUsed = $callNumber - $callsIncluded - 1;
+// pech-melden.php zet de gecontroleerde gegevens in de sessie. Zonder die gegevens is er niets te bevestigen.
+if (!isset($_SESSION['pending_call'])) {
+    header('Location: pech-melden.php');
+    exit;
+}
+$pendingCall = $_SESSION['pending_call'];
+
+$callsIncluded = Call::getFreeCallsPerPeriod();
+$callNumber = 0;
+$extraCallsUsed = 0;
+$error = '';
+
+try {
+    // getById() zoekt het voertuig alleen bij deze klant: een id van een andere klant geeft false
+    $vehicle = Vehicle::getById($pendingCall['vehicle_id'], $customerId);
+    if (!$vehicle) {
+        unset($_SESSION['pending_call']);
+        header('Location: fout.php');
+        exit;
+    }
+
+    // De server kijkt alles opnieuw na: intussen kan er al een oproep lopen, het abonnement gestopt zijn
+    // of de oproep geen extra oproep meer zijn. Dan toont pech-melden.php de juiste melding of het formulier.
+    $subscription = Vehicle::getCurrentSubscription($vehicle['vehicle_id']);
+    if (Call::getBlockReason($vehicle['vehicle_id']) !== '' || !Call::isExtraCall($subscription['subscription_id'])) {
+        unset($_SESSION['pending_call']);
+        header('Location: pech-melden.php?vehicle_id=' . urlencode($vehicle['vehicle_id']));
+        exit;
+    }
+
+    $callNumber = Call::getCallNumber($subscription['subscription_id']);
+    $extraCallsUsed = Call::getExtraCallsUsed($subscription['subscription_id']);
+
+    if (!empty($_POST)) {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer opnieuw.');
+        }
+
+        // Abonnement, nummerplaat en prijs komen van de server, nooit uit het formulier
+        $call = new Call();
+        $call->setSubscriptionId($subscription['subscription_id']);
+        $call->setLicensePlate($vehicle['license_plate']);
+        $call->setBreakdownType($pendingCall['breakdown_type']);
+        $call->setDescription($pendingCall['description']);
+        $call->setContactPhone($pendingCall['contact_phone']);
+        $call->setLatitude($pendingCall['latitude']);
+        $call->setLongitude($pendingCall['longitude']);
+        $call->setStreet($pendingCall['street']);
+        $call->setPostalCode($pendingCall['postal_code']);
+        $call->setCity($pendingCall['city']);
+        $call->setLocationDetail($pendingCall['location_detail']);
+        $call->setExtraFee(Price::getExtraCallPrice());
+        $call->save();
+
+        unset($_SESSION['pending_call']);
+        header('Location: dashboard.php');
+        exit;
+    }
+} catch (PDOException $e) {
+    // Databasefout: toon de technische melding niet aan de klant
+    error_log('pech-bevestiging.php: ' . $e->getMessage());
+    $error = 'Je oproep kon niet worden verstuurd. Probeer opnieuw of bel Roadly.';
+} catch (Exception $e) {
+    $error = $e->getMessage();
+}
 
 // Vaste prijs van een extra oproep uit Price, opgemaakt met Format
 $cost = [
@@ -28,7 +91,7 @@ $cost = [
 
 $usedText = 'Je ' . $callsIncluded . ' inbegrepen oproepen zijn gebruikt.';
 if ($extraCallsUsed > 0) {
-    $usedText = 'Je ' . $callsIncluded . ' inbegrepen oproepen en ' . $extraCallsUsed . ' extra ' . ($extraCallsUsed === 1 ? 'oproep' : 'oproepen') . ' zijn gebruikt. Ook deze oproep is een extra oproep.';
+    $usedText = 'Je ' . $callsIncluded . ' inbegrepen oproepen en ' . $extraCallsUsed . ' extra ' . ($extraCallsUsed == 1 ? 'oproep' : 'oproepen') . ' zijn gebruikt. Ook deze oproep is een extra oproep.';
 }
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -43,7 +106,19 @@ if ($extraCallsUsed > 0) {
 
     <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact" aria-labelledby="confirm-title">
-            <h1 id="confirm-title">Dit is je <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?>e oproep in deze periode</h1>
+            <?php if ($callNumber > 0): ?>
+                <h1 id="confirm-title">Dit is je <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?>e oproep in deze periode</h1>
+            <?php else: ?>
+                <h1 id="confirm-title">Extra oproep bevestigen</h1>
+            <?php endif; ?>
+
+            <?php if ($error !== ''): ?>
+                <div class="alert alert--error" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                    <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
+            <?php endif; ?>
+
             <p><?php echo htmlspecialchars($usedText, ENT_QUOTES, 'UTF-8'); ?> De factuur van deze oproep vind je bij Abonnement, onder Facturen.</p>
 
             <dl class="summary summary--outline">
@@ -63,8 +138,9 @@ if ($extraCallsUsed > 0) {
 
             <p class="note note--primary" id="confirm-note">Annuleer je voor een pechverhelper je oproep aanneemt, dan betaal je niets.</p>
 
-            <!-- Verwerkt nog niets: later maakt een klasse de extra oproep aan en gaat de klant naar dashboard.php -->
+            <!-- Pas hier komt de extra oproep in de database. De prijs zit niet in het formulier. -->
             <form class="form__fields" action="pech-bevestiging.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <button class="emergency-button" type="submit" name="action" value="confirm-extra-call" aria-describedby="confirm-note">
                     <img class="emergency-button__icon" src="../assets/icons/alert-triangle-white.svg" alt="" width="24" height="24">
                     Toch pech melden

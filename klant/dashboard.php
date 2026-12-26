@@ -6,6 +6,7 @@ use Roadly\Models\Call;
 use Roadly\Models\Customer;
 use Roadly\Models\Subscription;
 use Roadly\Models\Vehicle;
+include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
@@ -14,6 +15,45 @@ $headerType = 'main';
 
 // Tijdelijk: later uit de sessie na het aanmelden (G-01)
 $customerId = 1;
+
+// "Ja, annuleren" in de dialoog K07b (PRD K3.3). Daarna een redirect, zodat herladen niet opnieuw annuleert.
+$cancelError = '';
+if (!empty($_POST)) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer opnieuw.');
+        }
+
+        $postedCallId = '';
+        if (isset($_POST['call_id'])) {
+            $postedCallId = $_POST['call_id'];
+        }
+
+        // Alleen een oproep van deze klant: een id van een andere klant geeft false
+        $callToCancel = Call::getByIdForCustomer($postedCallId, $customerId);
+        if (!$callToCancel) {
+            header('Location: fout.php');
+            exit;
+        }
+
+        // cancel() lukt alleen als de status nog wachten of toegewezen is
+        $call = new Call();
+        $call->setId($callToCancel['call_id']);
+        $cancelResult = 'annuleren-te-laat';
+        if ($call->cancel($customerId)) {
+            $cancelResult = 'geannuleerd';
+        }
+
+        header('Location: dashboard.php?melding=' . $cancelResult . '&call_id=' . urlencode($callToCancel['call_id']));
+        exit;
+    } catch (PDOException $e) {
+        // Databasefout: toon de technische melding niet aan de klant
+        error_log('dashboard.php: ' . $e->getMessage());
+        $cancelError = 'Je oproep kon niet worden geannuleerd. Probeer opnieuw of bel Roadly.';
+    } catch (Exception $e) {
+        $cancelError = $e->getMessage();
+    }
+}
 
 try {
     $customer = Customer::getById($customerId);
@@ -75,6 +115,24 @@ try {
     }
 
     $lastClosedCall = Call::getLastClosedByCustomerId($customerId);
+
+    // "Oproep annuleren" opent de dialoog, alleen voor een oproep van deze klant
+    $callToConfirm = false;
+    if (isset($_GET['annuleren'])) {
+        $callToConfirm = Call::getByIdForCustomer($_GET['annuleren'], $customerId);
+    }
+
+    // Melding na het annuleren. De oproep uit de URL zoeken we alleen bij deze klant.
+    $cancelMessage = '';
+    $cancelledCall = false;
+    $cancelledCallsLeft = 0;
+    if (isset($_GET['melding']) && isset($_GET['call_id'])) {
+        $cancelMessage = $_GET['melding'];
+        $cancelledCall = Call::getByIdForCustomer($_GET['call_id'], $customerId);
+        if ($cancelledCall) {
+            $cancelledCallsLeft = max(0, $callsIncluded - Call::countUsedBySubscriptionId($cancelledCall['subscription_id']));
+        }
+    }
 } catch (PDOException $e) {
     // Databasefout: toon de technische melding niet aan de klant
     error_log('dashboard.php: ' . $e->getMessage());
@@ -177,11 +235,11 @@ if (in_array($dashboardState, ['opgelost', 'garage'])) {
     $callPhase = 'afgesloten';
 }
 
-// Nog niet actief: de varianten van wachten en onderweg (annuleren, live vernieuwen)
-if (in_array($dashboardState, ['annuleren-dialoog', 'lang-wachten', 'status-niet-vernieuwd'])) {
+// Nog niet actief: de varianten van wachten en onderweg (live vernieuwen)
+if (in_array($dashboardState, ['lang-wachten', 'status-niet-vernieuwd'])) {
     $callPhase = 'wachten';
 }
-if (in_array($dashboardState, ['annuleren-te-laat', 'status-veranderd'])) {
+if ($dashboardState === 'status-veranderd') {
     $callPhase = 'onderweg';
 }
 
@@ -198,7 +256,8 @@ $canReportBreakdown = true;
 $showOverview = true;
 $notice = null;
 $noticePosition = '';
-$showCancelDialog = $dashboardState === 'annuleren-dialoog';
+// De dialoog K07b alleen zolang de oproep nog geannuleerd kan worden
+$showCancelDialog = $callToConfirm && in_array($callToConfirm['status'], ['wachten', 'toegewezen']);
 
 // Nog niet actief: betaalstatus van de factuur (KA5)
 if ($dashboardState === 'betaling-te-laat') {
@@ -212,9 +271,9 @@ if ($dashboardState === 'betaling-te-laat') {
     $noticePosition = 'top';
 }
 
-// Nog niet actief: komt met het issue voor annuleren
-if ($dashboardState === 'oproep-geannuleerd') {
-    $notice = ['type' => 'success', 'text' => 'Je oproep is geannuleerd. Deze oproep telt niet mee: je hebt nog ' . $callsLeft . ' van ' . $callsIncluded . ' oproepen.'];
+// K04c: de oproep is geannuleerd en telt niet mee
+if ($cancelledCall && $cancelMessage === 'geannuleerd' && $cancelledCall['status'] === 'geannuleerd') {
+    $notice = ['type' => 'success', 'text' => 'Je oproep is geannuleerd. Deze oproep telt niet mee: je hebt nog ' . $cancelledCallsLeft . ' van ' . $callsIncluded . ' oproepen.'];
     $noticePosition = 'after-title';
 }
 
@@ -292,9 +351,19 @@ if ($callPhase === 'bezig') {
     $canReportBreakdown = false;
 }
 
-// Nog niet actief: komt met het issue voor annuleren
-if ($dashboardState === 'annuleren-te-laat') {
-    $notice = ['type' => 'info', 'text' => 'Annuleren lukte niet: ' . $activeCall['first_name'] . ' nam je oproep net aan en is onderweg.'];
+// Annuleren lukte niet: een pechverhelper nam de oproep net aan
+if ($cancelledCall && $cancelMessage === 'annuleren-te-laat') {
+    $lateText = 'Annuleren lukte niet: je oproep is al aangenomen.';
+    if ($cancelledCall['first_name'] !== null) {
+        $lateText = 'Annuleren lukte niet: ' . $cancelledCall['first_name'] . ' nam je oproep net aan en is onderweg.';
+    }
+    $notice = ['type' => 'info', 'text' => $lateText];
+    $noticePosition = 'after-counters';
+}
+
+// Annuleren kon niet verwerkt worden (sessie verlopen of databasefout)
+if ($cancelError !== '') {
+    $notice = ['type' => 'warning', 'text' => $cancelError];
     $noticePosition = 'after-counters';
 }
 
@@ -420,10 +489,10 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
                                     </div>
                                     <a class="button button--secondary" href="tel:<?php echo htmlspecialchars($vehicleCall['helperPhone'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($vehicleCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
                                 <?php elseif ($vehicleCanCancel): ?>
-                                    <!-- Verwerkt nog niets: later toont de klasse eerst de dialoog K07b voor dit voertuig -->
-                                    <form action="dashboard.php" method="post">
-                                        <input type="hidden" name="license_plate" value="<?php echo htmlspecialchars($vehicleCard['licensePlate'], ENT_QUOTES, 'UTF-8'); ?>">
-                                        <button class="button button--danger form__button" type="submit" name="action" value="cancel-request">Oproep voor <?php echo htmlspecialchars($vehicleCard['licensePlate'], ENT_QUOTES, 'UTF-8'); ?> annuleren</button>
+                                    <!-- GET: opent alleen de dialoog K07b voor dit voertuig, annuleert nog niets -->
+                                    <form action="dashboard.php" method="get">
+                                        <input type="hidden" name="annuleren" value="<?php echo htmlspecialchars($vehicleCard['activeCall']['call_id'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        <button class="button button--danger form__button" type="submit">Oproep voor <?php echo htmlspecialchars($vehicleCard['licensePlate'], ENT_QUOTES, 'UTF-8'); ?> annuleren</button>
                                     </form>
                                 <?php endif; ?>
                             </article>
@@ -472,9 +541,10 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
                 <?php endif; ?>
 
                 <?php if ($canCancel): ?>
-                    <!-- Verwerkt nog niets: later toont de klasse eerst de dialoog K07b -->
-                    <form action="dashboard.php" method="post">
-                        <button class="button button--danger form__button" type="submit" name="action" value="cancel-request" aria-describedby="cancel-note">Oproep annuleren</button>
+                    <!-- GET: opent alleen de dialoog K07b, annuleert nog niets -->
+                    <form action="dashboard.php" method="get">
+                        <input type="hidden" name="annuleren" value="<?php echo htmlspecialchars($activeCall['call_id'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <button class="button button--danger form__button" type="submit" aria-describedby="cancel-note">Oproep annuleren</button>
                     </form>
                     <p class="note note--primary" id="cancel-note">Kan zolang niemand je oproep heeft aangenomen. Een geannuleerde oproep telt niet mee.</p>
                 <?php elseif ($helperIsComing): ?>
@@ -575,9 +645,11 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
                 <h2 id="cancel-title">Oproep annuleren?</h2>
                 <p id="cancel-text">Er zoekt dan niemand meer een pechverhelper voor je. Een geannuleerde oproep telt niet mee.</p>
                 <div class="dialog__actions">
-                    <!-- Verwerkt nog niets: later annuleert de klasse de oproep en toont ze K04c -->
+                    <!-- Annuleert de oproep. De server controleert opnieuw van wie ze is en of het nog kan. -->
                     <form action="dashboard.php" method="post">
-                        <button class="button button--danger dialog__button" type="submit" name="action" value="cancel-call">Ja, annuleren</button>
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($callToConfirm['call_id'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <button class="button button--danger dialog__button" type="submit">Ja, annuleren</button>
                     </form>
                     <form method="dialog">
                         <button class="button button--secondary dialog__button" type="submit" autofocus>Nee, blijven wachten</button>

@@ -30,6 +30,7 @@ $vehicleChoices = [];
 $activeCallPlates = [];
 $blockMessage = '';
 $callNumber = 0;
+$isExtraCall = false;
 $error = '';
 
 try {
@@ -61,7 +62,8 @@ try {
             $choiceText = $vehicleTypes[$choice['vehicle_type']] . ', ' . $choice['build_year'];
             if ($choiceBlockReason === '') {
                 $subscription = Vehicle::getCurrentSubscription($choice['vehicle_id']);
-                $callsLeft = $callsIncluded - Call::countUsedBySubscriptionId($subscription['subscription_id']);
+                // Na de gratis oproepen kan een extra oproep: nooit minder dan 0 over
+                $callsLeft = max(0, $callsIncluded - Call::countUsedBySubscriptionId($subscription['subscription_id']));
                 $choiceText .= ' · ' . $callsLeft . ' van ' . $callsIncluded . ' oproepen over';
             }
 
@@ -88,6 +90,7 @@ try {
         if ($blockMessage === '') {
             $subscription = Vehicle::getCurrentSubscription($vehicle['vehicle_id']);
             $callNumber = Call::getCallNumber($subscription['subscription_id']);
+            $isExtraCall = Call::isExtraCall($subscription['subscription_id']);
         }
     }
 
@@ -149,6 +152,26 @@ try {
         $call->setPostalCode($postalCode);
         $call->setCity($city);
         $call->setLocationDetail($locationDetail);
+
+        // Extra oproep: nog niet opslaan. De klant ziet eerst de prijs op pech-bevestiging.php.
+        // De gecontroleerde gegevens wachten tot dan in de sessie, zodat niemand ze tussendoor aanpast.
+        if ($isExtraCall) {
+            $_SESSION['pending_call'] = [
+                'vehicle_id' => $vehicle['vehicle_id'],
+                'breakdown_type' => $call->getBreakdownType(),
+                'description' => $call->getDescription(),
+                'contact_phone' => $call->getContactPhone(),
+                'latitude' => $call->getLatitude(),
+                'longitude' => $call->getLongitude(),
+                'street' => $call->getStreet(),
+                'postal_code' => $call->getPostalCode(),
+                'city' => $call->getCity(),
+                'location_detail' => $call->getLocationDetail(),
+            ];
+            header('Location: pech-bevestiging.php');
+            exit;
+        }
+
         $call->save();
 
         header('Location: dashboard.php');
@@ -269,7 +292,7 @@ foreach ($vehicleChoices as $choice) {
                 <p class="note note--primary"><strong>In gevaar? Bel 112.</strong></p>
             </section>
         <?php elseif ($blockMessage !== ''): ?>
-            <!-- Geen oproep mogelijk voor dit voertuig: geen abonnement, al een lopende oproep of de gratis oproepen zijn op (extra oproep: KB4) -->
+            <!-- Geen oproep mogelijk voor dit voertuig: geen abonnement of al een lopende oproep -->
             <section class="form" aria-labelledby="blocked-title">
                 <h1 id="blocked-title">Pech melden voor <?php echo htmlspecialchars($vehicle['license_plate'], ENT_QUOTES, 'UTF-8'); ?></h1>
                 <div class="alert alert--warning" role="alert">
@@ -389,7 +412,11 @@ foreach ($vehicleChoices as $choice) {
                         Pech melden
                     </button>
 
-                    <p class="note note--primary" id="call-count">Dit is oproep <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($callsIncluded, ENT_QUOTES, 'UTF-8'); ?> in deze periode. Inbegrepen in je abonnement.</p>
+                    <?php if ($isExtraCall): ?>
+                        <p class="note note--primary" id="call-count">Je <?php echo htmlspecialchars($callsIncluded, ENT_QUOTES, 'UTF-8'); ?> inbegrepen oproepen zijn gebruikt. Dit wordt een extra oproep: je ziet eerst wat ze kost.</p>
+                    <?php else: ?>
+                        <p class="note note--primary" id="call-count">Dit is oproep <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($callsIncluded, ENT_QUOTES, 'UTF-8'); ?> in deze periode. Inbegrepen in je abonnement.</p>
+                    <?php endif; ?>
                 </form>
             </section>
         <?php endif; ?>
