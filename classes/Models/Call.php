@@ -391,6 +391,14 @@ class Call
         return $statement->fetchColumn();
     }
 
+    // Locatie van een oproep als één tekst: "E40 richting Brussel, Kilometerpaal 52, 9050 Gentbrugge".
+    // Straat en detail zijn optioneel; array_filter laat de lege weg.
+    public static function getLocationText($call)
+    {
+        $parts = [$call['street'], $call['location_detail'], $call['postal_code'] . ' ' . $call['city']];
+        return implode(', ', array_filter($parts));
+    }
+
     // PRD: 3 gratis oproepen per abonnementsperiode
     public static function getFreeCallsPerPeriod()
     {
