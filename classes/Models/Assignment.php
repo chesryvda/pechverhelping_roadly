@@ -168,11 +168,39 @@ class Assignment
         }
     }
 
+    // Zet een voorstel op 'geen-antwoord': niet antwoorden binnen 60 s telt als weigering (PRD Toewijzing)
+    public static function markNoAnswer($offerId)
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare("UPDATE call_offers SET response = 'geen-antwoord', responded_at = NOW() WHERE offer_id = :offer_id AND response IS NULL");
+        $query->bindValue(':offer_id', $offerId);
+        return $query->execute();
+    }
+
+    // Voorstellen ouder dan 60 seconden zonder antwoord worden 'geen-antwoord',
+    // en de oproep gaat naar de volgende kandidaat (of terug naar 'wachten' als er niemand meer is)
+    public static function expireOffers()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT offer_id, call_id FROM call_offers WHERE response IS NULL AND offered_at < NOW() - INTERVAL 60 SECOND');
+        $statement->execute();
+        $expiredOffers = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($expiredOffers as $expiredOffer) {
+            Assignment::markNoAnswer($expiredOffer['offer_id']);
+
+            // offerCall() doet niets als de oproep intussen niet meer wacht of toegewezen is (bv. geannuleerd)
+            Assignment::offerCall($expiredOffer['call_id']);
+        }
+    }
+
     // De volledige controle, zonder cron (T-08): loopt bij elke AJAX-vraag (nu via locatie-opslaan.php).
+    // Eerst de verlopen voorstellen, zodat wie niet antwoordde weer vrij is voor de wachtende oproepen.
     // Let op: zonder transacties kunnen twee vragen op exact hetzelfde moment dezelfde oproep
     // aan twee pechverhelpers voorstellen. Met een vraag per 30 seconden is dat onwaarschijnlijk.
     public static function checkAll()
     {
+        Assignment::expireOffers();
         Assignment::assignWaitingCalls();
     }
 }
