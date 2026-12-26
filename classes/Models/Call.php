@@ -186,10 +186,18 @@ class Call
         return $this->contactPhone;
     }
 
+    // "0478 12 34 56" wordt "+32478123456", zoals in de database
     public function setContactPhone($contactPhone)
     {
+        $contactPhone = str_replace([' ', '.', '/', '-'], '', $contactPhone);
         if (empty($contactPhone)) {
             throw new Exception('Vul een telefoonnummer in waarop we je kunnen bereiken.');
+        }
+        if (substr($contactPhone, 0, 1) === '0') {
+            $contactPhone = '+32' . substr($contactPhone, 1);
+        }
+        if (!preg_match('/^\+[0-9]{8,14}$/', $contactPhone)) {
+            throw new Exception('Vul een geldig telefoonnummer in, zoals 0478 12 34 56.');
         }
         $this->contactPhone = $contactPhone;
         return $this;
@@ -349,6 +357,25 @@ class Call
         return $this;
     }
 
+    // Een nieuwe oproep: altijd 'wachten', zonder pechverhelper en zonder extra kost (die komt in KB4)
+    public function save()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("INSERT INTO calls (subscription_id, status, license_plate, breakdown_type, description, contact_phone, latitude, longitude, street, postal_code, city, location_detail, extra_fee) VALUES (:subscription_id, 'wachten', :license_plate, :breakdown_type, :description, :contact_phone, :latitude, :longitude, :street, :postal_code, :city, :location_detail, 0)");
+        $statement->bindValue(':subscription_id', $this->getSubscriptionId());
+        $statement->bindValue(':license_plate', $this->getLicensePlate());
+        $statement->bindValue(':breakdown_type', $this->getBreakdownType());
+        $statement->bindValue(':description', $this->getDescription());
+        $statement->bindValue(':contact_phone', $this->getContactPhone());
+        $statement->bindValue(':latitude', $this->getLatitude());
+        $statement->bindValue(':longitude', $this->getLongitude());
+        $statement->bindValue(':street', $this->getStreet());
+        $statement->bindValue(':postal_code', $this->getPostalCode());
+        $statement->bindValue(':city', $this->getCity());
+        $statement->bindValue(':location_detail', $this->getLocationDetail());
+        return $statement->execute();
+    }
+
     // Alle oproepen van de klant, nieuwste eerst, met de periode van het abonnement.
     // calls.license_plate is de nummerplaat op het moment van de oproep.
     public static function getByCustomerId($customerId)
@@ -437,5 +464,32 @@ class Call
             return 'geen-oproep';
         }
         return $firstCallStatus;
+    }
+
+    // Waarom de klant voor dit voertuig nu geen oproep kan doen, of '' als het wel kan.
+    // De extra oproep na de gratis oproepen komt in KB4: tot dan kan de klant Roadly bellen.
+    public static function getBlockReason($vehicleId)
+    {
+        $subscription = Vehicle::getCurrentSubscription($vehicleId);
+        if (!$subscription) {
+            return 'Je hebt geen lopend abonnement voor dit voertuig. Verleng eerst je abonnement.';
+        }
+
+        if (Vehicle::hasActiveCall($vehicleId)) {
+            return 'Er loopt al een oproep voor dit voertuig.';
+        }
+
+        $freeCalls = Call::getFreeCallsPerPeriod();
+        if (Call::countUsedBySubscriptionId($subscription['subscription_id']) >= $freeCalls) {
+            return 'Je ' . $freeCalls . ' gratis oproepen voor dit voertuig zijn op. Bel Roadly.';
+        }
+
+        return '';
+    }
+
+    // De hoeveelste oproep de nieuwe oproep wordt in deze periode: "oproep 2 van 3"
+    public static function getCallNumber($subscriptionId)
+    {
+        return Call::countUsedBySubscriptionId($subscriptionId) + 1;
     }
 }
