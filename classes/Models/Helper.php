@@ -3,9 +3,15 @@ namespace Roadly\Models;
 
 use Roadly\Db;
 use PDO;
+use Exception;
 
 class Helper
 {
+    private $id;
+    private $firstName;
+    private $lastName;
+    private $selectedVehicleTypes;
+
     // Haalt één pechverhelper op als rij uit de database (sleutels = kolomnamen), of false
     public static function getById($helperId)
     {
@@ -82,5 +88,96 @@ class Helper
             return 'actief';
         }
         return 'gedeactiveerd';
+    }
+
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    public function setId($id)
+    {
+        $this->id = $id;
+        return $this;
+    }
+
+    public function getFirstName()
+    {
+        return $this->firstName;
+    }
+
+    public function setFirstName($firstName)
+    {
+        $firstName = trim($firstName);
+        if (empty($firstName)) {
+            throw new Exception('Vul je voornaam in.');
+        }
+        $this->firstName = $firstName;
+        return $this;
+    }
+
+    public function getLastName()
+    {
+        return $this->lastName;
+    }
+
+    public function setLastName($lastName)
+    {
+        $lastName = trim($lastName);
+        if (empty($lastName)) {
+            throw new Exception('Vul je familienaam in.');
+        }
+        $this->lastName = $lastName;
+        return $this;
+    }
+
+    public function getSelectedVehicleTypes()
+    {
+        return $this->selectedVehicleTypes;
+    }
+
+    // Verwacht een array met codes, bv. ['personenwagen', 'camper']
+    public function setSelectedVehicleTypes($vehicleTypes)
+    {
+        if (!is_array($vehicleTypes) || empty($vehicleTypes)) {
+            throw new Exception('Vink minstens één voertuigtype aan.');
+        }
+
+        // Alleen codes uit de vaste lijst, ook als iemand het formulier aanpast
+        $vehicleTypeLabels = Helper::getVehicleTypeLabels();
+        foreach ($vehicleTypes as $vehicleType) {
+            if (!array_key_exists($vehicleType, $vehicleTypeLabels)) {
+                throw new Exception('Kies alleen voertuigtypes uit de lijst.');
+            }
+        }
+
+        $this->selectedVehicleTypes = $vehicleTypes;
+        return $this;
+    }
+
+    // Slaat naam en voertuigtypes op. Roep eerst alle setters op.
+    public function update()
+    {
+        $conn = Db::getConnection();
+
+        $query = $conn->prepare('UPDATE helpers SET first_name = :first_name, last_name = :last_name WHERE helper_id = :helper_id');
+        $query->bindValue(':first_name', $this->getFirstName());
+        $query->bindValue(':last_name', $this->getLastName());
+        $query->bindValue(':helper_id', $this->getId());
+        $query->execute();
+
+        // De oude voertuigtypes weg, daarna de aangevinkte opnieuw toevoegen
+        $query = $conn->prepare('DELETE FROM helper_vehicle_types WHERE helper_id = :helper_id');
+        $query->bindValue(':helper_id', $this->getId());
+        $query->execute();
+
+        foreach ($this->getSelectedVehicleTypes() as $vehicleType) {
+            $query = $conn->prepare('INSERT INTO helper_vehicle_types (helper_id, vehicle_type) VALUES (:helper_id, :vehicle_type)');
+            $query->bindValue(':helper_id', $this->getId());
+            $query->bindValue(':vehicle_type', $vehicleType);
+            $query->execute();
+        }
+
+        return true;
     }
 }
