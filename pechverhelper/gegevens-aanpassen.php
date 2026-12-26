@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
+include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
@@ -11,18 +12,58 @@ $headerBackPage = 'profiel.php';
 
 // Staat niet in Figma: zelfde velden als V03 "Over jou", maar vanaf V08 Profiel.
 // Personeelsnummer, bedrijfs-e-mail en bedrijfstelefoon staan er niet in: die beheert de admin.
-// Verwerkt nog niets. Later controleert een klasse op de server: alle velden ingevuld,
-// werkregio is 4 cijfers, en de pechverhelper past alleen zijn eigen account aan (uit de sessie, nooit uit de URL).
-// Daarna gaat hij terug naar profiel.php.
 
-// Nepdata: later haalt een klasse de gegevens van de aangemelde pechverhelper uit de database.
-$helper = [
-    'firstName' => 'Kevin',
-    'lastName' => 'Claes',
-    'postalCode' => '9000',
-    // Uit helper_vehicle_types: deze types zijn al aangevinkt
-    'vehicleTypes' => ['personenwagen', 'bestelwagen'],
-];
+// Tijdelijk: later uit de sessie na het aanmelden
+$helperId = 1;
+
+$helper = Helper::getById($helperId);
+
+// Bestaat deze pechverhelper niet, dan tonen we de foutpagina (404) en stoppen we hier
+if (!$helper) {
+    include __DIR__ . '/fout.php';
+    exit;
+}
+
+// Wat in het formulier staat: eerst de gegevens uit de database
+$firstName = $helper['first_name'];
+$lastName = $helper['last_name'];
+$checkedVehicleTypes = Helper::getVehicleTypes($helperId);
+
+if (!empty($_POST)) {
+    // Na een fout blijft staan wat de pechverhelper ingevuld en aangevinkt had
+    $firstName = '';
+    if (isset($_POST['first_name'])) {
+        $firstName = $_POST['first_name'];
+    }
+    $lastName = '';
+    if (isset($_POST['last_name'])) {
+        $lastName = $_POST['last_name'];
+    }
+    $checkedVehicleTypes = [];
+    if (isset($_POST['vehicle_types'])) {
+        $checkedVehicleTypes = $_POST['vehicle_types'];
+    }
+
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        $helperToUpdate = new Helper();
+        $helperToUpdate->setId($helperId);
+        $helperToUpdate->setFirstName($firstName);
+        $helperToUpdate->setLastName($lastName);
+        $helperToUpdate->setSelectedVehicleTypes($checkedVehicleTypes);
+        $helperToUpdate->update();
+
+        header('Location: profiel.php');
+        exit;
+    } catch (PDOException $e) {
+        $error = 'Je gegevens konden niet worden opgeslagen. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
 
 // Codes zoals vehicle_types.vehicle_type in database/schema.sql
 $vehicleTypeLabels = Helper::getVehicleTypeLabels();
@@ -41,36 +82,37 @@ $vehicleTypeLabels = Helper::getVehicleTypeLabels();
         <section class="form form--compact">
             <h1>Gegevens aanpassen</h1>
 
+            <?php if (isset($error)): ?>
+                <div class="alert alert--error" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                    <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
+            <?php endif; ?>
+
             <form class="form__fields" action="gegevens-aanpassen.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+
                 <div class="input">
                     <label class="input__label" for="first-name">Voornaam</label>
                     <div class="input__box">
-                        <input class="input__control" id="first-name" name="first_name" type="text" autocomplete="given-name" value="<?php echo htmlspecialchars($helper['firstName'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="first-name" name="first_name" type="text" autocomplete="given-name" value="<?php echo htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="last-name">Familienaam</label>
                     <div class="input__box">
-                        <input class="input__control" id="last-name" name="last_name" type="text" autocomplete="family-name" value="<?php echo htmlspecialchars($helper['lastName'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="last-name" name="last_name" type="text" autocomplete="family-name" value="<?php echo htmlspecialchars($lastName, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 
-                <div class="input">
-                    <label class="input__label" for="postal-code">Werkregio (postcode)</label>
-                    <div class="input__box">
-                        <input class="input__control" id="postal-code" name="postal_code" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{4}" maxlength="4" value="<?php echo htmlspecialchars($helper['postalCode'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="postal-code-help" required>
-                    </div>
-                    <p class="input__hint" id="postal-code-help">Je ziet oproepen in en rond deze regio.</p>
-                </div>
-
-                <!-- Minstens één aanvinken kan HTML niet afdwingen: later controleert een klasse dat op de server -->
+                <!-- Minstens één aanvinken kan HTML niet afdwingen: Helper::setSelectedVehicleTypes() controleert dat op de server -->
                 <fieldset class="choice-tile-group" aria-describedby="vehicle-types-help">
                     <legend class="choice-tile-group__legend">Welke voertuigen kan je vervoeren?</legend>
 
                     <?php foreach ($vehicleTypeLabels as $vehicleType => $label): ?>
                         <label class="choice-tile">
-                            <input class="choice-tile__input" type="checkbox" name="vehicle_types[]" value="<?php echo htmlspecialchars($vehicleType, ENT_QUOTES, 'UTF-8'); ?>"<?php if (in_array($vehicleType, $helper['vehicleTypes'], true)) echo ' checked'; ?>>
+                            <input class="choice-tile__input" type="checkbox" name="vehicle_types[]" value="<?php echo htmlspecialchars($vehicleType, ENT_QUOTES, 'UTF-8'); ?>"<?php if (in_array($vehicleType, $checkedVehicleTypes, true)) echo ' checked'; ?>>
                             <span class="choice-tile__label"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></span>
                         </label>
                     <?php endforeach; ?>
