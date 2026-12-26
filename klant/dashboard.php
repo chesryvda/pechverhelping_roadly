@@ -84,11 +84,21 @@ try {
         if ($vehicleActiveCall) {
             $activeCalls[] = $vehicleActiveCall;
 
+            // Zolang niemand aanvaardde, is er geen pechverhelper: dan lege tekst (js/oproep-volgen.js vult ze later in)
+            $vehicleHelperFirstName = '';
+            $vehicleHelperPhone = '';
+            if ($vehicleActiveCall['first_name'] !== null) {
+                $vehicleHelperFirstName = $vehicleActiveCall['first_name'];
+                $vehicleHelperPhone = $vehicleActiveCall['phone'];
+            }
+
             $vehicleCall = [
+                'callId' => $vehicleActiveCall['call_id'],
                 'phase' => Call::getPhase($vehicleActiveCall['status']),
                 'text' => Call::getStatusText($vehicleActiveCall),
-                'helperFirstName' => $vehicleActiveCall['first_name'],
-                'helperPhone' => $vehicleActiveCall['phone'],
+                'isLongWait' => Call::isLongWait($vehicleActiveCall['status'], $vehicleActiveCall['created_at']),
+                'helperFirstName' => $vehicleHelperFirstName,
+                'helperPhone' => $vehicleHelperPhone,
             ];
         }
 
@@ -189,16 +199,25 @@ if ($subscription) {
 
 // Gegevens van de lopende oproep (1 voertuig)
 $reportedAt = '';
-$acceptedAt = '';
 $callLocation = '';
+$callText = '';
+$isLongWait = false;
+$helperFirstName = '';
+$helperPhone = '';
 
 if ($activeCall) {
     $reportedAt = Format::time($activeCall['created_at']);
     $callLocation = Call::getLocationText($activeCall);
-    if ($activeCall['accepted_at'] !== null) {
-        $acceptedAt = Format::time($activeCall['accepted_at']);
+    $callText = Call::getStatusText($activeCall);
+    $isLongWait = Call::isLongWait($activeCall['status'], $activeCall['created_at']);
+    if ($activeCall['first_name'] !== null) {
+        $helperFirstName = $activeCall['first_name'];
+        $helperPhone = $activeCall['phone'];
     }
 }
+
+// Live volgen (KB5): het uur van deze gegevens, voor de melding als vernieuwen niet lukt
+$lastUpdate = Format::time(date('Y-m-d H:i:s'));
 
 $safetyTips = [
     'Zet je fluohesje aan voor je uitstapt.',
@@ -216,14 +235,6 @@ if ($activeCall) {
 // Nog niet actief: de afgesloten oproep tonen meteen na het afsluiten (K09, issue voor afsluiten)
 if (in_array($dashboardState, ['opgelost', 'garage'])) {
     $callPhase = 'afgesloten';
-}
-
-// Nog niet actief: de varianten van wachten en onderweg (live vernieuwen)
-if (in_array($dashboardState, ['lang-wachten', 'status-niet-vernieuwd'])) {
-    $callPhase = 'wachten';
-}
-if ($dashboardState === 'status-veranderd') {
-    $callPhase = 'onderweg';
 }
 
 // Annuleren kan alleen zolang niemand de oproep aanvaard heeft (PRD K3.3)
@@ -303,18 +314,6 @@ if ($canCancel || $helperIsComing) {
     $canReportBreakdown = false;
 }
 
-// Nog niet actief: komt met live vernieuwen van de status
-if ($dashboardState === 'lang-wachten') {
-    $notice = ['type' => 'warning', 'text' => 'Er is nog geen pechverhelper vrij in je buurt. We blijven zoeken. Sta je op een gevaarlijke plek? Bel Roadly of 112.'];
-    $noticePosition = 'after-text';
-}
-
-// Nog niet actief: komt met live vernieuwen van de status
-if ($dashboardState === 'status-niet-vernieuwd') {
-    $notice = ['type' => 'warning', 'text' => 'We kunnen je status nu niet vernieuwen. Twijfel je? Bel Roadly.'];
-    $noticePosition = 'after-text';
-}
-
 // Annuleren lukte niet: een pechverhelper nam de oproep net aan
 if ($cancelledCall && $cancelMessage === 'annuleren-te-laat') {
     $lateText = 'Annuleren lukte niet: je oproep is al aangenomen.';
@@ -328,12 +327,6 @@ if ($cancelledCall && $cancelMessage === 'annuleren-te-laat') {
 // Annuleren kon niet verwerkt worden (sessie verlopen of databasefout)
 if ($cancelError !== '') {
     $notice = ['type' => 'warning', 'text' => $cancelError];
-    $noticePosition = 'after-counters';
-}
-
-// Nog niet actief: komt met live vernieuwen van de status
-if ($dashboardState === 'status-veranderd') {
-    $notice = ['type' => 'success', 'text' => 'Nieuwe status: ' . $activeCall['first_name'] . ' heeft je oproep aangenomen.'];
     $noticePosition = 'after-counters';
 }
 
@@ -371,6 +364,9 @@ if ($dashboardState === 'twee-oproepen') {
 
 // Veilig wachten tonen zodra er voor een voertuig een oproep loopt
 $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
+
+// Live volgen (KB5): alleen met een lopende oproep laadt de pagina de kaart en js/oproep-volgen.js
+$followCalls = count($activeCalls) > 0;
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -378,13 +374,17 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Roadly</title>
     <link rel="stylesheet" href="../css/main.css">
+    <?php if ($followCalls): ?>
+        <link rel="stylesheet" href="../js/leaflet/leaflet.css">
+    <?php endif; ?>
 </head>
 <body>
     <?php include __DIR__ . "/../includes/header.php"; ?>
 
     <main id="main" tabindex="-1" class="wrapper">
         <div class="klant-dashboard<?php if (!$showOverview && $callPhase === 'geen') echo ' klant-dashboard--single'; ?>">
-            <div class="klant-dashboard__main">
+            <!-- Met 1 voertuig en een lopende oproep: data-call-id en data-status zijn voor js/oproep-volgen.js -->
+            <div class="klant-dashboard__main"<?php if (!$hasTwoVehicles && $activeCall): ?> data-call-id="<?php echo htmlspecialchars($activeCall['call_id'], ENT_QUOTES, 'UTF-8'); ?>" data-status="<?php echo htmlspecialchars($activeCall['status'], ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
                 <?php if ($notice !== null && $noticePosition === 'top'): ?>
                     <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="alert">
                         <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
@@ -404,7 +404,7 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
                     <p><?php echo htmlspecialchars($closedCall['nextStep'], ENT_QUOTES, 'UTF-8'); ?></p>
                 <?php else: ?>
                     <h1 class="visually-hidden">Je oproep</h1>
-                    <span class="badge badge--<?php echo htmlspecialchars($callPhase, ENT_QUOTES, 'UTF-8'); ?> klant-dashboard__status"><?php echo htmlspecialchars(Call::getStatusLabel($callPhase), ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="badge badge--<?php echo htmlspecialchars($callPhase, ENT_QUOTES, 'UTF-8'); ?> klant-dashboard__status js-call-badge"><?php echo htmlspecialchars(Call::getStatusLabel($callPhase), ENT_QUOTES, 'UTF-8'); ?></span>
                 <?php endif; ?>
 
                 <?php if ($notice !== null && $noticePosition === 'after-title'): ?>
@@ -434,28 +434,38 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
                             $vehicleCanCancel = $vehicleCall !== null && in_array($vehicleCall['phase'], ['wachten', 'toegewezen']);
                             $vehicleHelperIsComing = $vehicleCall !== null && in_array($vehicleCall['phase'], ['onderweg', 'bezig']);
                             ?>
-                            <article class="card" aria-labelledby="vehicle-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
+                            <!-- Met een lopende oproep: data-call-id en data-status zijn voor js/oproep-volgen.js -->
+                            <article class="card" aria-labelledby="vehicle-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"<?php if ($vehicleCall !== null): ?> data-call-id="<?php echo htmlspecialchars($vehicleCall['callId'], ENT_QUOTES, 'UTF-8'); ?>" data-status="<?php echo htmlspecialchars($vehicleCall['phase'], ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
                                 <div class="card__header">
                                     <h3 class="card__title" id="vehicle-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($vehicleCard['licensePlate'] . ' · ' . $vehicleCard['type'], ENT_QUOTES, 'UTF-8'); ?></h3>
                                     <?php if ($vehicleCall !== null): ?>
-                                        <span class="badge badge--<?php echo htmlspecialchars($vehicleCall['phase'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(Call::getStatusLabel($vehicleCall['phase']), ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <span class="badge badge--<?php echo htmlspecialchars($vehicleCall['phase'], ENT_QUOTES, 'UTF-8'); ?> js-call-badge"><?php echo htmlspecialchars(Call::getStatusLabel($vehicleCall['phase']), ENT_QUOTES, 'UTF-8'); ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <p class="card__text"><?php echo htmlspecialchars($vehicleCard['subscriptionText'], ENT_QUOTES, 'UTF-8'); ?></p>
 
                                 <?php if ($vehicleCall !== null): ?>
-                                    <p class="card__body"><?php echo htmlspecialchars($vehicleCall['text'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <?php endif; ?>
+                                    <p class="card__body js-call-text"><?php echo htmlspecialchars($vehicleCall['text'], ENT_QUOTES, 'UTF-8'); ?></p>
 
-                                <?php if ($vehicleHelperIsComing): ?>
-                                    <div class="map map--low" role="img" aria-label="Kaart met jouw locatie en die van <?php echo htmlspecialchars($vehicleCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?>">
-                                        <p class="map__text">Hier komt de kaart</p>
+                                    <!-- Live volgen: js/oproep-volgen.js toont de blokken die bij de status horen -->
+                                    <div class="alert alert--success js-new-status" role="status" hidden>
+                                        <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
+                                        <p class="alert__text"></p>
                                     </div>
-                                    <a class="button button--secondary" href="tel:<?php echo htmlspecialchars($vehicleCall['helperPhone'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($vehicleCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?></a>
-                                <?php elseif ($vehicleCanCancel): ?>
+                                    <div class="alert alert--warning js-long-wait" role="alert"<?php if (!$vehicleCall['isLongWait']) echo ' hidden'; ?>>
+                                        <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
+                                        <p class="alert__text">Er is nog geen pechverhelper vrij in je buurt. We blijven zoeken. Sta je op een gevaarlijke plek? Bel Roadly of 112.</p>
+                                    </div>
+
+                                    <p class="card__body js-arrival-block" hidden>Verwachte aankomst: <strong class="js-arrival">volgt</strong></p>
+                                    <div class="map map--low js-helper-block js-call-map" role="img" aria-label="Kaart met jouw locatie en die van <?php echo htmlspecialchars($vehicleCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?>"<?php if (!$vehicleHelperIsComing) echo ' hidden'; ?>>
+                                        <p class="map__text">Kaart laden…</p>
+                                    </div>
+                                    <a class="button button--secondary js-helper-block js-helper-call" href="tel:<?php echo htmlspecialchars($vehicleCall['helperPhone'], ENT_QUOTES, 'UTF-8'); ?>"<?php if (!$vehicleHelperIsComing) echo ' hidden'; ?>>Bel <span class="js-helper-name"><?php echo htmlspecialchars($vehicleCall['helperFirstName'], ENT_QUOTES, 'UTF-8'); ?></span></a>
+
                                     <!-- GET: opent alleen de dialoog K07b voor dit voertuig, annuleert nog niets -->
-                                    <form action="dashboard.php" method="get">
-                                        <input type="hidden" name="annuleren" value="<?php echo htmlspecialchars($vehicleCard['activeCall']['call_id'], ENT_QUOTES, 'UTF-8'); ?>">
+                                    <form class="js-cancel-block" action="dashboard.php" method="get"<?php if (!$vehicleCanCancel) echo ' hidden'; ?>>
+                                        <input type="hidden" name="annuleren" value="<?php echo htmlspecialchars($vehicleCall['callId'], ENT_QUOTES, 'UTF-8'); ?>">
                                         <button class="button button--danger form__button" type="submit">Oproep voor <?php echo htmlspecialchars($vehicleCard['licensePlate'], ENT_QUOTES, 'UTF-8'); ?> annuleren</button>
                                     </form>
                                 <?php endif; ?>
@@ -465,11 +475,26 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
                 <?php else: ?>
                     <div class="klant-dashboard__counters">
                         <?php foreach ($counters as $counter): ?>
-                            <div class="counter-tile">
+                            <div class="counter-tile js-counter">
                                 <p class="counter-tile__value"><?php echo htmlspecialchars($counter['value'], ENT_QUOTES, 'UTF-8'); ?></p>
                                 <p class="counter-tile__label"><?php echo htmlspecialchars($counter['label'], ENT_QUOTES, 'UTF-8'); ?></p>
                             </div>
                         <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($followCalls): ?>
+                    <!-- js/oproep-volgen.js toont dit als de status niet vernieuwd kan worden -->
+                    <div class="alert alert--warning" id="refresh-error" role="alert" hidden>
+                        <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
+                        <p class="alert__text">We kunnen je status nu niet vernieuwen. Laatste update om <span id="last-update"><?php echo htmlspecialchars($lastUpdate, ENT_QUOTES, 'UTF-8'); ?></span>. Twijfel je? Bel Roadly.</p>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!$hasTwoVehicles && $activeCall): ?>
+                    <div class="alert alert--success js-new-status" role="status" hidden>
+                        <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
+                        <p class="alert__text"></p>
                     </div>
                 <?php endif; ?>
 
@@ -480,20 +505,23 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
                     </div>
                 <?php endif; ?>
 
-                <?php if ($callPhase === 'wachten'): ?>
-                    <p>We zoeken een pechverhelper in je buurt. Je ziet hier meteen wanneer iemand je oproep aanneemt. Blijf achter de vangrail met je fluohesje aan.</p>
-                <?php elseif ($callPhase === 'toegewezen'): ?>
-                    <p>We hebben je oproep doorgegeven aan een pechverhelper in je buurt. Zodra hij aanneemt, zie je hier zijn naam en wanneer hij aankomt.</p>
-                <?php elseif ($callPhase === 'onderweg'): ?>
-                    <p><?php echo htmlspecialchars($activeCall['first_name'], ENT_QUOTES, 'UTF-8'); ?> nam je oproep om <?php echo htmlspecialchars($acceptedAt, ENT_QUOTES, 'UTF-8'); ?> aan en is onderweg. Hij belt je als hij in de buurt is. <?php echo htmlspecialchars($callLocation, ENT_QUOTES, 'UTF-8'); ?>.</p>
-                <?php elseif ($callPhase === 'bezig'): ?>
-                    <p><?php echo htmlspecialchars($activeCall['first_name'], ENT_QUOTES, 'UTF-8'); ?> is bij je en werkt aan je auto.</p>
-                <?php endif; ?>
+                <?php if (!$hasTwoVehicles && $activeCall): ?>
+                    <!-- De zin komt uit Call::getStatusText(). js/oproep-volgen.js toont het stuk dat bij de status hoort (data-phase-extra). -->
+                    <p>
+                        <span class="js-call-text"><?php echo htmlspecialchars($callText, ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span data-phase-extra="wachten"<?php if ($callPhase !== 'wachten') echo ' hidden'; ?>>Blijf achter de vangrail met je fluohesje aan.</span>
+                        <span data-phase-extra="toegewezen"<?php if ($callPhase !== 'toegewezen') echo ' hidden'; ?>>Zodra hij aanneemt, zie je hier zijn naam en wanneer hij aankomt.</span>
+                        <span data-phase-extra="onderweg"<?php if ($callPhase !== 'onderweg') echo ' hidden'; ?>>Hij belt je als hij in de buurt is. <?php echo htmlspecialchars($callLocation, ENT_QUOTES, 'UTF-8'); ?>.</span>
+                    </p>
 
-                <?php if ($helperIsComing): ?>
-                    <!-- Later komt hier de echte kaart met beide locaties (PRD K3.2) -->
-                    <div class="map map--low" role="img" aria-label="Kaart met jouw locatie en die van <?php echo htmlspecialchars($activeCall['first_name'], ENT_QUOTES, 'UTF-8'); ?>">
-                        <p class="map__text">Hier komt de kaart</p>
+                    <p class="js-arrival-block" hidden>Verwachte aankomst: <strong class="js-arrival">volgt</strong></p>
+                    <div class="map map--low js-helper-block js-call-map" role="img" aria-label="Kaart met jouw locatie en die van <?php echo htmlspecialchars($helperFirstName, ENT_QUOTES, 'UTF-8'); ?>"<?php if (!$helperIsComing) echo ' hidden'; ?>>
+                        <p class="map__text">Kaart laden…</p>
+                    </div>
+
+                    <div class="alert alert--warning js-long-wait" role="alert"<?php if (!$isLongWait) echo ' hidden'; ?>>
+                        <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
+                        <p class="alert__text">Er is nog geen pechverhelper vrij in je buurt. We blijven zoeken. Sta je op een gevaarlijke plek? Bel Roadly of 112.</p>
                     </div>
                 <?php endif; ?>
 
@@ -504,17 +532,18 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
                     </div>
                 <?php endif; ?>
 
-                <?php if ($canCancel): ?>
-                    <!-- GET: opent alleen de dialoog K07b, annuleert nog niets -->
-                    <form action="dashboard.php" method="get">
+                <?php if (!$hasTwoVehicles && $activeCall): ?>
+                    <!-- Wachten of toegewezen: annuleren kan. GET opent alleen de dialoog K07b, annuleert nog niets. -->
+                    <form class="js-cancel-block" action="dashboard.php" method="get"<?php if (!$canCancel) echo ' hidden'; ?>>
                         <input type="hidden" name="annuleren" value="<?php echo htmlspecialchars($activeCall['call_id'], ENT_QUOTES, 'UTF-8'); ?>">
                         <button class="button button--danger form__button" type="submit" aria-describedby="cancel-note">Oproep annuleren</button>
                     </form>
-                    <p class="note note--primary" id="cancel-note">Kan zolang niemand je oproep heeft aangenomen. Een geannuleerde oproep telt niet mee.</p>
-                <?php elseif ($helperIsComing): ?>
-                    <a class="button button--secondary form__button" href="tel:<?php echo htmlspecialchars($activeCall['phone'], ENT_QUOTES, 'UTF-8'); ?>">Bel <?php echo htmlspecialchars($activeCall['first_name'], ENT_QUOTES, 'UTF-8'); ?></a>
-                    <button class="button button--secondary form__button" type="button" disabled aria-describedby="cancel-note">Oproep annuleren</button>
-                    <p class="note note--primary" id="cancel-note">Annuleren kan niet meer: <?php echo htmlspecialchars($activeCall['first_name'], ENT_QUOTES, 'UTF-8'); ?> heeft je oproep aangenomen.</p>
+                    <p class="note note--primary js-cancel-block" id="cancel-note"<?php if (!$canCancel) echo ' hidden'; ?>>Kan zolang niemand je oproep heeft aangenomen. Een geannuleerde oproep telt niet mee.</p>
+
+                    <!-- Onderweg of bezig: bellen kan, annuleren niet meer -->
+                    <a class="button button--secondary form__button js-helper-block js-helper-call" href="tel:<?php echo htmlspecialchars($helperPhone, ENT_QUOTES, 'UTF-8'); ?>"<?php if (!$helperIsComing) echo ' hidden'; ?>>Bel <span class="js-helper-name"><?php echo htmlspecialchars($helperFirstName, ENT_QUOTES, 'UTF-8'); ?></span></a>
+                    <button class="button button--secondary form__button js-helper-block" type="button" disabled aria-describedby="cancel-closed-note"<?php if (!$helperIsComing) echo ' hidden'; ?>>Oproep annuleren</button>
+                    <p class="note note--primary js-helper-block" id="cancel-closed-note"<?php if (!$helperIsComing) echo ' hidden'; ?>>Annuleren kan niet meer: <span class="js-helper-name"><?php echo htmlspecialchars($helperFirstName, ENT_QUOTES, 'UTF-8'); ?></span> heeft je oproep aangenomen.</p>
                 <?php endif; ?>
 
                 <?php if ($canReportBreakdown): ?>
@@ -624,5 +653,13 @@ $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
     <?php endif; ?>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+
+    <?php if ($followCalls): ?>
+        <!-- Live volgen (PRD K3): elke 5 seconden de status en de kaart vernieuwen, zonder te herladen -->
+        <script src="../js/leaflet/leaflet.js"></script>
+        <script src="../js/kaart.js"></script>
+        <script src="../js/oproep-volgen.js"></script>
+        <script>startFollowingCalls();</script>
+    <?php endif; ?>
 </body>
 </html>
