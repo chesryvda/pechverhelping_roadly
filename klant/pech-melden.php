@@ -15,17 +15,7 @@ $headerBackPage = 'dashboard.php';
 // Tijdelijk: later uit de sessie na het aanmelden
 $customerId = 1;
 
-// Tijdelijk tot KB3: later komt de locatie van het toestel (kaart en gemeente)
-$testLocation = [
-    'latitude' => '51.054300',
-    'longitude' => '3.717400',
-    'street' => 'Korenmarkt',
-    'postal_code' => '9000',
-    'city' => 'Gent',
-];
-
-// Tot KB3 vraagt het toestel de locatie nog niet, dus K05b (geen verbinding) en K05c (locatie niet gevonden) komen nog niet voor
-$locationFound = true;
+// K05b (geen verbinding) komt nog niet voor. K05c (geen locatie) toont js/kaart.js in de browser.
 $showOffline = false;
 
 // De icoontjes staan in klant-pech-melden.css. Zonder icoon krijgt de tegel het standaardicoon (drie puntjes).
@@ -124,6 +114,28 @@ try {
             $locationDetail = trim($_POST['location_detail']);
         }
 
+        // De locatie vult js/kaart.js in. De setters van Call controleren ze, want het formulier is aan te passen.
+        $latitude = '';
+        if (isset($_POST['latitude'])) {
+            $latitude = $_POST['latitude'];
+        }
+        $longitude = '';
+        if (isset($_POST['longitude'])) {
+            $longitude = $_POST['longitude'];
+        }
+        $street = '';
+        if (isset($_POST['street'])) {
+            $street = trim($_POST['street']);
+        }
+        $postalCode = '';
+        if (isset($_POST['postal_code'])) {
+            $postalCode = $_POST['postal_code'];
+        }
+        $city = '';
+        if (isset($_POST['city'])) {
+            $city = $_POST['city'];
+        }
+
         // Het abonnement en de nummerplaat komen uit de database, niet uit het formulier
         $call = new Call();
         $call->setSubscriptionId($subscription['subscription_id']);
@@ -131,11 +143,11 @@ try {
         $call->setBreakdownType($breakdownType);
         $call->setDescription($description);
         $call->setContactPhone($contactPhone);
-        $call->setLatitude($testLocation['latitude']);
-        $call->setLongitude($testLocation['longitude']);
-        $call->setStreet($testLocation['street']);
-        $call->setPostalCode($testLocation['postal_code']);
-        $call->setCity($testLocation['city']);
+        $call->setLatitude($latitude);
+        $call->setLongitude($longitude);
+        $call->setStreet($street);
+        $call->setPostalCode($postalCode);
+        $call->setCity($city);
         $call->setLocationDetail($locationDetail);
         $call->save();
 
@@ -160,6 +172,8 @@ if (!empty($_POST)) {
 }
 
 $showVehicleChoice = $customer && !$vehicle;
+// Alleen bij het formulier laadt de pagina de kaart en zoekt ze de locatie
+$showReportForm = $customer && $vehicle && $blockMessage === '' && !$showOffline;
 $hasChoosableVehicle = false;
 foreach ($vehicleChoices as $choice) {
     if ($choice['block_reason'] === '') {
@@ -172,6 +186,9 @@ foreach ($vehicleChoices as $choice) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($showOffline ? 'Geen verbinding' : 'Pech melden', ENT_QUOTES, 'UTF-8'); ?> - Roadly</title>
+    <?php if ($showReportForm): ?>
+        <link rel="stylesheet" href="../js/leaflet/leaflet.css">
+    <?php endif; ?>
     <link rel="stylesheet" href="../css/main.css">
 </head>
 <body>
@@ -270,11 +287,19 @@ foreach ($vehicleChoices as $choice) {
             <section class="form form--compact" aria-labelledby="report-title">
                 <h1 id="report-title">Waar sta je?</h1>
 
-                <?php if (!$locationFound): ?>
-                    <!-- K05c: zonder locatie vindt niemand de klant, dus geen oproep en geen adres zelf typen (beslissing 08/12) -->
+                <?php if ($error !== ''): ?>
+                    <div class="alert alert--error" role="alert">
+                        <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                        <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                    </div>
+                <?php endif; ?>
+
+                <!-- K05c: zonder locatie vindt niemand de klant, dus geen oproep en geen adres zelf typen (beslissing 08/12).
+                     js/kaart.js toont dit blok en zet de juiste zin in de melding. -->
+                <div class="klant-pech-melden__missing" id="location-missing" hidden>
                     <div class="alert alert--warning" role="alert">
                         <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
-                        <p class="alert__text">Zonder locatie kan je geen oproep doen. Je toestel deelt je locatie nu niet.</p>
+                        <p class="alert__text" id="location-missing-text">Zonder locatie kan je geen oproep doen.</p>
                     </div>
 
                     <h2 class="klant-pech-melden__subtitle">Zo zet je je locatie aan</h2>
@@ -284,37 +309,36 @@ foreach ($vehicleChoices as $choice) {
                         <li>Tik hieronder op Opnieuw zoeken.</li>
                     </ol>
 
-                    <!-- Doet nog niets: later vraagt JS de locatie opnieuw via navigator.geolocation -->
-                    <button class="button button--primary form__button" type="button">Opnieuw zoeken</button>
+                    <button class="button button--primary form__button js-location-retry" type="button">Opnieuw zoeken</button>
                     <a class="button button--secondary form__button" href="<?php echo htmlspecialchars($roadlyTelLink, ENT_QUOTES, 'UTF-8'); ?>">
                         <img src="../assets/icons/phone.svg" alt="" width="20" height="20">
                         Bel Roadly
                     </a>
                     <p class="note note--primary"><strong>In gevaar? Bel 112.</strong></p>
-                <?php else: ?>
-                <?php if ($error !== ''): ?>
-                    <div class="alert alert--error" role="alert">
-                        <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
-                        <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
-                    </div>
-                <?php endif; ?>
+                </div>
 
-                <form class="form__fields form__fields--compact" action="pech-melden.php" method="post">
+                <form class="form__fields form__fields--compact klant-pech-melden__found" id="report-form" action="pech-melden.php" method="post">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="vehicle_id" value="<?php echo htmlspecialchars($vehicle['vehicle_id'], ENT_QUOTES, 'UTF-8'); ?>">
 
-                    <!-- Later komt hier de echte kaart met een speld op je locatie (PRD K2.4, KB3) -->
-                    <div class="map map--low" role="img" aria-label="Kaart met je locatie in <?php echo htmlspecialchars($testLocation['postal_code'] . ' ' . $testLocation['city'], ENT_QUOTES, 'UTF-8'); ?>">
-                        <p class="map__text">Hier komt de kaart</p>
+                    <!-- js/kaart.js vult de locatie in. De server controleert ze opnieuw in de setters van Call. -->
+                    <input type="hidden" id="latitude" name="latitude" value="">
+                    <input type="hidden" id="longitude" name="longitude" value="">
+                    <input type="hidden" id="street" name="street" value="">
+                    <input type="hidden" id="postal-code" name="postal_code" value="">
+                    <input type="hidden" id="city" name="city" value="">
+
+                    <!-- PRD K2.4: speld op de kaart met de naam van de gemeente -->
+                    <div class="map map--low klant-pech-melden__map" id="report-map" role="img" aria-label="Kaart met je locatie">
+                        <p class="map__text">Je locatie zoeken…</p>
                     </div>
 
-                    <div class="card card--brand klant-pech-melden__location">
-                        <p class="card__title"><?php echo htmlspecialchars($testLocation['street'], ENT_QUOTES, 'UTF-8'); ?></p>
-                        <p class="card__text"><?php echo htmlspecialchars($testLocation['postal_code'] . ' ' . $testLocation['city'], ENT_QUOTES, 'UTF-8'); ?> · tijdelijke testlocatie</p>
+                    <div class="card card--brand klant-pech-melden__location" aria-live="polite">
+                        <p class="card__title" id="location-title">Je locatie zoeken…</p>
+                        <p class="card__text" id="location-text">Even geduld, je toestel vraagt misschien of het je locatie mag delen.</p>
                     </div>
 
-                    <!-- Doet nog niets: later vraagt JS de locatie opnieuw via navigator.geolocation -->
-                    <button class="button button--tertiary" type="button">Opnieuw zoeken</button>
+                    <button class="button button--tertiary js-location-retry" type="button">Opnieuw zoeken</button>
 
                     <div class="input">
                         <label class="input__label" for="location-detail">Kilometerpaal of straat (optioneel)</label>
@@ -359,18 +383,24 @@ foreach ($vehicleChoices as $choice) {
                         <p class="card__meta"><?php echo htmlspecialchars($vehicle['license_plate'] . ' · ' . $vehicleTypes[$vehicle['vehicle_type']] . ', ' . $vehicle['build_year'], ENT_QUOTES, 'UTF-8'); ?></p>
                     </div>
 
-                    <button class="emergency-button" type="submit" aria-describedby="call-count">
+                    <!-- Staat uit tot js/kaart.js je locatie vond -->
+                    <button class="emergency-button" id="report-submit" type="submit" aria-describedby="call-count" disabled>
                         <img class="emergency-button__icon" src="../assets/icons/alert-triangle-white.svg" alt="" width="24" height="24">
                         Pech melden
                     </button>
 
                     <p class="note note--primary" id="call-count">Dit is oproep <?php echo htmlspecialchars($callNumber, ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($callsIncluded, ENT_QUOTES, 'UTF-8'); ?> in deze periode. Inbegrepen in je abonnement.</p>
                 </form>
-                <?php endif; ?>
             </section>
         <?php endif; ?>
     </main>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+
+    <?php if ($showReportForm): ?>
+        <script src="../js/leaflet/leaflet.js"></script>
+        <script src="../js/kaart.js"></script>
+        <script>startReportLocation();</script>
+    <?php endif; ?>
 </body>
 </html>

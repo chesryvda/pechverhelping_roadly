@@ -36,6 +36,25 @@
     padding-left: var(--space-5);
 }
 
+/* Zonder locatie en formulier */
+.klant-pech-melden__missing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    width: 100%;
+}
+
+.klant-pech-melden__missing[hidden],
+.klant-pech-melden__found[hidden] {
+    display: none;
+}
+
+/* Kaart */
+.klant-pech-melden__map {
+    isolation: isolate;
+}
+
 @media (min-width: 1024px) {
     .klant-pech-melden__subtitle {
         font-size: var(--fs-regular-desktop);
