@@ -226,4 +226,14 @@ class Vehicle
         $statement->bindValue(':customer_id', $this->getCustomerId());
         return $statement->execute();
     }
+
+    // Alle voertuigen van de klant (max. 2), in de volgorde waarin ze toegevoegd zijn
+    public static function getByCustomerId($customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM vehicles WHERE customer_id = :customer_id ORDER BY vehicle_id');
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
