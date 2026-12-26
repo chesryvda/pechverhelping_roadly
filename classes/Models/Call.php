@@ -209,10 +209,14 @@ class Call
         return $this->latitude;
     }
 
+    // Breedtegraad: een getal tussen -90 en 90
     public function setLatitude($latitude)
     {
         if (!is_numeric($latitude)) {
             throw new Exception('Zonder locatie kan je geen oproep doen.');
+        }
+        if ($latitude < -90 || $latitude > 90) {
+            throw new Exception('Je locatie is ongeldig. Tik op Opnieuw zoeken.');
         }
         $this->latitude = $latitude;
         return $this;
@@ -223,10 +227,14 @@ class Call
         return $this->longitude;
     }
 
+    // Lengtegraad: een getal tussen -180 en 180
     public function setLongitude($longitude)
     {
         if (!is_numeric($longitude)) {
             throw new Exception('Zonder locatie kan je geen oproep doen.');
+        }
+        if ($longitude < -180 || $longitude > 180) {
+            throw new Exception('Je locatie is ongeldig. Tik op Opnieuw zoeken.');
         }
         $this->longitude = $longitude;
         return $this;
@@ -249,10 +257,15 @@ class Call
         return $this->postalCode;
     }
 
+    // Max. 15 tekens, zoals calls.postal_code in database/schema.sql
     public function setPostalCode($postalCode)
     {
+        $postalCode = trim($postalCode);
         if (empty($postalCode)) {
             throw new Exception('De postcode van je locatie ontbreekt.');
+        }
+        if (strlen($postalCode) > 15) {
+            throw new Exception('De postcode van je locatie is te lang. Tik op Opnieuw zoeken.');
         }
         $this->postalCode = $postalCode;
         return $this;
@@ -263,10 +276,15 @@ class Call
         return $this->city;
     }
 
+    // Max. 100 tekens, zoals calls.city in database/schema.sql
     public function setCity($city)
     {
+        $city = trim($city);
         if (empty($city)) {
             throw new Exception('De gemeente van je locatie ontbreekt.');
+        }
+        if (mb_strlen($city) > 100) {
+            throw new Exception('De gemeente van je locatie is te lang. Tik op Opnieuw zoeken.');
         }
         $this->city = $city;
         return $this;
