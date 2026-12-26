@@ -53,7 +53,11 @@ try {
     // Welk voertuig: bij versturen uit het formulier, anders uit de URL. Met 1 voertuig gebeurt dat automatisch.
     $requestedVehicleId = null;
     if (!empty($_POST)) {
-        $requestedVehicleId = $_POST['vehicle_id'];
+        // Zonder vehicle_id blijft het '': getById() vindt dan niets en de klant gaat naar fout.php
+        $requestedVehicleId = '';
+        if (isset($_POST['vehicle_id'])) {
+            $requestedVehicleId = $_POST['vehicle_id'];
+        }
     } elseif (isset($_GET['vehicle_id'])) {
         $requestedVehicleId = $_GET['vehicle_id'];
     } elseif (count($vehicles) === 1) {
@@ -107,20 +111,32 @@ try {
         if (isset($_POST['breakdown_type'])) {
             $breakdownType = $_POST['breakdown_type'];
         }
+        $description = '';
+        if (isset($_POST['description'])) {
+            $description = trim($_POST['description']);
+        }
+        $contactPhone = '';
+        if (isset($_POST['contact_phone'])) {
+            $contactPhone = $_POST['contact_phone'];
+        }
+        $locationDetail = '';
+        if (isset($_POST['location_detail'])) {
+            $locationDetail = trim($_POST['location_detail']);
+        }
 
         // Het abonnement en de nummerplaat komen uit de database, niet uit het formulier
         $call = new Call();
         $call->setSubscriptionId($subscription['subscription_id']);
         $call->setLicensePlate($vehicle['license_plate']);
         $call->setBreakdownType($breakdownType);
-        $call->setDescription(trim($_POST['description']));
-        $call->setContactPhone($_POST['contact_phone']);
+        $call->setDescription($description);
+        $call->setContactPhone($contactPhone);
         $call->setLatitude($testLocation['latitude']);
         $call->setLongitude($testLocation['longitude']);
         $call->setStreet($testLocation['street']);
         $call->setPostalCode($testLocation['postal_code']);
         $call->setCity($testLocation['city']);
-        $call->setLocationDetail(trim($_POST['location_detail']));
+        $call->setLocationDetail($locationDetail);
         $call->save();
 
         header('Location: dashboard.php');
