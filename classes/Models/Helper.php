@@ -102,6 +102,26 @@ class Helper
         return $row['active_calls'] > 0;
     }
 
+    // De lopende oproep van de pechverhelper (onderweg of bezig), of false (PRD P3).
+    // Met de naam van de klant, het voertuigtype en het bouwjaar: via het abonnement naar het voertuig en de klant.
+    // calls.license_plate is de nummerplaat op het moment van de oproep.
+    public static function getActiveCall($helperId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT calls.*, customers.first_name AS customer_first_name, customers.last_name AS customer_last_name,
+                vehicles.vehicle_type, vehicles.build_year
+            FROM calls
+            JOIN subscriptions ON subscriptions.subscription_id = calls.subscription_id
+            JOIN vehicles ON vehicles.vehicle_id = subscriptions.vehicle_id
+            JOIN customers ON customers.customer_id = vehicles.customer_id
+            WHERE calls.helper_id = :helper_id AND calls.status IN ('onderweg', 'bezig')
+            ORDER BY calls.accepted_at DESC
+            LIMIT 1");
+        $statement->bindValue(':helper_id', $helperId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
     // Een pechverhelper mag max. 3 voorstellen per kalenderweek weigeren (PRD Toewijzing)
     public static function getMaxRefusalsPerWeek()
     {

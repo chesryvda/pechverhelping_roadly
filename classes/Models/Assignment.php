@@ -2,6 +2,7 @@
 namespace Roadly\Models;
 
 use Roadly\Db;
+use Roadly\Price;
 use PDO;
 use Exception;
 
@@ -379,5 +380,80 @@ class Assignment
 
         Assignment::saveResponse($offer['offer_id'], 'geweigerd');
         return Assignment::offerCall($offer['call_id']);
+    }
+
+    // Binnen deze afstand (0,1 km = ±100 m) is de pechverhelper bij de klant (PRD P3)
+    public static function getArrivalDistanceKm()
+    {
+        return 0.1;
+    }
+
+    // Is de pechverhelper binnen ±100 m van zijn klant, dan wordt de oproep 'bezig' met arrived_at.
+    // Loopt bij elke locatie-update (locatie-opslaan.php). Geeft true als de status nu veranderd is.
+    public static function checkArrival($helperId, $lat, $lng)
+    {
+        $activeCall = Helper::getActiveCall($helperId);
+
+        // Alleen een oproep die nog onderweg is: wie al bezig is, blijft bezig
+        if (!$activeCall || $activeCall['status'] !== 'onderweg') {
+            return false;
+        }
+
+        $distanceKm = Assignment::distanceKm($lat, $lng, $activeCall['latitude'], $activeCall['longitude']);
+        if ($distanceKm > Assignment::getArrivalDistanceKm()) {
+            return false;
+        }
+
+        $call = new Call();
+        $call->setId($activeCall['call_id']);
+        return $call->markArrived();
+    }
+
+    // Sluit het dossier af met 'opgelost' of 'garage' (PRD P3). Bij 'garage' is het probleem verplicht.
+    // Was het een extra oproep (extra_fee > 0), dan komt er één factuur bij (T-07).
+    // Geeft true als de oproep nu afgesloten is, false als ze al afgesloten was (bv. na een tweede klik).
+    public static function closeCall($callId, $helperId, $status, $problem, $garage)
+    {
+        if ($status !== 'opgelost' && $status !== 'garage') {
+            throw new Exception('Kies opgelost of doorverwezen naar garage.');
+        }
+
+        $problem = trim($problem);
+        $garage = trim($garage);
+
+        if ($status === 'garage' && $problem === '') {
+            throw new Exception('Vul in wat het probleem is.');
+        }
+
+        // Een leeg veld wordt NULL in de database. Bij opgelost is er geen garage.
+        if ($problem === '') {
+            $problem = null;
+        }
+        if ($garage === '' || $status === 'opgelost') {
+            $garage = null;
+        }
+
+        $call = new Call();
+        $call->setId($callId);
+        $call->setStatus($status);
+        $call->setProblem($problem);
+        $call->setGarage($garage);
+
+        // Alleen de klik die de oproep echt afsloot, mag een factuur maken: zo komt er nooit een tweede
+        if (!$call->close($helperId)) {
+            return false;
+        }
+
+        $closedCall = Call::getById($callId);
+        if ($closedCall['extra_fee'] > 0) {
+            $invoice = new Invoice();
+            $invoice->setCallId($callId);
+            $invoice->setAmount(Price::getExtraCallPrice());
+            $invoice->setInvoiceDate(date('Y-m-d'));
+            $invoice->setPaymentMethod('invoice');
+            $invoice->save();
+        }
+
+        return true;
     }
 }

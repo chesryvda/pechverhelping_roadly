@@ -564,4 +564,34 @@ class Call
         $query->bindValue(':call_id', $this->getId());
         return $query->execute();
     }
+
+    // Toegevoegd door Pechverhelper (PV5, #61): binnen ±100 m van de klant wordt de oproep 'bezig' (PRD P3).
+    // Roep eerst setId() op. Alleen een oproep die nog onderweg is, verandert: arrived_at wordt nooit overschreven.
+    public function markArrived()
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare("UPDATE calls SET status = 'bezig', arrived_at = NOW() WHERE call_id = :call_id AND status = 'onderweg'");
+        $query->bindValue(':call_id', $this->getId());
+        return $query->execute();
+    }
+
+    // Toegevoegd door Pechverhelper (PV5, #61): de pechverhelper sluit het dossier af met 'opgelost' of 'garage'.
+    // Roep eerst setId(), setStatus(), setProblem() en setGarage() op.
+    // De voorwaarde staat in de WHERE: alleen zijn eigen oproep, en alleen als ze nog loopt.
+    // Bij een tweede klik is ze al afgesloten, dan verandert er niets (ook closed_at blijft staan).
+    // Geeft true als de oproep nu afgesloten is, false als ze al afgesloten was of niet van hem is.
+    public function close($helperId)
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare("UPDATE calls SET status = :status, problem = :problem, garage = :garage, closed_at = NOW() WHERE call_id = :call_id AND helper_id = :helper_id AND status IN ('onderweg', 'bezig')");
+        $query->bindValue(':status', $this->getStatus());
+        $query->bindValue(':problem', $this->getProblem());
+        $query->bindValue(':garage', $this->getGarage());
+        $query->bindValue(':call_id', $this->getId());
+        $query->bindValue(':helper_id', $helperId);
+        $query->execute();
+
+        // rowCount() geeft hoeveel rijen de UPDATE echt veranderde: 1 = nu afgesloten, 0 = er veranderde niets
+        return $query->rowCount() === 1;
+    }
 }
