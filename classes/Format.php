@@ -29,4 +29,10 @@ class Format
     {
         return "€\u{00A0}" . number_format($amount, 0, ',', '.');
     }
+
+    // 2026-03-14 14:05:00 wordt 14:05
+    public static function time($dateTime)
+    {
+        return date('H:i', strtotime($dateTime));
+    }
 }
