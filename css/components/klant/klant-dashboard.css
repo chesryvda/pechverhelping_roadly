@@ -15,6 +15,11 @@
     gap: var(--space-4);
 }
 
+/* Live volgen */
+.klant-dashboard [hidden] {
+    display: none;
+}
+
 /* Statusbadge bovenaan: zo breed als de tekst, niet over de hele kolom */
 .klant-dashboard__status {
     align-self: flex-start;
