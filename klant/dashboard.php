@@ -84,20 +84,9 @@ try {
         if ($vehicleActiveCall) {
             $activeCalls[] = $vehicleActiveCall;
 
-            $callText = 'We zoeken een pechverhelper in je buurt. Je ziet hier meteen wanneer iemand je oproep aanneemt.';
-            if ($vehicleActiveCall['status'] === 'toegewezen') {
-                $callText = 'We hebben je oproep doorgegeven aan een pechverhelper in je buurt.';
-            }
-            if ($vehicleActiveCall['status'] === 'onderweg') {
-                $callText = $vehicleActiveCall['first_name'] . ' nam je oproep om ' . Format::time($vehicleActiveCall['accepted_at']) . ' aan en is onderweg.';
-            }
-            if ($vehicleActiveCall['status'] === 'bezig') {
-                $callText = $vehicleActiveCall['first_name'] . ' is bij je en werkt aan je auto.';
-            }
-
             $vehicleCall = [
                 'phase' => Call::getPhase($vehicleActiveCall['status']),
-                'text' => $callText,
+                'text' => Call::getStatusText($vehicleActiveCall),
                 'helperFirstName' => $vehicleActiveCall['first_name'],
                 'helperPhone' => $vehicleActiveCall['phone'],
             ];
@@ -200,20 +189,14 @@ if ($subscription) {
 
 // Gegevens van de lopende oproep (1 voertuig)
 $reportedAt = '';
-$minutesSinceCall = 0;
 $acceptedAt = '';
-$arrivedAt = '';
 $callLocation = '';
 
 if ($activeCall) {
     $reportedAt = Format::time($activeCall['created_at']);
-    $minutesSinceCall = Call::getMinutesSince($activeCall['created_at']);
     $callLocation = Call::getLocationText($activeCall);
     if ($activeCall['accepted_at'] !== null) {
         $acceptedAt = Format::time($activeCall['accepted_at']);
-    }
-    if ($activeCall['arrived_at'] !== null) {
-        $arrivedAt = Format::time($activeCall['arrived_at']);
     }
 }
 
@@ -314,11 +297,9 @@ if (isset($renewalWarnings[$dashboardState])) {
     $showRenewButton = true;
 }
 
-if ($canCancel) {
-    $counters = [
-        ['value' => $minutesSinceCall . ' min', 'label' => 'sinds je oproep'],
-        ['value' => $reportedAt, 'label' => 'gemeld om'],
-    ];
+// Tijdens een lopende oproep: tellers per fase (gemeld, aangenomen of aangekomen), en geen nieuwe oproep
+if ($canCancel || $helperIsComing) {
+    $counters = Call::getCallCounters($activeCall);
     $canReportBreakdown = false;
 }
 
@@ -332,23 +313,6 @@ if ($dashboardState === 'lang-wachten') {
 if ($dashboardState === 'status-niet-vernieuwd') {
     $notice = ['type' => 'warning', 'text' => 'We kunnen je status nu niet vernieuwen. Twijfel je? Bel Roadly.'];
     $noticePosition = 'after-text';
-}
-
-// Het verwachte aankomstuur wordt nergens bewaard (berekend met de kaart): daarom "aangenomen om"
-if ($callPhase === 'onderweg') {
-    $counters = [
-        ['value' => $minutesSinceCall, 'label' => 'min sinds je oproep'],
-        ['value' => $acceptedAt, 'label' => 'aangenomen om'],
-    ];
-    $canReportBreakdown = false;
-}
-
-if ($callPhase === 'bezig') {
-    $counters = [
-        ['value' => $arrivedAt, 'label' => 'aangekomen om'],
-        ['value' => $minutesSinceCall, 'label' => 'min sinds je oproep'],
-    ];
-    $canReportBreakdown = false;
 }
 
 // Annuleren lukte niet: een pechverhelper nam de oproep net aan

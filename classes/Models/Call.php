@@ -2,6 +2,7 @@
 namespace Roadly\Models;
 
 use Roadly\Db;
+use Roadly\Format;
 use PDO;
 use Exception;
 
@@ -563,5 +564,153 @@ class Call
         $query->bindValue(':helper_id', $this->getHelperId());
         $query->bindValue(':call_id', $this->getId());
         return $query->execute();
+    }
+
+    // ---- Status live volgen (KB5, #60) ----
+
+    // Na zoveel minuten wachten zonder pechverhelper ziet de klant de melding "nog geen pechverhelper vrij"
+    public static function getLongWaitMinutes()
+    {
+        return 15;
+    }
+
+    // true als de oproep nog op een pechverhelper wacht en dat al lang duurt
+    public static function isLongWait($status, $createdAt)
+    {
+        return $status === 'wachten' && Call::getMinutesSince($createdAt) >= Call::getLongWaitMinutes();
+    }
+
+    // PRD Aankomstuur: vogelvlucht × 1,3 (de weg is langer dan een rechte lijn), aan 60 km/u, + 10 minuten marge
+    public static function getArrivalMinutes($distanceKm)
+    {
+        $hours = $distanceKm * 1.3 / 60;
+        return (int) ceil($hours * 60) + 10;
+    }
+
+    // Het verwachte aankomstuur ("14:41"), of null als de pechverhelper geen locatie heeft.
+    // $call is een rij uit getLiveByCustomerId(), met de locatie van de klant en van de pechverhelper.
+    public static function getArrivalTime($call)
+    {
+        if ($call['current_lat'] === null || $call['current_lng'] === null) {
+            return null;
+        }
+
+        $distanceKm = Assignment::distanceKm($call['latitude'], $call['longitude'], $call['current_lat'], $call['current_lng']);
+        $arrivalTimestamp = time() + Call::getArrivalMinutes($distanceKm) * 60;
+        return Format::time(date('Y-m-d H:i:s', $arrivalTimestamp));
+    }
+
+    // De zin bij de status van een lopende oproep. $call heeft status, accepted_at en first_name.
+    public static function getStatusText($call)
+    {
+        if ($call['status'] === 'toegewezen') {
+            return 'We hebben je oproep doorgegeven aan een pechverhelper in je buurt.';
+        }
+        if ($call['status'] === 'onderweg') {
+            return $call['first_name'] . ' nam je oproep om ' . Format::time($call['accepted_at']) . ' aan en is onderweg.';
+        }
+        if ($call['status'] === 'bezig') {
+            return $call['first_name'] . ' is bij je en werkt aan je auto.';
+        }
+        return 'We zoeken een pechverhelper in je buurt. Je ziet hier meteen wanneer iemand je oproep aanneemt.';
+    }
+
+    // De melding die even verschijnt als de status verandert
+    public static function getNewStatusText($call)
+    {
+        if ($call['status'] === 'onderweg') {
+            return 'Nieuwe status: ' . $call['first_name'] . ' heeft je oproep aangenomen.';
+        }
+        if ($call['status'] === 'bezig') {
+            return 'Nieuwe status: ' . $call['first_name'] . ' is bij je.';
+        }
+        return 'Nieuwe status: ' . Call::getStatusLabel($call['status']) . '.';
+    }
+
+    // De 2 tellers op het dashboard tijdens een lopende oproep: value en label per teller
+    public static function getCallCounters($call)
+    {
+        $minutesSinceCall = Call::getMinutesSince($call['created_at']);
+
+        if ($call['status'] === 'onderweg') {
+            return [
+                ['value' => (string) $minutesSinceCall, 'label' => 'min sinds je oproep'],
+                ['value' => Format::time($call['accepted_at']), 'label' => 'aangenomen om'],
+            ];
+        }
+        if ($call['status'] === 'bezig') {
+            return [
+                ['value' => Format::time($call['arrived_at']), 'label' => 'aangekomen om'],
+                ['value' => (string) $minutesSinceCall, 'label' => 'min sinds je oproep'],
+            ];
+        }
+        return [
+            ['value' => $minutesSinceCall . ' min', 'label' => 'sinds je oproep'],
+            ['value' => Format::time($call['created_at']), 'label' => 'gemeld om'],
+        ];
+    }
+
+    // Alle lopende oproepen van de klant, met alleen wat het live volgen nodig heeft.
+    // LEFT JOIN: zolang niemand aanvaardde, is er geen pechverhelper en zijn zijn kolommen null.
+    public static function getLiveByCustomerId($customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT calls.call_id, calls.status, calls.license_plate, calls.latitude, calls.longitude, calls.created_at, calls.accepted_at, calls.arrived_at, helpers.first_name, helpers.phone, helpers.current_lat, helpers.current_lng FROM calls INNER JOIN subscriptions ON calls.subscription_id = subscriptions.subscription_id INNER JOIN vehicles ON subscriptions.vehicle_id = vehicles.vehicle_id LEFT JOIN helpers ON calls.helper_id = helpers.helper_id WHERE vehicles.customer_id = :customer_id AND calls.status IN ('wachten', 'toegewezen', 'onderweg', 'bezig') ORDER BY calls.created_at");
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Wat klant/oproep-status.php als JSON teruggeeft: per lopende oproep de status, de teksten,
+    // de tellers en (vanaf onderweg) de pechverhelper met zijn locatie en het aankomstuur.
+    public static function getLiveStatus($customerId)
+    {
+        $liveCalls = [];
+
+        foreach (Call::getLiveByCustomerId($customerId) as $call) {
+            // Wie komt, ziet de klant pas als de pechverhelper aanvaard heeft (PRD K3.2)
+            $helper = null;
+            if (in_array($call['status'], ['onderweg', 'bezig'])) {
+                $helperLat = null;
+                $helperLng = null;
+                if ($call['current_lat'] !== null && $call['current_lng'] !== null) {
+                    $helperLat = (float) $call['current_lat'];
+                    $helperLng = (float) $call['current_lng'];
+                }
+
+                // Bij 'bezig' is de pechverhelper er al: dan geen aankomstuur meer
+                $arrivalTime = null;
+                if ($call['status'] === 'onderweg') {
+                    $arrivalTime = Call::getArrivalTime($call);
+                }
+
+                $helper = [
+                    'firstName' => $call['first_name'],
+                    'phone' => $call['phone'],
+                    'lat' => $helperLat,
+                    'lng' => $helperLng,
+                    'arrivalTime' => $arrivalTime,
+                ];
+            }
+
+            $liveCalls[] = [
+                'callId' => (int) $call['call_id'],
+                'licensePlate' => $call['license_plate'],
+                'status' => $call['status'],
+                'statusLabel' => Call::getStatusLabel($call['status']),
+                'text' => Call::getStatusText($call),
+                'newStatusText' => Call::getNewStatusText($call),
+                'counters' => Call::getCallCounters($call),
+                'isLongWait' => Call::isLongWait($call['status'], $call['created_at']),
+                'customerLat' => (float) $call['latitude'],
+                'customerLng' => (float) $call['longitude'],
+                'helper' => $helper,
+            ];
+        }
+
+        return [
+            'updatedAt' => Format::time(date('Y-m-d H:i:s')),
+            'calls' => $liveCalls,
+        ];
     }
 }
