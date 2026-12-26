@@ -1,42 +1,92 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Format;
+use Roadly\Models\Call;
+use Roadly\Models\Vehicle;
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later haalt een klasse de oproepen van de klant uit de database, gegroepeerd per abonnementsperiode.
+// Tijdelijk: later uit de sessie na het aanmelden (G-01)
+$customerId = 1;
+
 // Toestanden (Figma):
-//   'historiek' K10  oproepen in de huidige en een vorige periode
-//   'leeg'      K10b de klant heeft nog geen oproepen
-$callsState = 'historiek';
+//   K10  oproepen, gegroepeerd per abonnementsperiode (nieuwste eerst)
+//   K10b de klant heeft nog geen oproepen ($periods is leeg)
+try {
+    $vehicles = Vehicle::getByCustomerId($customerId);
+    if (count($vehicles) === 0) {
+        header('Location: fout.php');
+        exit;
+    }
+    $calls = Call::getByCustomerId($customerId);
 
-$subscription = [
-    'callsIncluded' => 3,
-    'endDate' => '13/03/2027',
-];
+    // Voor de lege toestand: het abonnement van het eerste voertuig
+    $firstSubscription = Vehicle::getCurrentSubscription($vehicles[0]['vehicle_id']);
+    $callsIncluded = Call::getFreeCallsPerPeriod();
+    $hasTwoVehicles = count($vehicles) == 2;
+    $today = date('Y-m-d');
 
-// Nieuwste periode eerst. Enkel bij de huidige periode staat hoeveel oproepen gebruikt zijn.
-$periods = [
-    [
-        'label' => '14/03/2026 tot 13/03/2027',
-        'usage' => '2 van 3 gebruikt',
-        'calls' => [
-            ['title' => '02/12/2026 · Batterij leeg', 'text' => 'E17, 9052 Zwijnaarde · inbegrepen', 'status' => 'Opgelost', 'badge' => 'opgelost'],
-            ['title' => '12/04/2026 · Lekke band', 'text' => 'E40, 9070 Destelbergen · inbegrepen', 'status' => 'Opgelost', 'badge' => 'opgelost'],
-        ],
-    ],
-    [
-        'label' => '14/03/2025 tot 13/03/2026',
-        'usage' => '',
-        'calls' => [
-            ['title' => '21/01/2026 · Motor slaat af', 'text' => 'Geannuleerd voor aankomst · niet meegeteld', 'status' => 'Geannuleerd', 'badge' => 'geannuleerd'],
-            ['title' => '08/10/2025 · Koppeling', 'text' => 'Naar een garage in 9000 Gent · inbegrepen', 'status' => 'Doorverwezen naar garage', 'badge' => 'garage'],
-        ],
-    ],
-];
-
-if ($callsState === 'leeg') {
+    // De oproepen komen nieuwste eerst binnen. Een periode = één abonnement (subscription_id),
+    // dus de periode met de nieuwste oproep komt bovenaan.
     $periods = [];
+    foreach ($calls as $call) {
+        $subscriptionId = $call['subscription_id'];
+
+        if (!isset($periods[$subscriptionId])) {
+            $label = Format::date($call['start_date']) . ' tot ' . Format::date($call['end_date']);
+            // Bij 2 voertuigen loopt elk abonnement in een andere periode: zet de nummerplaat erbij
+            if ($hasTwoVehicles) {
+                $label = $call['license_plate'] . ' · ' . $label;
+            }
+
+            // Enkel bij de huidige periode staat hoeveel oproepen gebruikt zijn
+            $usage = '';
+            if ($call['start_date'] <= $today && $call['end_date'] >= $today) {
+                $usage = Call::countUsedBySubscriptionId($subscriptionId) . ' van ' . $callsIncluded . ' gebruikt';
+            }
+
+            $periods[$subscriptionId] = ['label' => $label, 'usage' => $usage, 'calls' => []];
+        }
+
+        // Tweede regel: waar het was en of de oproep meetelt
+        $countText = ' · inbegrepen';
+        if ($call['extra_fee'] > 0) {
+            $countText = ' · extra oproep';
+        }
+        $text = Call::getLocationText($call) . $countText;
+        if ($call['status'] === 'garage') {
+            $garageName = 'een garage';
+            if (!empty($call['garage'])) {
+                $garageName = $call['garage'];
+            }
+            $text = 'Naar ' . $garageName . $countText;
+        }
+        if ($call['status'] === 'geannuleerd') {
+            $text = 'Geannuleerd · niet meegeteld';
+        }
+        if (in_array($call['status'], ['wachten', 'toegewezen', 'onderweg', 'bezig'])) {
+            $text = Call::getLocationText($call) . ' · loopt nog';
+        }
+
+        $periods[$subscriptionId]['calls'][] = [
+            'title' => Format::date($call['created_at']) . ' · ' . Call::getBreakdownTypeLabel($call['breakdown_type']),
+            'text' => $text,
+            'status' => $call['status'],
+        ];
+    }
+} catch (PDOException $e) {
+    // Databasefout: toon de technische melding niet aan de klant
+    error_log('oproepen.php: ' . $e->getMessage());
+    header('Location: fout.php');
+    exit;
+}
+
+$emptyText = 'Hier zie je straks je oproepen, per abonnementsperiode.';
+if ($firstSubscription) {
+    $emptyText = $emptyText . ' Je hebt er ' . $callsIncluded . ' inbegrepen tot ' . Format::date($firstSubscription['end_date']) . '.';
 }
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -57,7 +107,7 @@ if ($callsState === 'leeg') {
                 <div class="empty-state">
                     <img class="empty-state__icon" src="../assets/icons/info-circle.svg" alt="" width="24" height="24">
                     <h2 class="empty-state__title">Nog geen oproepen</h2>
-                    <p class="empty-state__text">Hier zie je straks je oproepen, per abonnementsperiode. Je hebt er <?php echo htmlspecialchars($subscription['callsIncluded'], ENT_QUOTES, 'UTF-8'); ?> inbegrepen tot <?php echo htmlspecialchars($subscription['endDate'], ENT_QUOTES, 'UTF-8'); ?>.</p>
+                    <p class="empty-state__text"><?php echo htmlspecialchars($emptyText, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             <?php else: ?>
                 <?php foreach ($periods as $period): ?>
@@ -72,7 +122,7 @@ if ($callsState === 'leeg') {
                                     <p class="list-row__title"><?php echo htmlspecialchars($call['title'], ENT_QUOTES, 'UTF-8'); ?></p>
                                     <p class="list-row__text"><?php echo htmlspecialchars($call['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                                 </div>
-                                <span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?> list-row__badge"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="badge badge--<?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?> list-row__badge"><?php echo htmlspecialchars(Call::getStatusLabel($call['status']), ENT_QUOTES, 'UTF-8'); ?></span>
                             </li>
                         <?php endforeach; ?>
                     </ul>
