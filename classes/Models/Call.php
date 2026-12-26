@@ -24,7 +24,7 @@ class Call
     private $postalCode;
     private $city;
     private $locationDetail;
-    private $extraFee;
+    private $extraFee = 0;
     private $problem;
     private $garage;
     private $acceptedAt;
@@ -375,11 +375,11 @@ class Call
         return $this;
     }
 
-    // Een nieuwe oproep: altijd 'wachten', zonder pechverhelper en zonder extra kost (die komt in KB4)
+    // Een nieuwe oproep: altijd 'wachten', zonder pechverhelper. extra_fee is 0, of de prijs van een extra oproep.
     public function save()
     {
         $conn = Db::getConnection();
-        $statement = $conn->prepare("INSERT INTO calls (subscription_id, status, license_plate, breakdown_type, description, contact_phone, latitude, longitude, street, postal_code, city, location_detail, extra_fee) VALUES (:subscription_id, 'wachten', :license_plate, :breakdown_type, :description, :contact_phone, :latitude, :longitude, :street, :postal_code, :city, :location_detail, 0)");
+        $statement = $conn->prepare("INSERT INTO calls (subscription_id, status, license_plate, breakdown_type, description, contact_phone, latitude, longitude, street, postal_code, city, location_detail, extra_fee) VALUES (:subscription_id, 'wachten', :license_plate, :breakdown_type, :description, :contact_phone, :latitude, :longitude, :street, :postal_code, :city, :location_detail, :extra_fee)");
         $statement->bindValue(':subscription_id', $this->getSubscriptionId());
         $statement->bindValue(':license_plate', $this->getLicensePlate());
         $statement->bindValue(':breakdown_type', $this->getBreakdownType());
@@ -391,6 +391,7 @@ class Call
         $statement->bindValue(':postal_code', $this->getPostalCode());
         $statement->bindValue(':city', $this->getCity());
         $statement->bindValue(':location_detail', $this->getLocationDetail());
+        $statement->bindValue(':extra_fee', $this->getExtraFee());
         return $statement->execute();
     }
 
@@ -485,7 +486,7 @@ class Call
     }
 
     // Waarom de klant voor dit voertuig nu geen oproep kan doen, of '' als het wel kan.
-    // De extra oproep na de gratis oproepen komt in KB4: tot dan kan de klant Roadly bellen.
+    // Zijn de gratis oproepen op, dan kan het wel: de klant bevestigt eerst de extra oproep (isExtraCall).
     public static function getBlockReason($vehicleId)
     {
         $subscription = Vehicle::getCurrentSubscription($vehicleId);
@@ -497,11 +498,6 @@ class Call
             return 'Er loopt al een oproep voor dit voertuig.';
         }
 
-        $freeCalls = Call::getFreeCallsPerPeriod();
-        if (Call::countUsedBySubscriptionId($subscription['subscription_id']) >= $freeCalls) {
-            return 'Je ' . $freeCalls . ' gratis oproepen voor dit voertuig zijn op. Bel Roadly.';
-        }
-
         return '';
     }
 
@@ -509,5 +505,41 @@ class Call
     public static function getCallNumber($subscriptionId)
     {
         return Call::countUsedBySubscriptionId($subscriptionId) + 1;
+    }
+
+    // Zijn de gratis oproepen van dit abonnement op? Dan is de nieuwe oproep een extra oproep.
+    public static function isExtraCall($subscriptionId)
+    {
+        return Call::countUsedBySubscriptionId($subscriptionId) >= Call::getFreeCallsPerPeriod();
+    }
+
+    // Hoeveel extra oproepen er in deze periode al gebruikt zijn, bv. 1 bij de 5e oproep
+    public static function getExtraCallsUsed($subscriptionId)
+    {
+        return max(0, Call::countUsedBySubscriptionId($subscriptionId) - Call::getFreeCallsPerPeriod());
+    }
+
+    // Eén oproep, alleen als ze van deze klant is, met de voornaam van de pechverhelper. Anders false.
+    public static function getByIdForCustomer($callId, $customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT calls.*, helpers.first_name FROM calls INNER JOIN subscriptions ON calls.subscription_id = subscriptions.subscription_id INNER JOIN vehicles ON subscriptions.vehicle_id = vehicles.vehicle_id LEFT JOIN helpers ON calls.helper_id = helpers.helper_id WHERE calls.call_id = :call_id AND vehicles.customer_id = :customer_id');
+        $statement->bindValue(':call_id', $callId);
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Annuleert de oproep met getId(), alleen als ze van deze klant is en nog niemand ze aannam.
+    // De voorwaarde staat in de WHERE: aanvaardt een pechverhelper net op hetzelfde moment, dan verandert er niets.
+    // Geeft true als de oproep geannuleerd is, false als het te laat was.
+    public function cancel($customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("UPDATE calls INNER JOIN subscriptions ON calls.subscription_id = subscriptions.subscription_id INNER JOIN vehicles ON subscriptions.vehicle_id = vehicles.vehicle_id SET calls.status = 'geannuleerd', calls.closed_at = NOW() WHERE calls.call_id = :call_id AND vehicles.customer_id = :customer_id AND calls.status IN ('wachten', 'toegewezen')");
+        $statement->bindValue(':call_id', $this->getId());
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->rowCount() === 1;
     }
 }
