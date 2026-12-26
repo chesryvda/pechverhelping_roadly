@@ -237,5 +237,11 @@ if ($inboxState === 'geannuleerd') {
     </main>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+
+    <?php if ($shiftStatus !== 'offline'): ?>
+        <!-- Ingeklokt (ook in pauze): locatie.js stuurt de locatie met dit token naar locatie-opslaan.php -->
+        <input type="hidden" id="csrf-token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+        <script src="../js/pechverhelper/locatie.js"></script>
+    <?php endif; ?>
 </body>
 </html>
