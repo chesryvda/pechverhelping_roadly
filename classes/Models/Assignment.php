@@ -425,6 +425,11 @@ class Assignment
             throw new Exception('Vul in wat het probleem is.');
         }
 
+        // calls.garage is VARCHAR(150) in schema.sql
+        if (mb_strlen($garage) > 150) {
+            throw new Exception('De naam van de garage mag maximaal 150 tekens lang zijn.');
+        }
+
         // Een leeg veld wordt NULL in de database. Bij opgelost is er geen garage.
         if ($problem === '') {
             $problem = null;
