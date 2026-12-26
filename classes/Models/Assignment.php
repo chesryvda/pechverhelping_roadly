@@ -3,6 +3,7 @@ namespace Roadly\Models;
 
 use Roadly\Db;
 use PDO;
+use Exception;
 
 // De automatische toewijzing van een oproep aan een pechverhelper (PRD S1 en §4 Toewijzing).
 // Werkt met de tabel call_offers: één rij per voorstel van 60 seconden.
@@ -48,11 +49,14 @@ class Assignment
     }
 
     // true als de pechverhelper nu al een voorstel heeft waarop hij nog niet antwoordde.
-    // Zo krijgt niemand twee voorstellen tegelijk.
+    // Zo krijgt niemand twee voorstellen tegelijk. Alleen voor een oproep die nog toegewezen is:
+    // annuleert de klant, dan is de pechverhelper meteen weer vrij.
     public static function hasOpenOffer($helperId)
     {
         $conn = Db::getConnection();
-        $statement = $conn->prepare('SELECT COUNT(*) AS open_offers FROM call_offers WHERE helper_id = :helper_id AND response IS NULL');
+        $statement = $conn->prepare("SELECT COUNT(*) AS open_offers FROM call_offers
+            JOIN calls ON calls.call_id = call_offers.call_id
+            WHERE call_offers.helper_id = :helper_id AND call_offers.response IS NULL AND calls.status = 'toegewezen'");
         $statement->bindValue(':helper_id', $helperId);
         $statement->execute();
         $row = $statement->fetch(PDO::FETCH_ASSOC);
@@ -182,7 +186,8 @@ class Assignment
     public static function expireOffers()
     {
         $conn = Db::getConnection();
-        $statement = $conn->prepare('SELECT offer_id, call_id FROM call_offers WHERE response IS NULL AND offered_at < NOW() - INTERVAL 60 SECOND');
+        $statement = $conn->prepare('SELECT offer_id, call_id FROM call_offers WHERE response IS NULL AND offered_at < NOW() - INTERVAL :offer_seconds SECOND');
+        $statement->bindValue(':offer_seconds', Assignment::getOfferSeconds(), PDO::PARAM_INT);
         $statement->execute();
         $expiredOffers = $statement->fetchAll(PDO::FETCH_ASSOC);
 
@@ -202,5 +207,177 @@ class Assignment
     {
         Assignment::expireOffers();
         Assignment::assignWaitingCalls();
+    }
+
+    // Een voorstel loopt 60 seconden (PRD S1). Het getal staat alleen hier, ook expireOffers() gebruikt het.
+    public static function getOfferSeconds()
+    {
+        return 60;
+    }
+
+    // Het open voorstel van de pechverhelper (response NULL), het nieuwste eerst, of false.
+    // Met de oproep erbij (status, soort pech, plaats) en het voertuigtype.
+    // seconds_passed rekent de database uit met haar eigen klok, dezelfde die offered_at invulde.
+    public static function getOpenOffer($helperId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT call_offers.offer_id, call_offers.call_id,
+                TIMESTAMPDIFF(SECOND, call_offers.offered_at, NOW()) AS seconds_passed,
+                calls.status, calls.breakdown_type, calls.postal_code, calls.city, calls.latitude, calls.longitude,
+                vehicles.vehicle_type
+            FROM call_offers
+            JOIN calls ON calls.call_id = call_offers.call_id
+            JOIN subscriptions ON subscriptions.subscription_id = calls.subscription_id
+            JOIN vehicles ON vehicles.vehicle_id = subscriptions.vehicle_id
+            WHERE call_offers.helper_id = :helper_id AND call_offers.response IS NULL
+            ORDER BY call_offers.offered_at DESC
+            LIMIT 1');
+        $statement->bindValue(':helper_id', $helperId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Weigeringen deze kalenderweek (maandag tot zondag), zoals het commentaar bij call_offers in schema.sql.
+    // Niet antwoorden telt ook als weigering. Een voorstel voor een oproep die de klant annuleerde, telt niet:
+    // daar kon de pechverhelper niets aan doen.
+    public static function countRefusalsThisWeek($helperId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT COUNT(*) AS refusals FROM call_offers
+            JOIN calls ON calls.call_id = call_offers.call_id
+            WHERE call_offers.helper_id = :helper_id
+            AND call_offers.response IN ('geweigerd', 'geen-antwoord')
+            AND calls.status <> 'geannuleerd'
+            AND YEARWEEK(call_offers.offered_at, 3) = YEARWEEK(NOW(), 3)");
+        $statement->bindValue(':helper_id', $helperId);
+        $statement->execute();
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        return $row['refusals'];
+    }
+
+    // Alles wat de inbox van de pechverhelper toont, berekend uit de database.
+    // inbox.php gebruikt het bij het laden, voorstel-ophalen.php elke 5 seconden.
+    // Toestanden: 'offline', 'pauze', 'lopende-oproep', 'voorstel', 'geannuleerd' of 'geen-voorstel'.
+    public static function getInboxData($helperId)
+    {
+        $refusalsThisWeek = Assignment::countRefusalsThisWeek($helperId);
+
+        $inboxData = [
+            'state' => 'geen-voorstel',
+            'offerId' => 0,
+            'title' => '',
+            'distance' => '',
+            'vehicleType' => '',
+            'place' => '',
+            'secondsLeft' => 0,
+            'refusalsThisWeek' => $refusalsThisWeek,
+            'maxRefusals' => Helper::getMaxRefusalsPerWeek(),
+            'canRefuse' => Helper::canRefuse($refusalsThisWeek),
+        ];
+
+        $helper = Helper::getById($helperId);
+        if (!$helper) {
+            return $inboxData;
+        }
+
+        // Uitgeklokt of in pauze: geen voorstellen
+        if ($helper['shift_status'] !== 'beschikbaar') {
+            $inboxData['state'] = $helper['shift_status'];
+            return $inboxData;
+        }
+
+        if (Helper::hasActiveCall($helperId)) {
+            $inboxData['state'] = 'lopende-oproep';
+            return $inboxData;
+        }
+
+        $offer = Assignment::getOpenOffer($helperId);
+        if (!$offer) {
+            return $inboxData;
+        }
+
+        if ($offer['status'] === 'geannuleerd') {
+            $inboxData['state'] = 'geannuleerd';
+            return $inboxData;
+        }
+
+        // Verlopen maar nog niet op geen-antwoord gezet: dat doet de volgende checkAll()
+        $secondsLeft = Assignment::getOfferSeconds() - $offer['seconds_passed'];
+        if ($offer['status'] !== 'toegewezen' || $secondsLeft <= 0) {
+            return $inboxData;
+        }
+
+        // Het voorstel: alleen afstand, voertuigtype en gemeente. Klantgegevens pas na het aanvaarden (PRD P3).
+        $distanceKm = Assignment::distanceKm($helper['current_lat'], $helper['current_lng'], $offer['latitude'], $offer['longitude']);
+        $vehicleTypeLabels = Helper::getVehicleTypeLabels();
+
+        $inboxData['state'] = 'voorstel';
+        $inboxData['offerId'] = $offer['offer_id'];
+        $inboxData['title'] = Call::getBreakdownTypeLabel($offer['breakdown_type']);
+        $inboxData['distance'] = Call::formatDistance($distanceKm);
+        $inboxData['vehicleType'] = $vehicleTypeLabels[$offer['vehicle_type']];
+        $inboxData['place'] = $offer['postal_code'] . ' ' . $offer['city'];
+        $inboxData['secondsLeft'] = $secondsLeft;
+        return $inboxData;
+    }
+
+    // Bewaart het antwoord op een voorstel ('aanvaard' of 'geweigerd') met het huidige uur
+    public static function saveResponse($offerId, $response)
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare('UPDATE call_offers SET response = :response, responded_at = NOW() WHERE offer_id = :offer_id AND response IS NULL');
+        $query->bindValue(':response', $response);
+        $query->bindValue(':offer_id', $offerId);
+        return $query->execute();
+    }
+
+    // Geeft het open voorstel terug als het van deze pechverhelper is en nog loopt, anders een Exception.
+    // Controleert ook dat de klant de oproep niet geannuleerd heeft.
+    public static function getOfferToAnswer($offerId, $helperId)
+    {
+        $offer = Assignment::getOpenOffer($helperId);
+        if (!$offer || $offer['offer_id'] != $offerId) {
+            throw new Exception('Dit voorstel is verlopen of niet voor jou.');
+        }
+
+        $call = Assignment::getCallForAssignment($offer['call_id']);
+        if (!$call || $call['status'] !== 'toegewezen') {
+            throw new Exception('De klant heeft deze oproep geannuleerd.');
+        }
+
+        if ($offer['seconds_passed'] >= Assignment::getOfferSeconds()) {
+            throw new Exception('Dit voorstel is verlopen.');
+        }
+
+        return $offer;
+    }
+
+    // Aanvaarden met één tik (PRD P3): het voorstel wordt 'aanvaard',
+    // de oproep krijgt de pechverhelper, status 'onderweg' en accepted_at.
+    public static function acceptOffer($offerId, $helperId)
+    {
+        // Eerst alle controles, pas daarna opslaan: zo staat een voorstel nooit op aanvaard voor een geannuleerde oproep
+        $offer = Assignment::getOfferToAnswer($offerId, $helperId);
+
+        Assignment::saveResponse($offer['offer_id'], 'aanvaard');
+
+        $call = new Call();
+        $call->setId($offer['call_id']);
+        $call->setHelperId($helperId);
+        return $call->accept();
+    }
+
+    // Weigeren (max. 3 per kalenderweek, PRD Toewijzing): het voorstel wordt 'geweigerd'
+    // en de oproep gaat naar de volgende kandidaat (of terug naar 'wachten').
+    public static function refuseOffer($offerId, $helperId)
+    {
+        $offer = Assignment::getOfferToAnswer($offerId, $helperId);
+
+        if (!Helper::canRefuse(Assignment::countRefusalsThisWeek($helperId))) {
+            throw new Exception('Je hebt deze week al ' . Helper::getMaxRefusalsPerWeek() . ' keer geweigerd. Je kan dit voorstel alleen nog aanvaarden.');
+        }
+
+        Assignment::saveResponse($offer['offer_id'], 'geweigerd');
+        return Assignment::offerCall($offer['call_id']);
     }
 }

@@ -521,4 +521,15 @@ class Call
         $query->bindValue(':call_id', $this->getId());
         return $query->execute();
     }
+
+    // Toegevoegd door Pechverhelper (PV4, #57): de pechverhelper aanvaardt de oproep (PRD P3).
+    // Roep eerst setId() en setHelperId() op. Alleen een oproep die nog toegewezen is, kan aanvaard worden.
+    public function accept()
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare("UPDATE calls SET helper_id = :helper_id, status = 'onderweg', accepted_at = NOW() WHERE call_id = :call_id AND status = 'toegewezen'");
+        $query->bindValue(':helper_id', $this->getHelperId());
+        $query->bindValue(':call_id', $this->getId());
+        return $query->execute();
+    }
 }

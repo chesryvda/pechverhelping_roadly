@@ -229,14 +229,16 @@ class Helper
         return $this->shiftStatus;
     }
 
-    // Roep eerst setId() op: pauze en uitklokken mogen niet tijdens een actieve oproep
+    // Roep eerst setId() op: pauze en uitklokken mogen niet tijdens een actieve oproep of een open voorstel
     public function setShiftStatus($shiftStatus)
     {
         if (!array_key_exists($shiftStatus, Helper::getShiftStatuses())) {
             throw new Exception('Kies inklokken, pauze of uitklokken.');
         }
-        if ($shiftStatus !== 'beschikbaar' && Helper::hasActiveCall($this->getId())) {
-            throw new Exception('Pauze en uitklokken kan pas als je oproep afgesloten is.');
+        if ($shiftStatus !== 'beschikbaar') {
+            if (Helper::hasActiveCall($this->getId()) || Assignment::hasOpenOffer($this->getId())) {
+                throw new Exception('Pauze en uitklokken kan pas als je oproep afgesloten is of je je voorstel beantwoord hebt.');
+            }
         }
         $this->shiftStatus = $shiftStatus;
         return $this;

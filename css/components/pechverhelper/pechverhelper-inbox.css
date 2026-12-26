@@ -5,6 +5,12 @@
     gap: var(--space-4);
 }
 
+/* voorstel.js verbergt blokken met het attribuut hidden. .alert, .button en .empty-state zetten zelf
+   een display, en dat zou hidden overschrijven: deze regel is specifieker en wint. */
+.pechverhelper-inbox [hidden] {
+    display: none;
+}
+
 .pechverhelper-inbox__aside,
 .pechverhelper-inbox__content {
     display: flex;
