@@ -69,6 +69,27 @@ class Helper
         return $shiftStatuses[$shiftStatus];
     }
 
+    // Pechverhelpers die een voorstel kunnen krijgen voor dit voertuigtype (PRD S1):
+    // actief account, beschikbaar (niet in pauze of uitgeklokt) en met een recente locatie.
+    // Recent = de laatste 2 minuten: wie zijn tabblad sluit zonder uit te klokken, stuurt geen locatie meer
+    // en zou anders voorstellen krijgen die als geen-antwoord (= weigering) tellen.
+    public static function getAvailableHelpers($vehicleType)
+    {
+        $conn = Db::getConnection();
+        // Alleen de kolommen die de toewijzing nodig heeft (dus niet password_hash)
+        $statement = $conn->prepare("SELECT helpers.helper_id, helpers.first_name, helpers.current_lat, helpers.current_lng FROM helpers
+            JOIN helper_vehicle_types ON helper_vehicle_types.helper_id = helpers.helper_id
+            WHERE helper_vehicle_types.vehicle_type = :vehicle_type
+            AND helpers.is_active = 1
+            AND helpers.shift_status = 'beschikbaar'
+            AND helpers.current_lat IS NOT NULL
+            AND helpers.current_lng IS NOT NULL
+            AND helpers.location_updated_at >= NOW() - INTERVAL 2 MINUTE");
+        $statement->bindValue(':vehicle_type', $vehicleType);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     // true als de pechverhelper een oproep heeft die nog loopt (toegewezen, onderweg of bezig).
     // Leest alleen de tabel calls: de klasse Call hoort bij Klant B.
     public static function hasActiveCall($helperId)
@@ -208,14 +229,16 @@ class Helper
         return $this->shiftStatus;
     }
 
-    // Roep eerst setId() op: pauze en uitklokken mogen niet tijdens een actieve oproep
+    // Roep eerst setId() op: pauze en uitklokken mogen niet tijdens een actieve oproep of een open voorstel
     public function setShiftStatus($shiftStatus)
     {
         if (!array_key_exists($shiftStatus, Helper::getShiftStatuses())) {
             throw new Exception('Kies inklokken, pauze of uitklokken.');
         }
-        if ($shiftStatus !== 'beschikbaar' && Helper::hasActiveCall($this->getId())) {
-            throw new Exception('Pauze en uitklokken kan pas als je oproep afgesloten is.');
+        if ($shiftStatus !== 'beschikbaar') {
+            if (Helper::hasActiveCall($this->getId()) || Assignment::hasOpenOffer($this->getId())) {
+                throw new Exception('Pauze en uitklokken kan pas als je oproep afgesloten is of je je voorstel beantwoord hebt.');
+            }
         }
         $this->shiftStatus = $shiftStatus;
         return $this;

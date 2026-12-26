@@ -542,4 +542,26 @@ class Call
         $statement->execute();
         return $statement->rowCount() === 1;
     }
+
+    // Toegevoegd door Pechverhelper (PV3, #51) voor de toewijzing (Assignment).
+    // Slaat alleen de status op. Roep eerst setId() en setStatus() op.
+    public function updateStatus()
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare('UPDATE calls SET status = :status WHERE call_id = :call_id');
+        $query->bindValue(':status', $this->getStatus());
+        $query->bindValue(':call_id', $this->getId());
+        return $query->execute();
+    }
+
+    // Toegevoegd door Pechverhelper (PV4, #57): de pechverhelper aanvaardt de oproep (PRD P3).
+    // Roep eerst setId() en setHelperId() op. Alleen een oproep die nog toegewezen is, kan aanvaard worden.
+    public function accept()
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare("UPDATE calls SET helper_id = :helper_id, status = 'onderweg', accepted_at = NOW() WHERE call_id = :call_id AND status = 'toegewezen'");
+        $query->bindValue(':helper_id', $this->getHelperId());
+        $query->bindValue(':call_id', $this->getId());
+        return $query->execute();
+    }
 }
