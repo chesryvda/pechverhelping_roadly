@@ -1,4 +1,4 @@
-// Deelt de locatie van de pechverhelper zolang hij ingeklokt is (PRD P2).
+// Deelt de locatie van de pechverhelper en houdt het scherm aan zolang hij ingeklokt is (PRD P2).
 // inbox.php laadt dit script alleen als hij ingeklokt is (beschikbaar of pauze).
 // Elke 30 seconden stuurt het script de locatie naar locatie-opslaan.php, zonder de pagina te herladen.
 
@@ -36,4 +36,27 @@ function shareLocation() {
 if ('geolocation' in navigator) {
     shareLocation();
     setInterval(shareLocation, secondsBetweenUpdates * 1000);
+}
+
+// Vraagt de browser om het scherm niet uit te zetten (Wake Lock API)
+function keepScreenOn() {
+    navigator.wakeLock.request('screen')
+        .then(function () {
+            console.info('Het scherm blijft aan zolang je ingeklokt bent.');
+        })
+        .catch(function () {
+            console.warn('Het scherm kan niet aan blijven.');
+        });
+}
+
+// Kent de browser geen Wake Lock, dan gebeurt er niets
+if ('wakeLock' in navigator) {
+    keepScreenOn();
+
+    // Ga je naar een ander tabblad, dan laat de browser het scherm los: vraag het opnieuw als je terugkomt
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+            keepScreenOn();
+        }
+    });
 }
