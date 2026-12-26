@@ -348,4 +348,94 @@ class Call
         $this->closedAt = $closedAt;
         return $this;
     }
+
+    // Alle oproepen van de klant, nieuwste eerst, met de periode van het abonnement.
+    // calls.license_plate is de nummerplaat op het moment van de oproep.
+    public static function getByCustomerId($customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT calls.*, subscriptions.start_date, subscriptions.end_date FROM calls INNER JOIN subscriptions ON calls.subscription_id = subscriptions.subscription_id INNER JOIN vehicles ON subscriptions.vehicle_id = vehicles.vehicle_id WHERE vehicles.customer_id = :customer_id ORDER BY calls.created_at DESC, calls.call_id DESC');
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // De lopende oproep van één voertuig, of false.
+    // LEFT JOIN: bij 'wachten' is er nog geen pechverhelper, dan zijn first_name en phone null.
+    public static function getActiveByVehicleId($vehicleId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT calls.*, helpers.first_name, helpers.phone FROM calls INNER JOIN subscriptions ON calls.subscription_id = subscriptions.subscription_id LEFT JOIN helpers ON calls.helper_id = helpers.helper_id WHERE subscriptions.vehicle_id = :vehicle_id AND calls.status IN ('wachten', 'toegewezen', 'onderweg', 'bezig') ORDER BY calls.created_at DESC LIMIT 1");
+        $statement->bindValue(':vehicle_id', $vehicleId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // De laatst afgesloten oproep van de klant (opgelost, garage of geannuleerd), of false
+    public static function getLastClosedByCustomerId($customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT calls.* FROM calls INNER JOIN subscriptions ON calls.subscription_id = subscriptions.subscription_id INNER JOIN vehicles ON subscriptions.vehicle_id = vehicles.vehicle_id WHERE vehicles.customer_id = :customer_id AND calls.status IN ('opgelost', 'garage', 'geannuleerd') ORDER BY calls.closed_at DESC LIMIT 1");
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Hoeveel oproepen van dit abonnement gebruikt zijn. Geannuleerd telt niet mee.
+    public static function countUsedBySubscriptionId($subscriptionId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT COUNT(*) FROM calls WHERE subscription_id = :subscription_id AND status IN ('opgelost', 'garage')");
+        $statement->bindValue(':subscription_id', $subscriptionId);
+        $statement->execute();
+        return $statement->fetchColumn();
+    }
+
+    // Locatie van een oproep als één tekst: "E40 richting Brussel, Kilometerpaal 52, 9050 Gentbrugge".
+    // Straat en detail zijn optioneel; array_filter laat de lege weg.
+    public static function getLocationText($call)
+    {
+        $parts = [$call['street'], $call['location_detail'], $call['postal_code'] . ' ' . $call['city']];
+        return implode(', ', array_filter($parts));
+    }
+
+    // PRD: 3 gratis oproepen per abonnementsperiode
+    public static function getFreeCallsPerPeriod()
+    {
+        return 3;
+    }
+
+    // Status => fase op het dashboard: lopend blijft de status, afgesloten wordt 'afgesloten', geannuleerd 'geen'
+    public static function getPhase($status)
+    {
+        if (in_array($status, ['wachten', 'toegewezen', 'onderweg', 'bezig'])) {
+            return $status;
+        }
+        if (in_array($status, ['opgelost', 'garage'])) {
+            return 'afgesloten';
+        }
+        return 'geen';
+    }
+
+    // Aantal volle minuten tussen $dateTime en nu
+    public static function getMinutesSince($dateTime)
+    {
+        return (int) floor((time() - strtotime($dateTime)) / 60);
+    }
+
+    // Welke versie van het dashboard de klant ziet, berekend uit zijn voertuigen en lopende oproepen
+    public static function getDashboardState($vehicleCount, $activeCallCount, $firstCallStatus)
+    {
+        if ($vehicleCount == 2) {
+            if ($activeCallCount == 2) {
+                return 'twee-oproepen';
+            }
+            return 'twee-voertuigen';
+        }
+
+        if ($activeCallCount == 0) {
+            return 'geen-oproep';
+        }
+        return $firstCallStatus;
+    }
 }

@@ -108,4 +108,10 @@ class Subscription
         $this->vehicleChangedAt = $vehicleChangedAt;
         return $this;
     }
+
+    // Aantal dagen van vandaag tot de einddatum (2026-03-14). round() vangt het uur zomertijd op.
+    public static function getDaysLeft($endDate)
+    {
+        return (int) round((strtotime($endDate) - strtotime('today')) / 86400);
+    }
 }
