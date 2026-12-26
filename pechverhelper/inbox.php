@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
-use Roadly\Models\Call;
+use Roadly\Models\Assignment;
 include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
@@ -13,7 +13,7 @@ $headerType = 'main';
 $helperId = 1;
 
 // Inklokken, pauze of uitklokken. Alleen dit formulier stuurt shift_status mee:
-// het formulier van het voorstel (PV4) post ook naar inbox.php.
+// het formulier van het voorstel post ook naar inbox.php, maar met offer_response.
 if (isset($_POST['shift_status'])) {
     try {
         if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
@@ -34,6 +34,36 @@ if (isset($_POST['shift_status'])) {
     }
 }
 
+// Een voorstel aanvaarden of weigeren met één tik (PRD P3). Assignment controleert of het voorstel
+// van deze pechverhelper is, nog loopt, niet geannuleerd is, en of hij deze week nog mag weigeren.
+if (isset($_POST['offer_response'])) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        $offerId = 0;
+        if (isset($_POST['offer_id'])) {
+            $offerId = $_POST['offer_id'];
+        }
+
+        if ($_POST['offer_response'] === 'aanvaard') {
+            Assignment::acceptOffer($offerId, $helperId);
+        } elseif ($_POST['offer_response'] === 'geweigerd') {
+            Assignment::refuseOffer($offerId, $helperId);
+        } else {
+            throw new Exception('Kies aanvaarden of weigeren.');
+        }
+
+        header('Location: inbox.php');
+        exit;
+    } catch (PDOException $e) {
+        $error = 'Je antwoord kon niet worden opgeslagen. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
+
 $helper = Helper::getById($helperId);
 
 // Bestaat deze pechverhelper niet, dan tonen we de foutpagina (404) en stoppen we hier
@@ -46,44 +76,25 @@ if (!$helper) {
 $shiftStatus = $helper['shift_status'];
 $hasActiveCall = Helper::hasActiveCall($helperId);
 
-// Nepdata (PV4): later bepaalt een klasse het voorstel en de weigeringen uit de database. De HTML hieronder blijft dan gelijk.
-// Toestanden van het voorstel (PRD P3, S1 en Toewijzing), alleen als je beschikbaar bent en geen lopende oproep hebt:
+// Pauze en uitklokken kunnen niet tijdens een lopende oproep of een open voorstel (zie Helper::setShiftStatus())
+$hasOpenOffer = Assignment::hasOpenOffer($helperId);
+$isShiftLocked = $hasActiveCall || $hasOpenOffer;
+
+// Toestand, voorstel en weigeringen komen uit de database (Assignment::getInboxData()):
 //   'geen-voorstel'    er is nu geen oproep voor jou
 //   'voorstel'         je krijgt een voorstel en hebt 60 s om te aanvaarden of te weigeren
-//   'max-weigeringen'  voorstel zonder knop Weigeren: je weigerde deze week al 3 keer
 //   'geannuleerd'      de klant annuleerde de oproep tijdens het voorstel
-$inboxState = 'geen-voorstel';
-
-// Max. 3 weigeringen per kalenderweek (PRD Toewijzing): de regel staat in Helper
-$maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
-$refusalsThisWeek = 1;
-
-// Codes zoals vehicle_types.vehicle_type in database/schema.sql
-$vehicleTypeLabels = Helper::getVehicleTypeLabels();
-
-// Het voorstel: alleen afstand, voertuigtype en gemeente. Klantgegevens zie je pas na het aanvaarden.
-$offer = [
-    'callId' => 101,
-    'breakdownType' => 'battery',
-    'distanceKm' => 4.2,
-    'vehicleType' => 'personenwagen',
-    'postalCode' => '9052',
-    'city' => 'Zwijnaarde',
-];
-
-if ($inboxState === 'max-weigeringen') {
-    $refusalsThisWeek = $maxRefusalsPerWeek;
-}
+//   'lopende-oproep', 'pauze' en 'offline' volgen uit $hasActiveCall en $shiftStatus
+$inboxData = Assignment::getInboxData($helperId);
+$inboxState = $inboxData['state'];
 
 $isAvailable = $shiftStatus === 'beschikbaar';
-$hasOffer = $inboxState === 'voorstel' || $inboxState === 'max-weigeringen';
-$canRefuse = Helper::canRefuse($refusalsThisWeek);
+$hasOffer = $inboxState === 'voorstel';
 
-// Teksten van het voorstel, klaar om te tonen
-$offerTitle = Call::getBreakdownTypeLabel($offer['breakdownType']);
-$offerDistance = Call::formatDistance($offer['distanceKm']);
-$offerVehicleType = $vehicleTypeLabels[$offer['vehicleType']];
-$offerPlace = $offer['postalCode'] . ' ' . $offer['city'];
+// Max. 3 weigeringen per kalenderweek (PRD Toewijzing). Na 3 verdwijnt de knop Weigeren.
+$maxRefusalsPerWeek = $inboxData['maxRefusals'];
+$refusalsThisWeek = $inboxData['refusalsThisWeek'];
+$canRefuse = $inboxData['canRefuse'];
 
 $warning = '';
 
@@ -132,7 +143,7 @@ if ($inboxState === 'geannuleerd') {
                         <p class="card__text">Zolang je ingeklokt bent, deel je je locatie en krijg je voorstellen.</p>
                     <?php endif; ?>
 
-                    <!-- Helper::setShiftStatus() controleert op de server ook dat pauze en uitklokken niet kunnen tijdens een oproep -->
+                    <!-- Helper::setShiftStatus() controleert op de server ook dat pauze en uitklokken niet kunnen tijdens een oproep of een voorstel -->
                     <form class="pechverhelper-inbox__shift-actions" action="inbox.php" method="post">
                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                         <?php if ($shiftStatus === 'offline'): ?>
@@ -140,7 +151,7 @@ if ($inboxState === 'geannuleerd') {
                         <?php elseif ($shiftStatus === 'pauze'): ?>
                             <button class="button button--primary button--large" type="submit" name="shift_status" value="beschikbaar">Pauze stoppen</button>
                             <button class="button button--secondary button--large" type="submit" name="shift_status" value="offline">Uitklokken</button>
-                        <?php elseif ($hasActiveCall): ?>
+                        <?php elseif ($isShiftLocked): ?>
                             <button class="button button--secondary button--large" type="submit" name="shift_status" value="pauze" disabled aria-describedby="shift-locked-info">Pauze</button>
                             <button class="button button--secondary button--large" type="submit" name="shift_status" value="offline" disabled aria-describedby="shift-locked-info">Uitklokken</button>
                         <?php else: ?>
@@ -151,6 +162,8 @@ if ($inboxState === 'geannuleerd') {
 
                     <?php if ($hasActiveCall): ?>
                         <p class="card__text" id="shift-locked-info">Pauze en uitklokken kan pas als je oproep afgesloten is.</p>
+                    <?php elseif ($hasOpenOffer): ?>
+                        <p class="card__text" id="shift-locked-info">Pauze en uitklokken kan pas als je het voorstel beantwoord hebt.</p>
                     <?php endif; ?>
                 </section>
             </section>
@@ -192,32 +205,33 @@ if ($inboxState === 'geannuleerd') {
                     <article class="card" aria-labelledby="offer-title">
                         <div class="card__header">
                             <span class="badge badge--toegewezen">Toegewezen</span>
-                            <!-- Vaste tekst: later telt een script af van 60 naar 0 -->
-                            <p class="card__meta">Nog 60 s</p>
+                            <!-- Resterende seconden bij het laden, berekend door de server uit offered_at -->
+                            <p class="card__meta">Nog <?php echo htmlspecialchars($inboxData['secondsLeft'], ENT_QUOTES, 'UTF-8'); ?> s</p>
                         </div>
-                        <h2 class="card__title card__title--large" id="offer-title"><?php echo htmlspecialchars($offerTitle, ENT_QUOTES, 'UTF-8'); ?></h2>
+                        <h2 class="card__title card__title--large" id="offer-title"><?php echo htmlspecialchars($inboxData['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
 
                         <dl class="summary summary--plain">
                             <div class="summary__row">
                                 <dt class="summary__label">Afstand</dt>
-                                <dd class="summary__value"><?php echo htmlspecialchars($offerDistance, ENT_QUOTES, 'UTF-8'); ?></dd>
+                                <dd class="summary__value"><?php echo htmlspecialchars($inboxData['distance'], ENT_QUOTES, 'UTF-8'); ?></dd>
                             </div>
                             <div class="summary__row">
                                 <dt class="summary__label">Voertuig</dt>
-                                <dd class="summary__value"><?php echo htmlspecialchars($offerVehicleType, ENT_QUOTES, 'UTF-8'); ?></dd>
+                                <dd class="summary__value"><?php echo htmlspecialchars($inboxData['vehicleType'], ENT_QUOTES, 'UTF-8'); ?></dd>
                             </div>
                             <div class="summary__row">
                                 <dt class="summary__label">Gemeente</dt>
-                                <dd class="summary__value"><?php echo htmlspecialchars($offerPlace, ENT_QUOTES, 'UTF-8'); ?></dd>
+                                <dd class="summary__value"><?php echo htmlspecialchars($inboxData['place'], ENT_QUOTES, 'UTF-8'); ?></dd>
                             </div>
                         </dl>
 
-                        <!-- Verwerkt nog niets: later bewaart een klasse het antwoord in call_offers.response -->
+                        <!-- Assignment::acceptOffer() en refuseOffer() controleren alles opnieuw op de server -->
                         <form class="pechverhelper-inbox__offer-actions" action="inbox.php" method="post">
-                            <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($offer['callId'], ENT_QUOTES, 'UTF-8'); ?>">
-                            <button class="button button--primary button--large" type="submit" name="response" value="aanvaard">Aanvaarden</button>
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                            <input type="hidden" name="offer_id" value="<?php echo htmlspecialchars($inboxData['offerId'], ENT_QUOTES, 'UTF-8'); ?>">
+                            <button class="button button--primary button--large" type="submit" name="offer_response" value="aanvaard">Aanvaarden</button>
                             <?php if ($canRefuse): ?>
-                                <button class="button button--secondary button--large" type="submit" name="response" value="geweigerd">Weigeren</button>
+                                <button class="button button--secondary button--large" type="submit" name="offer_response" value="geweigerd">Weigeren</button>
                             <?php endif; ?>
                         </form>
 
