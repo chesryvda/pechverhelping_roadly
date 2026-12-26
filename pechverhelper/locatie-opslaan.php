@@ -35,6 +35,10 @@ try {
     $locationHelper->setCurrentLng($lng);
     $locationHelper->updateLocation();
 
+    // Binnen ±100 m van de klant wordt de lopende oproep vanzelf 'bezig' (PRD P3).
+    // De getters geven de locatie die de setters hierboven al controleerden.
+    Assignment::checkArrival($helperId, $locationHelper->getCurrentLat(), $locationHelper->getCurrentLng());
+
     // Zonder cron (T-08): bij elke locatie-update kijkt de server of er oproepen voorgesteld moeten worden
     Assignment::checkAll();
 

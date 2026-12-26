@@ -126,4 +126,27 @@ class Invoice
         $this->paidAt = $paidAt;
         return $this;
     }
+
+    // Toegevoegd door Pechverhelper (PV5, #61). Slaat een nieuwe factuur op en werkt voor beide soorten:
+    // een abonnementsfactuur (setSubscriptionId(), bv. in KA2) of een factuur voor een extra oproep (setCallId()).
+    // Vul er precies één in. MySQL 5.7 voert de CHECK-regel in schema.sql niet uit, daarom controleert de klasse het.
+    // Roep eerst ook setAmount(), setInvoiceDate() en setPaymentMethod() op.
+    public function save()
+    {
+        if (empty($this->getSubscriptionId()) && empty($this->getCallId())) {
+            throw new Exception('Een factuur hoort bij een abonnement of bij een extra oproep.');
+        }
+        if (!empty($this->getSubscriptionId()) && !empty($this->getCallId())) {
+            throw new Exception('Een factuur hoort bij een abonnement óf bij een extra oproep, niet bij allebei.');
+        }
+
+        $conn = Db::getConnection();
+        $query = $conn->prepare('INSERT INTO invoices (subscription_id, call_id, amount, invoice_date, payment_method) VALUES (:subscription_id, :call_id, :amount, :invoice_date, :payment_method)');
+        $query->bindValue(':subscription_id', $this->getSubscriptionId());
+        $query->bindValue(':call_id', $this->getCallId());
+        $query->bindValue(':amount', $this->getAmount());
+        $query->bindValue(':invoice_date', $this->getInvoiceDate());
+        $query->bindValue(':payment_method', $this->getPaymentMethod());
+        return $query->execute();
+    }
 }
