@@ -107,4 +107,72 @@ class Assignment
 
         return $nearestHelperId;
     }
+
+    // Maakt een voorstel van 60 seconden: een rij in call_offers zonder antwoord (response NULL).
+    // offered_at krijgt in de database vanzelf het huidige uur.
+    public static function createOffer($callId, $helperId)
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare('INSERT INTO call_offers (call_id, helper_id) VALUES (:call_id, :helper_id)');
+        $query->bindValue(':call_id', $callId);
+        $query->bindValue(':helper_id', $helperId);
+        return $query->execute();
+    }
+
+    // Stelt de oproep voor aan de dichtstbijzijnde geschikte pechverhelper (PRD S1).
+    // Is er niemand, dan gaat de oproep terug naar 'wachten', zodat de admin ze ziet (vangnet).
+    // Geeft true terug als er een voorstel gemaakt is.
+    public static function offerCall($callId)
+    {
+        $call = Assignment::getCallForAssignment($callId);
+
+        // Alleen een oproep die wacht of toegewezen is, kan (opnieuw) voorgesteld worden
+        if (!$call || ($call['status'] !== 'wachten' && $call['status'] !== 'toegewezen')) {
+            return false;
+        }
+
+        $callToUpdate = new Call();
+        $callToUpdate->setId($callId);
+
+        $nearestHelperId = Assignment::findNearestHelper($callId);
+
+        if ($nearestHelperId !== false) {
+            Assignment::createOffer($callId, $nearestHelperId);
+
+            // Alleen opslaan als de status echt verandert
+            if ($call['status'] !== 'toegewezen') {
+                $callToUpdate->setStatus('toegewezen');
+                $callToUpdate->updateStatus();
+            }
+            return true;
+        }
+
+        // Geen kandidaat meer: terug naar wachten, maar geen overbodige UPDATE als ze al wacht
+        if ($call['status'] !== 'wachten') {
+            $callToUpdate->setStatus('wachten');
+            $callToUpdate->updateStatus();
+        }
+        return false;
+    }
+
+    // Probeert elke wachtende oproep voor te stellen, de oudste eerst
+    public static function assignWaitingCalls()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT call_id FROM calls WHERE status = 'wachten' ORDER BY created_at");
+        $statement->execute();
+        $waitingCalls = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($waitingCalls as $waitingCall) {
+            Assignment::offerCall($waitingCall['call_id']);
+        }
+    }
+
+    // De volledige controle, zonder cron (T-08): loopt bij elke AJAX-vraag (nu via locatie-opslaan.php).
+    // Let op: zonder transacties kunnen twee vragen op exact hetzelfde moment dezelfde oproep
+    // aan twee pechverhelpers voorstellen. Met een vraag per 30 seconden is dat onwaarschijnlijk.
+    public static function checkAll()
+    {
+        Assignment::assignWaitingCalls();
+    }
 }

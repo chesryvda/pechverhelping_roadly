@@ -3,6 +3,7 @@
 // Deze pagina toont geen HTML: ze antwoordt alleen met een korte tekst voor het script.
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
+use Roadly\Models\Assignment;
 include __DIR__ . '/../includes/csrf.php';
 
 header('Content-Type: text/plain; charset=UTF-8');
@@ -33,6 +34,9 @@ try {
     $locationHelper->setCurrentLat($lat);
     $locationHelper->setCurrentLng($lng);
     $locationHelper->updateLocation();
+
+    // Zonder cron (T-08): bij elke locatie-update kijkt de server of er oproepen voorgesteld moeten worden
+    Assignment::checkAll();
 
     echo 'ok';
 } catch (PDOException $e) {

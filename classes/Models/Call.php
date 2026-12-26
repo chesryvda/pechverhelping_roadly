@@ -348,4 +348,15 @@ class Call
         $this->closedAt = $closedAt;
         return $this;
     }
+
+    // Toegevoegd door Pechverhelper (PV3, #51) voor de toewijzing (Assignment).
+    // Slaat alleen de status op. Roep eerst setId() en setStatus() op.
+    public function updateStatus()
+    {
+        $conn = Db::getConnection();
+        $query = $conn->prepare('UPDATE calls SET status = :status WHERE call_id = :call_id');
+        $query->bindValue(':status', $this->getStatus());
+        $query->bindValue(':call_id', $this->getId());
+        return $query->execute();
+    }
 }
