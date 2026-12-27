@@ -104,4 +104,15 @@ class Admin
         $this->passwordHash = password_hash($password, PASSWORD_DEFAULT, $options);
         return $this;
     }
+
+    // true als er een admin met dit e-mailadres is en het wachtwoord klopt (zoals User::canLogin() in de les).
+    // Zegt bewust niet wat er fout is: zo kan niemand uitzoeken welke e-mailadressen bestaan.
+    public static function canLogin($email, $password)
+    {
+        $admin = Admin::getByEmail($email);
+        if (!$admin) {
+            return false;
+        }
+        return password_verify($password, $admin['password_hash']);
+    }
 }
