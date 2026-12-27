@@ -136,8 +136,9 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="build-year">Bouwjaar</label>
                     <div class="input__box">
-                        <input class="input__control" id="build-year" name="build_year" type="text" inputmode="numeric" value="<?php echo htmlspecialchars($formValues['build_year'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="build-year" name="build_year" type="text" inputmode="numeric" pattern="[0-9]{4}" value="<?php echo htmlspecialchars($formValues['build_year'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="build-year-hint" required>
                     </div>
+                    <p class="input__hint" id="build-year-hint">4 cijfers, bijvoorbeeld 2021.</p>
                 </div>
 
                 <button class="button button--primary form__button" type="submit">Volgende</button>

@@ -13,10 +13,10 @@ $headerBackPage = 'index.php';
 
 $error = '';
 
-// Eerste bezoek: alle velden zijn leeg
+// Eerste bezoek: alleen het land is al ingevuld, zoals de standaardwaarde in de database
 $formValues = [
     'first_name' => '', 'last_name' => '', 'email' => '', 'phone' => '', 'birth_date' => '',
-    'street' => '', 'house_number' => '', 'postal_code' => '', 'city' => '', 'country' => '',
+    'street' => '', 'house_number' => '', 'postal_code' => '', 'city' => '', 'country' => 'België',
 ];
 
 // De klant komt terug van stap 2: toon wat hij al invulde, behalve het wachtwoord
@@ -132,7 +132,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="phone">Telefoonnummer</label>
                     <div class="input__box">
-                        <input class="input__control" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phone-hint" value="<?php echo htmlspecialchars($formValues['phone'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0478 12 34 56" aria-describedby="phone-hint" value="<?php echo htmlspecialchars($formValues['phone'], ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                     <p class="input__hint" id="phone-hint">De pechverhelper belt je op dit nummer.</p>
                 </div>
@@ -140,15 +140,15 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="birth-date">Geboortedatum</label>
                     <div class="input__box">
-                        <input class="input__control" id="birth-date" name="birth_date" type="text" inputmode="numeric" autocomplete="bday" value="<?php echo htmlspecialchars($formValues['birth_date'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="birth-date-hint" required>
+                        <input class="input__control" id="birth-date" name="birth_date" type="text" inputmode="numeric" autocomplete="bday" placeholder="13/07/1999" value="<?php echo htmlspecialchars($formValues['birth_date'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="birth-date-hint" required>
                     </div>
-                    <p class="input__hint" id="birth-date-hint">dd/mm/jjjj</p>
+                    <p class="input__hint" id="birth-date-hint">dd/mm/jjjj. Typ alleen de cijfers, de schuine strepen komen er vanzelf bij.</p>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="password">Wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint" required>
+                        <input class="input__control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-hint" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
@@ -203,5 +203,7 @@ if (!empty($_POST)) {
     </main>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+
+    <script src="../js/invoer-opmaak.js"></script>
 </body>
 </html>

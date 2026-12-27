@@ -114,7 +114,10 @@ class Customer
         if (empty($phone)) {
             throw new Exception('Vul je telefoonnummer in.');
         }
-        if (substr($phone, 0, 1) === '0') {
+        // "0032478..." wordt "+32478...", en "0478..." wordt "+32478..."
+        if (substr($phone, 0, 2) === '00') {
+            $phone = '+' . substr($phone, 2);
+        } elseif (substr($phone, 0, 1) === '0') {
             $phone = '+32' . substr($phone, 1);
         }
         if (!preg_match('/^\+[0-9]{8,14}$/', $phone)) {
@@ -135,6 +138,13 @@ class Customer
         $birthDate = trim($birthDate);
         if (empty($birthDate)) {
             throw new Exception('Vul je geboortedatum in.');
+        }
+
+        // "13-07-1999", "13.07.1999" en "13 07 1999" worden "13/07/1999"
+        $birthDate = str_replace(['-', '.', ' '], '/', $birthDate);
+        // "13071999" wordt "13/07/1999": het cijferklavier op een gsm heeft vaak geen schuine streep
+        if (preg_match('/^[0-9]{8}$/', $birthDate)) {
+            $birthDate = substr($birthDate, 0, 2) . '/' . substr($birthDate, 2, 2) . '/' . substr($birthDate, 4, 4);
         }
 
         if (!preg_match('/^[0-9]{1,2}\/[0-9]{1,2}\/[0-9]{4}$/', $birthDate)) {
