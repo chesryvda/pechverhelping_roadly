@@ -162,8 +162,9 @@ if ($error === '') {
                 <a class="button button--secondary form__button" href="wachtwoord-wijzigen.php">Wachtwoord wijzigen</a>
             </form>
 
-            <!-- Later sluit een klasse eerst de sessie af -->
-            <a class="button button--tertiary" href="aanmelden.php">Afmelden</a>
+            <!-- Afmelden met een POST-formulier en een CSRF-token (ALG2, #66) -->
+            <?php $logoutButtonClass = 'button button--tertiary'; ?>
+            <?php include __DIR__ . "/../includes/logout-form.php"; ?>
         </section>
     </main>
 
