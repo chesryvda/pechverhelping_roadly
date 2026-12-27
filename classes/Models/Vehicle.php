@@ -135,7 +135,8 @@ class Vehicle
         return $this->licensePlate;
     }
 
-    // Roep eerst setId() op: de nummerplaat mag wel bij dit voertuig zelf horen
+    // Bestaand voertuig: roep eerst setId() op, want de nummerplaat mag wel bij dit voertuig zelf horen.
+    // Nieuw voertuig: er is nog geen id, dus (int) maakt er 0 van. Die id bestaat nooit, dus elk voertuig telt mee.
     public function setLicensePlate($licensePlate)
     {
         // "1abc 234" wordt "1ABC234"
@@ -155,7 +156,7 @@ class Vehicle
         $conn = Db::getConnection();
         $statement = $conn->prepare('SELECT vehicle_id FROM vehicles WHERE license_plate = :license_plate AND vehicle_id != :vehicle_id');
         $statement->bindValue(':license_plate', $licensePlate);
-        $statement->bindValue(':vehicle_id', $this->getId());
+        $statement->bindValue(':vehicle_id', (int)$this->getId());
         $statement->execute();
         if ($statement->fetch()) {
             throw new Exception('Deze nummerplaat hoort al bij een ander abonnement.');
@@ -195,6 +196,22 @@ class Vehicle
         }
         $this->buildYear = $buildYear;
         return $this;
+    }
+
+    // Slaat een nieuw voertuig op. Daarna geeft getId() de nieuwe id.
+    public function save()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('INSERT INTO vehicles (customer_id, license_plate, vehicle_type, build_year) VALUES (:customer_id, :license_plate, :vehicle_type, :build_year)');
+        $statement->bindValue(':customer_id', $this->getCustomerId());
+        $statement->bindValue(':license_plate', $this->getLicensePlate());
+        $statement->bindValue(':vehicle_type', $this->getVehicleType());
+        $statement->bindValue(':build_year', $this->getBuildYear());
+        $result = $statement->execute();
+
+        // lastInsertId() geeft de id die de database net gemaakt heeft
+        $this->setId($conn->lastInsertId());
+        return $result;
     }
 
     public function update()
