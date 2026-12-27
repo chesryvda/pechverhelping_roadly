@@ -332,7 +332,7 @@ class Helper
         return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
-    // true als er een pechverhelper met dit e-mailadres is en het wachtwoord klopt (zoals User::canLogin() in de les).
+    // true als er een pechverhelper met dit e-mailadres is en het wachtwoord klopt (zoals in de les).
     // Zegt bewust niet wat er fout is: zo kan niemand uitzoeken welke e-mailadressen bestaan.
     // Toegevoegd door Algemeen (ALG2, #66).
     public static function canLogin($email, $password)

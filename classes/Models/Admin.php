@@ -105,7 +105,7 @@ class Admin
         return $this;
     }
 
-    // true als er een admin met dit e-mailadres is en het wachtwoord klopt (zoals User::canLogin() in de les).
+    // true als er een admin met dit e-mailadres is en het wachtwoord klopt (zoals in de les).
     // Zegt bewust niet wat er fout is: zo kan niemand uitzoeken welke e-mailadressen bestaan.
     public static function canLogin($email, $password)
     {
