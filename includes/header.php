@@ -22,8 +22,6 @@ $headerHelperCode = 'V-0142';
 $headerLogoUrl = $rootUrl . '/assets/logo/roadly-logo-kobalt.svg';
 $headerPhoneIconUrl = $rootUrl . '/assets/icons/phone.svg';
 $headerHomeUrl = $rootUrl . '/' . $role . '/' . $homePages[$role];
-// Er is nog geen afmeldpagina: het formulier post voorlopig naar het aanmeldscherm
-$headerLogoutUrl = $rootUrl . '/' . $role . '/aanmelden.php';
 
 if (isset($headerBackPage)) {
     $headerBackUrl = $rootUrl . '/' . $role . '/' . $headerBackPage;

@@ -1,28 +1,65 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Helper;
+include __DIR__ . '/../includes/csrf.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
 // Kop van deze pagina: aanmelden: logo en de rol
 $headerType = 'login';
 
-// Nepdata: later bepaalt de aanmeldklasse de toestand na het versturen van het formulier.
 // Toestanden (Figma):
 //   'leeg'                V01  eerste keer op de pagina
 //   'fout'                V01c e-mail of wachtwoord klopt niet
 //   'gedeactiveerd'       V01b de admin heeft het account gedeactiveerd
-//   'firstlogin-gebruikt' V01d het tijdelijke wachtwoord is al eens gebruikt
+//   'firstlogin-gebruikt' V01d het tijdelijke wachtwoord is al eens gebruikt (nepdata, later in ALG3)
 $loginState = 'leeg';
 
 // Bij een fout toont het formulier het ingevulde e-mailadres opnieuw. Het wachtwoord nooit, om veiligheidsredenen.
 $email = '';
 $errorMessage = '';
 
+if (!empty($_POST)) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        $email = trim($_POST['email']);
+        if (empty($email) || empty($_POST['password'])) {
+            throw new Exception('Vul je e-mail en je wachtwoord in.');
+        }
+
+        if (Helper::canLogin($email, $_POST['password'])) {
+            $helper = Helper::getByEmail($email);
+
+            // Een gedeactiveerd account mag niet meer aanmelden, ook met het juiste wachtwoord
+            if ($helper['is_active'] == 0) {
+                $loginState = 'gedeactiveerd';
+            } else {
+                // Nieuwe sessie-id na het aanmelden: een oude, gestolen id werkt dan niet meer
+                session_regenerate_id(true);
+                $_SESSION['role'] = 'pechverhelper';
+                $_SESSION['user_id'] = $helper['helper_id'];
+
+                header('Location: inbox.php');
+                exit;
+            }
+        } else {
+            $loginState = 'fout';
+        }
+    } catch (PDOException $e) {
+        $errorMessage = 'Aanmelden lukt nu niet. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $errorMessage = $e->getMessage();
+    }
+}
+
 if ($loginState === 'fout') {
-    $email = 'kevin.claes@roadly.be';
     $errorMessage = 'E-mail of wachtwoord klopt niet.';
 }
 
 if ($loginState === 'gedeactiveerd') {
-    $email = 'kevin.claes@roadly.be';
     $errorMessage = 'Je account is gedeactiveerd. Neem contact op met Roadly om weer aan te melden.';
 }
 
@@ -52,8 +89,8 @@ if ($loginState === 'firstlogin-gebruikt') {
                 </div>
             <?php endif; ?>
 
-            <!-- Verwerkt nog niets: het aanmelden met een klasse komt later -->
             <form class="form__fields" action="aanmelden.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="input">
                     <label class="input__label" for="email">Bedrijfs-e-mail</label>
                     <div class="input__box">

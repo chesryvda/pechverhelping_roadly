@@ -134,7 +134,7 @@ if (!empty($_POST)) {
         }
 
         $vehicle = new Vehicle();
-        $vehicle->setCustomerId($customerId); // later uit de sessie na het aanmelden
+        $vehicle->setCustomerId($customerId); // tijdelijk, in ALG6 uit $_SESSION['user_id']
         $vehicle->setLicensePlate($_POST['license_plate']);
         $vehicle->setBuildYear($_POST['build_year']);
         $vehicle->save();
@@ -170,6 +170,17 @@ $vehicles = Vehicle::getByCustomerId($customerId);
 1. laadt `includes/csrf.php` in
 2. heeft een verborgen veld `csrf_token`
 3. controleert vóór het opslaan met `hash_equals()` of het token klopt, zoals in het voorbeeld hierboven
+
+### Aanmelden en de sessie
+Na het aanmelden staan er twee sleutels in de sessie:
+- `$_SESSION['role']`: `'klant'`, `'pechverhelper'` of `'admin'`
+- `$_SESSION['user_id']`: de id uit `customers`, `helpers` of `admins`
+
+Zo werkt het:
+- Aanmelden: de aanmeldpagina roept `Customer::canLogin($email, $password)` aan (of die van `Helper` of `Admin`), zoals in de les. Klopt het, dan haalt ze de rij op met `getByEmail()`, roept ze `session_regenerate_id(true)` aan, zet ze de twee sleutels en stuurt ze door. Bij een fout toont ze alleen "E-mail of wachtwoord klopt niet", nooit wat er precies fout is.
+- Afmelden: altijd met `includes/logout-form.php`, een POST-formulier met een CSRF-token naar `afmelden.php`. Nooit met een link. Een andere stijl voor de knop? Zet vóór de include `$logoutButtonClass = 'button button--tertiary';`.
+- Zet zelf niets anders in de sessie (geen naam, e-mail…), behalve `csrf_token` (`includes/csrf.php`). Heb je gegevens van de aangemelde persoon nodig, haal ze dan op met `getById($_SESSION['user_id'])`: zo zijn ze altijd juist.
+- Je eigen pagina's houden voorlopig hun tijdelijke id (`$customerId = 1;`). In ALG6 (#64) wordt die op elke pagina `$_SESSION['user_id']`, samen met de controle van de rol (ALG3). Lees de sessie dus nog niet zelf uit.
 
 ### Namespaces en Composer
 - Elke klasse heeft bovenaan een namespace: `namespace Roadly;` in `classes/`, `namespace Roadly\Models;` in `classes/Models/`. De namespace volgt de map: `Roadly\Models\Vehicle` staat in `classes/Models/Vehicle.php`.
@@ -240,7 +251,7 @@ Daarbij geldt altijd:
 - Queries staan in een klasse, nooit in een bestand dat HTML toont.
 - Paginatoestanden zoals `$dashboardState` zijn geen kolommen. Een methode van de klasse berekent ze uit de echte gegevens.
 - Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
-- Zolang aanmelden nog niet bestaat, staat bovenaan de pagina tijdelijk een vaste id uit `seed.sql`, bv. `$customerId = 1;` met het commentaar `// Tijdelijk: later uit de sessie na het aanmelden`.
+- Tot ALG6 (#64) staat bovenaan de pagina tijdelijk een vaste id uit `seed.sql`, bv. `$customerId = 1;` met het commentaar `// Tijdelijk: later uit de sessie na het aanmelden`. In ALG6 wordt die `$_SESSION['user_id']` (zie "Aanmelden en de sessie").
 
 Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pechverhelper/profiel.php` (Helper) en `klant/voertuig-wijzigen.php` (Vehicle).
 
@@ -253,7 +264,7 @@ Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pe
 - Bescherm tegen XSS door elke waarde die je toont door `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` te halen, bij elke `echo`. Dat geldt ook voor foutmeldingen, waarden uit de database en waarden uit een klasse.
 - Maak wachtwoordhashes met `password_hash()` en controleer ze met `password_verify()`. Wachtwoorden in platte tekst, MD5 en SHA1 zijn niet toegestaan.
 - Controleer elk formulier ook op de server. `required` in de HTML is niet genoeg.
-- Elke pagina controleert op de server of de aangemelde persoon de juiste rol heeft (klant, pechverhelper of admin). Zo niet, dan stuurt ze hem weg. Dit bouwen we samen met het aanmelden.
+- Elke pagina controleert op de server of de aangemelde persoon de juiste rol heeft (klant, pechverhelper of admin). Zo niet, dan stuurt ze hem weg. Die controle komt in ALG3, en in ALG6 (#64) op elke pagina.
 
 ## Red flags
 Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveiliging". Schrijf zelf nooit code met een red flag. Zie je er een in bestaande code, waarschuw dan de student, leg uit waarom het een probleem is en stel een oplossing voor. Pas code buiten het issue niet aan zonder toestemming.
@@ -269,7 +280,7 @@ Elk bestand heeft één eigenaar: een groep issues uit de featurelijst. Werk all
 | Bestanden | Eigenaar |
 |---|---|
 | Gedeeld: `bootstrap.php`, `classes/Db.php`, `classes/Format.php`, `classes/Price.php`, `includes/`, `css/main.css`, `css/base/`, `css/components/*.css`, `database/`, `settings/`, `composer.json`, `vendor/`, `Dockerfile`, `docker/`, `AGENTS.md`, `README.md` | Algemeen (ALG1–ALG5) |
-| Aanmelden en wachtwoorden: `*/aanmelden.php`, `*/wachtwoord-vergeten.php`, `*/nieuw-wachtwoord.php`, `klant/wachtwoord-wijzigen.php`, en `*/fout.php`, `*/privacy.php`, `klant/index.php` | Algemeen (ALG1–ALG5) |
+| Aanmelden en wachtwoorden: `afmelden.php`, `*/aanmelden.php`, `*/wachtwoord-vergeten.php`, `*/nieuw-wachtwoord.php`, `klant/wachtwoord-wijzigen.php`, en `*/fout.php`, `*/privacy.php`, `klant/index.php` | Algemeen (ALG1–ALG5) |
 | `admin/` en `css/components/admin/` | Admin (AD1–AD5) |
 | `pechverhelper/` (behalve aanmelden en wachtwoorden) en `css/components/pechverhelper/` | Pechverhelper (PV1–PV5) |
 | `klant/registratie-*.php`, `account-aangemaakt.php`, `abonnement.php`, `voertuig-wijzigen.php`, `profiel.php` en hun CSS | Klant A (KA1–KA5) |
@@ -280,7 +291,7 @@ Elk bestand heeft één eigenaar: een groep issues uit de featurelijst. Werk all
 | `Customer`, `Vehicle`, `Subscription`, `Invoice` | Klant A (een factuur maken, T-07, zit in KA2) | Klant B, Pechverhelper (factuur extra oproep), Admin |
 | `Call` | Klant B (KB2 maakt een oproep) | Pechverhelper (toewijzen, aanvaarden, afsluiten), Admin |
 | `Helper` | Pechverhelper | Admin (toevoegen, deactiveren) |
-| `Admin` (komt in ALG2) | Algemeen | – |
+| `Admin` | Algemeen | – |
 
 Afspraken:
 - Heb je een methode nodig in een klasse van iemand anders? Voeg ze onderaan de klasse toe, verander geen bestaande methode, en zeg het in je pull request. Moet een bestaande methode anders, vraag het dan aan de eigenaar.

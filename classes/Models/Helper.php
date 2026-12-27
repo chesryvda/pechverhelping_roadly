@@ -320,4 +320,27 @@ class Helper
         $query->bindValue(':helper_id', $this->getId());
         return $query->execute();
     }
+
+    // Haalt de pechverhelper met dit e-mailadres op (voor het aanmelden), of false.
+    // Toegevoegd door Algemeen (ALG2, #66).
+    public static function getByEmail($email)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM helpers WHERE email = :email');
+        $statement->bindValue(':email', $email);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // true als er een pechverhelper met dit e-mailadres is en het wachtwoord klopt (zoals in de les).
+    // Zegt bewust niet wat er fout is: zo kan niemand uitzoeken welke e-mailadressen bestaan.
+    // Toegevoegd door Algemeen (ALG2, #66).
+    public static function canLogin($email, $password)
+    {
+        $helper = Helper::getByEmail($email);
+        if (!$helper) {
+            return false;
+        }
+        return password_verify($password, $helper['password_hash']);
+    }
 }
