@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Customer;
+include __DIR__ . '/../includes/csrf.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: tussenstap: Terug en een titel
@@ -6,12 +10,11 @@ $headerType = 'sub';
 $headerTitle = 'Aanmelden';
 $headerBackPage = 'index.php';
 
-// Nepdata: later bepaalt de aanmeldklasse de toestand na het versturen van het formulier.
 // Toestanden (Figma):
 //   'leeg'                 K00b eerste keer op de pagina
 //   'fout'                 K00d e-mail of wachtwoord klopt niet
-//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld
-//   'wachtwoord-gewijzigd' K00i de klant heeft net een nieuw wachtwoord gekozen
+//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld (nepdata, later in ALG3)
+//   'wachtwoord-gewijzigd' K00i de klant heeft net een nieuw wachtwoord gekozen (nepdata, later in ALG4)
 $loginState = 'leeg';
 
 // Bij een melding staat het e-mailadres al ingevuld. Het wachtwoord nooit, om veiligheidsredenen.
@@ -19,8 +22,40 @@ $email = '';
 $message = '';
 $messageType = '';
 
+if (!empty($_POST)) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        $email = trim($_POST['email']);
+        if (empty($email) || empty($_POST['password'])) {
+            throw new Exception('Vul je e-mail en je wachtwoord in.');
+        }
+
+        if (Customer::canLogin($email, $_POST['password'])) {
+            $customer = Customer::getByEmail($email);
+
+            // Nieuwe sessie-id na het aanmelden: een oude, gestolen id werkt dan niet meer
+            session_regenerate_id(true);
+            $_SESSION['role'] = 'klant';
+            $_SESSION['user_id'] = $customer['customer_id'];
+
+            header('Location: dashboard.php');
+            exit;
+        }
+
+        $loginState = 'fout';
+    } catch (PDOException $e) {
+        $message = 'Aanmelden lukt nu niet. Probeer het later opnieuw.';
+        $messageType = 'error';
+    } catch (Exception $e) {
+        $message = $e->getMessage();
+        $messageType = 'error';
+    }
+}
+
 if ($loginState === 'fout') {
-    $email = 'sofie.peeters@telenet.be';
     $message = 'E-mail of wachtwoord klopt niet. Probeer opnieuw of kies Wachtwoord vergeten.';
     $messageType = 'error';
 }
@@ -59,8 +94,8 @@ if ($loginState === 'wachtwoord-gewijzigd') {
                 </div>
             <?php endif; ?>
 
-            <!-- Verwerkt nog niets: het aanmelden met een klasse komt later -->
             <form class="form__fields" action="aanmelden.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="input">
                     <label class="input__label" for="email">E-mail</label>
                     <div class="input__box">

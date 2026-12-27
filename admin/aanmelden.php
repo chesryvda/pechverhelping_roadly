@@ -1,18 +1,45 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Admin;
+include __DIR__ . '/../includes/csrf.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: aanmelden: logo en de rol
 $headerType = 'login';
 
-// Nepdata: later zet de aanmeldklasse dit op true als e-mail of wachtwoord niet klopt.
-$loginFailed = false;
-// $loginFailed = true; // Haal // weg om de foutstaat A01b te zien
-
 // Bij een fout toont het formulier het ingevulde e-mailadres opnieuw. Het wachtwoord nooit, om veiligheidsredenen.
 $email = '';
 
-if ($loginFailed) {
-    $email = 'beheer@roadly.be';
+if (!empty($_POST)) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        $email = trim($_POST['email']);
+        if (empty($email) || empty($_POST['password'])) {
+            throw new Exception('Vul je e-mail en je wachtwoord in.');
+        }
+
+        if (Admin::canLogin($email, $_POST['password'])) {
+            $admin = Admin::getByEmail($email);
+
+            // Nieuwe sessie-id na het aanmelden: een oude, gestolen id werkt dan niet meer
+            session_regenerate_id(true);
+            $_SESSION['role'] = 'admin';
+            $_SESSION['user_id'] = $admin['admin_id'];
+
+            header('Location: dashboard.php');
+            exit;
+        }
+
+        $error = 'E-mail of wachtwoord klopt niet.';
+    } catch (PDOException $e) {
+        $error = 'Aanmelden lukt nu niet. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
 }
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -29,15 +56,15 @@ if ($loginFailed) {
         <section class="form" aria-labelledby="login-title">
             <h1 id="login-title">Aanmelden als beheerder</h1>
 
-            <?php if ($loginFailed): ?>
+            <?php if (isset($error)): ?>
                 <div class="alert alert--error" role="alert">
                     <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
-                    <p class="alert__text">E-mail of wachtwoord klopt niet.</p>
+                    <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             <?php endif; ?>
 
-            <!-- Verwerkt nog niets: het aanmelden met een klasse komt later -->
             <form class="form__fields" action="aanmelden.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="input">
                     <label class="input__label" for="email">E-mail</label>
                     <div class="input__box">

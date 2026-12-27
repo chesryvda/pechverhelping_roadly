@@ -72,9 +72,9 @@ $details = [
 
             <a class="button button--secondary button--large" href="gegevens-aanpassen.php">Gegevens aanpassen</a>
 
-            <form action="profiel.php" method="post">
-                <button class="button button--tertiary" type="submit" name="action" value="logout">Afmelden</button>
-            </form>
+            <!-- Afmelden met een POST-formulier en een CSRF-token (ALG2, #66) -->
+            <?php $logoutButtonClass = 'button button--tertiary'; ?>
+            <?php include __DIR__ . "/../includes/logout-form.php"; ?>
         </section>
     </main>
 
