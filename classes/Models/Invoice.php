@@ -188,6 +188,19 @@ class Invoice
         return $statement->fetch(PDO::FETCH_ASSOC);
     }
 
+    // Een abonnementsfactuur samen met de periode en de nummerplaat (voor account-aangemaakt.php), of false
+    public static function getWithSubscription($invoiceId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT invoices.*, subscriptions.start_date, subscriptions.end_date, vehicles.license_plate FROM invoices
+            INNER JOIN subscriptions ON subscriptions.subscription_id = invoices.subscription_id
+            INNER JOIN vehicles ON vehicles.vehicle_id = subscriptions.vehicle_id
+            WHERE invoices.invoice_id = :invoice_id');
+        $statement->bindValue(':invoice_id', $invoiceId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
     // Zet de factuur op betaald. Roep eerst setId() op.
     public function markPaid()
     {

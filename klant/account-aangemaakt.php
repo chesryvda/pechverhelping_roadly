@@ -1,22 +1,31 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Invoice;
+use Roadly\Format;
+use Roadly\Price;
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later haalt een klasse het nieuwe abonnement en de betaalwijze uit de database.
-// Betaalwijzen (Figma):
-//   'now'     K03b de klant heeft meteen betaald
-//   'invoice' K03e de klant betaalt met een factuur
-$paymentMethod = 'now';
+// Alleen na het registreren: registratie-betalen.php zette de id van de nieuwe factuur in de sessie
+$invoice = false;
+if (isset($_SESSION['registration_invoice_id'])) {
+    $invoice = Invoice::getWithSubscription($_SESSION['registration_invoice_id']);
+}
+if (!$invoice) {
+    header('Location: aanmelden.php');
+    exit;
+}
 
-// \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
+$paymentMethod = $invoice['payment_method'];
 $subscription = [
     'plan' => 'Roadly Basis',
-    'period' => '14/03/2026 tot 13/03/2027',
-    'licensePlate' => '1-ABC-234',
-    'amount' => "€\u{00A0}242,00",
-    'invoiceDueDate' => '13/04/2026',
+    'period' => Format::date($invoice['start_date']) . ' tot ' . Format::date($invoice['end_date']),
+    'licensePlate' => $invoice['license_plate'],
+    'amount' => Format::money(Price::withVat($invoice['amount'])),
+    'invoiceDueDate' => Format::date(Invoice::getDueDate($invoice['invoice_date'])),
 ];
 
 $paidWithInvoice = $paymentMethod === 'invoice';
@@ -80,7 +89,7 @@ $summaryRows = [
                 <button class="button button--secondary" type="button">Locatie toestaan</button>
             </section>
 
-            <a class="button button--primary form__button" href="dashboard.php">Naar mijn dashboard</a>
+            <a class="button button--primary form__button" href="aanmelden.php">Aanmelden</a>
         </section>
     </main>
 
