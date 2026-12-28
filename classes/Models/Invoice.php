@@ -141,12 +141,67 @@ class Invoice
         }
 
         $conn = Db::getConnection();
-        $query = $conn->prepare('INSERT INTO invoices (subscription_id, call_id, amount, invoice_date, payment_method) VALUES (:subscription_id, :call_id, :amount, :invoice_date, :payment_method)');
+        $query = $conn->prepare('INSERT INTO invoices (subscription_id, call_id, amount, invoice_date, payment_method, paid_at) VALUES (:subscription_id, :call_id, :amount, :invoice_date, :payment_method, :paid_at)');
         $query->bindValue(':subscription_id', $this->getSubscriptionId());
         $query->bindValue(':call_id', $this->getCallId());
         $query->bindValue(':amount', $this->getAmount());
         $query->bindValue(':invoice_date', $this->getInvoiceDate());
         $query->bindValue(':payment_method', $this->getPaymentMethod());
-        return $query->execute();
+        // paid_at blijft leeg (NULL) zolang er niet betaald is
+        $query->bindValue(':paid_at', $this->getPaidAt());
+        $result = $query->execute();
+
+        // lastInsertId() geeft de id die de database net gemaakt heeft
+        $this->setId($conn->lastInsertId());
+        return $result;
+    }
+
+    // De uiterste betaaldatum: 30 dagen na de factuurdatum, zoals in de database: 2026-04-13
+    public static function getDueDate($invoiceDate)
+    {
+        return date('Y-m-d', strtotime($invoiceDate . ' +30 days'));
+    }
+
+    // Haalt de factuur van een abonnement op, of false
+    public static function getBySubscriptionId($subscriptionId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM invoices WHERE subscription_id = :subscription_id');
+        $statement->bindValue(':subscription_id', $subscriptionId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Haalt één factuur op, maar alleen als ze van deze klant is, anders false.
+    // Een factuur voor een extra oproep hoort via die oproep bij een abonnement, vandaar de LEFT JOIN met calls.
+    public static function getForCustomer($invoiceId, $customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT invoices.* FROM invoices
+            LEFT JOIN calls ON calls.call_id = invoices.call_id
+            INNER JOIN subscriptions ON subscriptions.subscription_id = invoices.subscription_id OR subscriptions.subscription_id = calls.subscription_id
+            INNER JOIN vehicles ON vehicles.vehicle_id = subscriptions.vehicle_id
+            WHERE invoices.invoice_id = :invoice_id AND vehicles.customer_id = :customer_id');
+        $statement->bindValue(':invoice_id', $invoiceId);
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Zet de factuur op betaald. Roep eerst setId() op.
+    public function markPaid()
+    {
+        $conn = Db::getConnection();
+        // "paid_at IS NULL": een factuur die al betaald is, houdt haar eerste betaaldatum
+        $statement = $conn->prepare('UPDATE invoices SET paid_at = :paid_at WHERE invoice_id = :invoice_id AND paid_at IS NULL');
+        $statement->bindValue(':paid_at', date('Y-m-d H:i:s'));
+        $statement->bindValue(':invoice_id', $this->getId());
+        $statement->execute();
+
+        // rowCount() telt de gewijzigde rijen: 0 betekent dat ze al betaald was
+        if ($statement->rowCount() === 0) {
+            throw new Exception('Deze factuur is al betaald.');
+        }
+        return true;
     }
 }
