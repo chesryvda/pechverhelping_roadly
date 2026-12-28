@@ -18,6 +18,8 @@ class Customer
     private $postalCode;
     private $city;
     private $country;
+    private $passwordHash;
+    private $privacyAcceptedAt;
 
     // Haalt één klant op als rij uit de database (sleutels = kolomnamen), of false
     public static function getById($customerId)
@@ -75,7 +77,8 @@ class Customer
         return $this->email;
     }
 
-    // Roep eerst setId() op: het e-mailadres mag wel bij deze klant zelf horen
+    // Bestaande klant: roep eerst setId() op, want het e-mailadres mag wel bij hemzelf horen.
+    // Nieuwe klant: er is nog geen id, dus (int) maakt er 0 van. Die id bestaat nooit, dus elk account telt mee.
     public function setEmail($email)
     {
         $email = trim($email);
@@ -89,7 +92,7 @@ class Customer
         $conn = Db::getConnection();
         $statement = $conn->prepare('SELECT customer_id FROM customers WHERE email = :email AND customer_id != :customer_id');
         $statement->bindValue(':email', $email);
-        $statement->bindValue(':customer_id', $this->id);
+        $statement->bindValue(':customer_id', (int)$this->getId());
         $statement->execute();
         if ($statement->fetch()) {
             throw new Exception('Dit e-mailadres hoort al bij een ander account.');
@@ -111,7 +114,10 @@ class Customer
         if (empty($phone)) {
             throw new Exception('Vul je telefoonnummer in.');
         }
-        if (substr($phone, 0, 1) === '0') {
+        // "0032478..." wordt "+32478...", en "0478..." wordt "+32478..."
+        if (substr($phone, 0, 2) === '00') {
+            $phone = '+' . substr($phone, 2);
+        } elseif (substr($phone, 0, 1) === '0') {
             $phone = '+32' . substr($phone, 1);
         }
         if (!preg_match('/^\+[0-9]{8,14}$/', $phone)) {
@@ -134,11 +140,24 @@ class Customer
             throw new Exception('Vul je geboortedatum in.');
         }
 
-        $parts = explode('/', $birthDate);
-        if (count($parts) !== 3 || !checkdate((int)$parts[1], (int)$parts[0], (int)$parts[2])) {
+        // "13-07-1999", "13.07.1999" en "13 07 1999" worden "13/07/1999"
+        $birthDate = str_replace(['-', '.', ' '], '/', $birthDate);
+        // "13071999" wordt "13/07/1999": het cijferklavier op een gsm heeft vaak geen schuine streep
+        if (preg_match('/^[0-9]{8}$/', $birthDate)) {
+            $birthDate = substr($birthDate, 0, 2) . '/' . substr($birthDate, 2, 2) . '/' . substr($birthDate, 4, 4);
+        }
+
+        if (!preg_match('/^[0-9]{1,2}\/[0-9]{1,2}\/[0-9]{4}$/', $birthDate)) {
             throw new Exception('Vul je geboortedatum in als dd/mm/jjjj, bijvoorbeeld 13/07/1999.');
         }
-        $databaseDate = $parts[2] . '-' . $parts[1] . '-' . $parts[0];
+
+        $parts = explode('/', $birthDate);
+        if ($parts[2] < 1900 || !checkdate((int)$parts[1], (int)$parts[0], (int)$parts[2])) {
+            throw new Exception('Deze geboortedatum bestaat niet. Gebruik dd/mm/jjjj, bijvoorbeeld 13/07/1999.');
+        }
+
+        // date() zet de nullen erbij: "5/9/2008" wordt "2008-09-05". Anders klopt de vergelijking hieronder niet.
+        $databaseDate = date('Y-m-d', strtotime($parts[2] . '-' . $parts[1] . '-' . $parts[0]));
 
         // Wie na deze datum geboren is, is nog geen 18
         $latestAllowedDate = date('Y-m-d', strtotime('-18 years'));
@@ -224,6 +243,55 @@ class Customer
         }
         $this->country = $country;
         return $this;
+    }
+
+    // Bewaart alleen de hash. Er is geen getter: het wachtwoord mag nergens getoond worden.
+    public function setPassword($password)
+    {
+        if (strlen($password) < 8) {
+            throw new Exception('Kies een wachtwoord van minstens 8 tekens.');
+        }
+        $this->passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+        return $this;
+    }
+
+    public function getPrivacyAcceptedAt()
+    {
+        return $this->privacyAcceptedAt;
+    }
+
+    // Datum en uur waarop de klant akkoord ging, zoals in de database: 2026-12-27 14:30:00
+    public function setPrivacyAcceptedAt($privacyAcceptedAt)
+    {
+        if (empty($privacyAcceptedAt)) {
+            throw new Exception('Ga akkoord met de privacyvoorwaarden om je account aan te maken.');
+        }
+        $this->privacyAcceptedAt = $privacyAcceptedAt;
+        return $this;
+    }
+
+    // Slaat een nieuwe klant op. Daarna geeft getId() zijn nieuwe id.
+    public function save()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('INSERT INTO customers (first_name, last_name, email, phone, birth_date, password_hash, street, house_number, postal_code, city, country, privacy_accepted_at) VALUES (:first_name, :last_name, :email, :phone, :birth_date, :password_hash, :street, :house_number, :postal_code, :city, :country, :privacy_accepted_at)');
+        $statement->bindValue(':first_name', $this->getFirstName());
+        $statement->bindValue(':last_name', $this->getLastName());
+        $statement->bindValue(':email', $this->getEmail());
+        $statement->bindValue(':phone', $this->getPhone());
+        $statement->bindValue(':birth_date', $this->getBirthDate());
+        $statement->bindValue(':password_hash', $this->passwordHash);
+        $statement->bindValue(':street', $this->getStreet());
+        $statement->bindValue(':house_number', $this->getHouseNumber());
+        $statement->bindValue(':postal_code', $this->getPostalCode());
+        $statement->bindValue(':city', $this->getCity());
+        $statement->bindValue(':country', $this->getCountry());
+        $statement->bindValue(':privacy_accepted_at', $this->getPrivacyAcceptedAt());
+        $result = $statement->execute();
+
+        // lastInsertId() geeft de id die de database net gemaakt heeft
+        $this->setId($conn->lastInsertId());
+        return $result;
     }
 
     public function update()
