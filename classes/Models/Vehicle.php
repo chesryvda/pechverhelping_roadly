@@ -253,4 +253,17 @@ class Vehicle
         $statement->execute();
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // Een klant heeft hoogstens 2 voertuigen (PRD Lidmaatschap)
+    public static function getMaxPerCustomer()
+    {
+        return 2;
+    }
+
+    // true als deze klant nog een voertuig mag toevoegen.
+    // Een voertuig met een verlopen abonnement telt mee: dat abonnement kan de klant verlengen.
+    public static function canAddForCustomer($customerId)
+    {
+        return count(Vehicle::getByCustomerId($customerId)) < Vehicle::getMaxPerCustomer();
+    }
 }
