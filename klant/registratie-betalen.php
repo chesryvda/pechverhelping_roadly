@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Invoice;
+use Roadly\Models\Subscription;
 use Roadly\Format;
 use Roadly\Price;
 include __DIR__ . '/../includes/csrf.php';
@@ -17,39 +19,30 @@ if (!isset($_SESSION['registration_customer']) || !isset($_SESSION['registration
     exit;
 }
 
-// Nepdata: in KA2 bepaalt een klasse de toestand na de betaling.
-// Toestanden (Figma):
-//   'leeg'           K03  eerste keer op de pagina
-//   'mislukt'        K03c de betaling is mislukt, er is niets afgeschreven
-//   'niet-ontvangen' K03f de klant kwam terug van de betaalpagina zonder te betalen
-$paymentState = 'leeg';
-
 $paymentMethods = [
     ['value' => 'now', 'name' => 'Nu betalen', 'description' => 'Je gaat naar de betaalpagina.'],
     ['value' => 'invoice', 'name' => 'Met factuur', 'description' => 'Betaal binnen 30 dagen. Daarna kun je geen pech melden tot de factuur betaald is.'],
 ];
 
-// Vaste prijzen uit Price, opgemaakt met Format
+$customer = $_SESSION['registration_customer'];
+$vehicle = $_SESSION['registration_vehicle'];
+
+// De prijs volgt de kortingsregel. Een nieuwe klant heeft nog geen id en betaalt dus de volle prijs.
+$price = Subscription::getPriceForCustomer($customer->getId());
 $order = [
     'planName' => 'Roadly Basis, 1 jaar',
-    'priceExclVat' => Format::money(Price::getSubscriptionPrice()),
-    'vat' => Format::money(Price::getVat(Price::getSubscriptionPrice())),
-    'total' => Format::money(Price::withVat(Price::getSubscriptionPrice())),
+    'priceExclVat' => Format::money($price),
+    'vat' => Format::money(Price::getVat($price)),
+    'total' => Format::money(Price::withVat($price)),
 ];
 
 $selectedMethod = 'now';
 $message = '';
-$messageType = '';
 $error = '';
 
-if ($paymentState === 'mislukt') {
-    $message = 'Je betaling is niet gelukt. Er is niets afgeschreven. Probeer opnieuw of kies Met factuur.';
-    $messageType = 'error';
-}
-
-if ($paymentState === 'niet-ontvangen') {
+// De klant klikte op de betaalpagina op Annuleren (K03f)
+if (isset($_GET['betaling']) && $_GET['betaling'] === 'geannuleerd') {
     $message = 'We hebben nog geen betaling ontvangen. Probeer opnieuw of kies Met factuur.';
-    $messageType = 'warning';
 }
 
 if (!empty($_POST)) {
@@ -58,32 +51,57 @@ if (!empty($_POST)) {
             throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
         }
 
-        $customer = $_SESSION['registration_customer'];
-        $vehicle = $_SESSION['registration_vehicle'];
+        // "action" komt alleen van de knop Betalen op betalen.php
+        $isPaid = isset($_POST['action']) && $_POST['action'] === 'pay';
 
-        // Zonder vinkje blijft dit leeg, en dan gooit de setter een Exception
-        $privacyAcceptedAt = '';
-        if (isset($_POST['privacy'])) {
-            $privacyAcceptedAt = date('Y-m-d H:i:s');
+        if ($isPaid) {
+            $paymentMethod = 'now';
+            // Het akkoord zit al in het object in de sessie. Ontbreekt het, dan gooit de setter een Exception.
+            $customer->setPrivacyAcceptedAt($customer->getPrivacyAcceptedAt());
+        } else {
+            // De setter controleert de betaalwijze, voor er iets wordt opgeslagen
+            $invoiceCheck = new Invoice();
+            $invoiceCheck->setPaymentMethod(isset($_POST['payment_method']) ? $_POST['payment_method'] : '');
+            $paymentMethod = $invoiceCheck->getPaymentMethod();
+
+            // Zonder vinkje blijft dit leeg, en dan gooit de setter een Exception
+            $privacyAcceptedAt = '';
+            if (isset($_POST['privacy'])) {
+                $privacyAcceptedAt = date('Y-m-d H:i:s');
+            }
+            $customer->setPrivacyAcceptedAt($privacyAcceptedAt);
         }
-        $customer->setPrivacyAcceptedAt($privacyAcceptedAt);
 
         // Opnieuw controleren: iemand anders kan intussen dit e-mailadres of deze nummerplaat gebruikt hebben
         $customer->setEmail($customer->getEmail());
         $vehicle->setLicensePlate($vehicle->getLicensePlate());
 
-        // Heeft de klant al een id, dan is hij al opgeslagen en lukte alleen het voertuig de vorige keer niet
+        // Nu betalen: eerst naar de betaalpagina, er wordt nog niets opgeslagen
+        if ($paymentMethod === 'now' && !$isPaid) {
+            header('Location: betalen.php');
+            exit;
+        }
+
+        // Heeft de klant of het voertuig al een id, dan lukte een vorige poging maar half
         if ($customer->getId() === null) {
             $customer->save();
         }
+        if ($vehicle->getId() === null) {
+            $vehicle->setCustomerId($customer->getId());
+            $vehicle->save();
+        }
 
-        // Nu bestaat de klant, dus het voertuig kan aan hem gekoppeld worden
-        $vehicle->setCustomerId($customer->getId());
-        $vehicle->save();
+        $paidAt = null;
+        if ($isPaid) {
+            $paidAt = date('Y-m-d H:i:s');
+        }
+        $invoiceId = Subscription::createWithInvoice($vehicle->getId(), $price, $paymentMethod, $paidAt);
 
-        // Alles staat in de database: de gegevens zijn niet meer nodig in de sessie
+        // Alles staat in de database: de gegevens zijn niet meer nodig in de sessie.
+        // account-aangemaakt.php heeft alleen de id van de factuur nodig.
         unset($_SESSION['registration_customer']);
         unset($_SESSION['registration_vehicle']);
+        $_SESSION['registration_invoice_id'] = $invoiceId;
 
         header('Location: account-aangemaakt.php');
         exit;
@@ -129,13 +147,13 @@ if (!empty($_POST)) {
                     <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             <?php elseif ($message !== ''): ?>
-                <div class="alert alert--<?php echo htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>" role="alert">
-                    <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($messageType, ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
+                <div class="alert alert--warning" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
                     <p class="alert__text"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             <?php endif; ?>
 
-            <!-- Maakt de klant en het voertuig aan. De betaalwijze doet nog niets: het abonnement en de factuur komen in KA2. -->
+            <!-- Met factuur: slaat alles op. Nu betalen: gaat eerst naar betalen.php. -->
             <form class="form__fields form__fields--compact" action="registratie-betalen.php" method="post">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="form__fields form__fields--compact" role="radiogroup" aria-labelledby="payment-title">
