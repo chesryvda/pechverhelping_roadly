@@ -58,3 +58,5 @@ if ($role === 'klant') {
         </div>
     </div>
 </footer>
+<!-- Het oogje bij wachtwoordvelden (issue #69) -->
+<script src="<?php echo htmlspecialchars($rootUrl . '/js/wachtwoord-tonen.js', ENT_QUOTES, 'UTF-8'); ?>"></script>
