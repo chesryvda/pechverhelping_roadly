@@ -146,9 +146,9 @@ $showForm = $vehicle && $blockMessage === '' && $successMessage === '';
                     <div class="input">
                         <label class="input__label" for="license-plate">Nieuwe nummerplaat</label>
                         <div class="input__box">
-                            <input class="input__control" id="license-plate" name="license_plate" type="text" autocapitalize="characters" value="<?php echo htmlspecialchars($formValues['license_plate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
+                            <input class="input__control" id="license-plate" name="license_plate" type="text" autocapitalize="characters" placeholder="1-ABC-234" value="<?php echo htmlspecialchars($formValues['license_plate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
                         </div>
-                        <p class="input__hint" id="license-plate-hint">Zoals op je inschrijvingsbewijs.</p>
+                        <p class="input__hint" id="license-plate-hint">Zoals op je inschrijvingsbewijs. De streepjes komen er vanzelf bij.</p>
                     </div>
 
                     <div class="input">
@@ -178,5 +178,7 @@ $showForm = $vehicle && $blockMessage === '' && $successMessage === '';
     </main>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+
+    <script src="../js/invoer-opmaak.js"></script>
 </body>
 </html>
