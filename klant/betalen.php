@@ -1,7 +1,8 @@
 <?php
-// Nep-betaalpagina (K-14). Er wordt nooit echt geld afgeschreven. Twee gebruiken:
-//   betalen.php               tijdens het registreren: "Betalen" post naar registratie-betalen.php, dat alles opslaat
-//   betalen.php?factuur=5     een openstaande factuur van de klant betalen
+// Nep-betaalpagina (K-14). Er wordt nooit echt geld afgeschreven. Drie gebruiken:
+//   betalen.php                 tijdens het registreren: "Betalen" post naar registratie-betalen.php, dat alles opslaat
+//   betalen.php?voertuig=nieuw  een tweede voertuig: "Betalen" post naar voertuig-toevoegen.php, dat alles opslaat
+//   betalen.php?factuur=5       een openstaande factuur van de klant betalen
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Invoice;
 use Roadly\Models\Subscription;
@@ -19,6 +20,7 @@ $headerTitle = 'Betalen';
 $customerId = 1;
 
 $isInvoicePayment = isset($_GET['factuur']);
+$isNewVehicle = isset($_GET['voertuig']) && $_GET['voertuig'] === 'nieuw';
 $invoice = false;
 $error = '';
 $amount = 0;
@@ -26,6 +28,8 @@ $description = '';
 
 if ($isInvoicePayment) {
     $headerBackPage = 'abonnement.php';
+    $formAction = 'betalen.php';
+    $cancelPage = 'abonnement.php';
 
     try {
         // getForCustomer() geeft alleen een factuur van deze klant: zo kan niemand via de URL bij een ander
@@ -37,6 +41,7 @@ if ($isInvoicePayment) {
             throw new Exception('Deze factuur werd niet gevonden.');
         }
 
+        $formAction = 'betalen.php?factuur=' . (int)$invoice['invoice_id'];
         $amount = $invoice['amount'];
         $description = 'Abonnement, factuur van ' . Format::date($invoice['invoice_date']);
         if ($invoice['call_id'] !== null) {
@@ -61,8 +66,23 @@ if ($isInvoicePayment) {
     } catch (Exception $e) {
         $error = $e->getMessage();
     }
+} elseif ($isNewVehicle) {
+    $headerBackPage = 'voertuig-toevoegen.php';
+    $formAction = 'voertuig-toevoegen.php';
+    $cancelPage = 'voertuig-toevoegen.php?betaling=geannuleerd';
+
+    // Alleen bereikbaar nadat de klant zijn tweede voertuig invulde
+    if (!isset($_SESSION['new_vehicle'])) {
+        header('Location: voertuig-toevoegen.php');
+        exit;
+    }
+
+    $amount = Subscription::getPriceForCustomer($customerId);
+    $description = 'Roadly Basis, 1 jaar, ' . $_SESSION['new_vehicle']->getLicensePlate();
 } else {
     $headerBackPage = 'registratie-betalen.php';
+    $formAction = 'registratie-betalen.php';
+    $cancelPage = 'registratie-betalen.php?betaling=geannuleerd';
 
     // Alleen bereikbaar na stap 3, met het akkoord op de privacyvoorwaarden
     if (!isset($_SESSION['registration_customer']) || !isset($_SESSION['registration_vehicle']) || $_SESSION['registration_customer']->getPrivacyAcceptedAt() === null) {
@@ -123,10 +143,10 @@ $isPaid = $invoice && $invoice['paid_at'] !== null;
                 <?php if (!$isPaid): ?>
                     <p class="form__text">Dit is een testbetaling: er wordt geen geld afgeschreven.</p>
 
-                    <form class="form__fields form__fields--compact" action="<?php echo htmlspecialchars($isInvoicePayment ? 'betalen.php?factuur=' . (int)$invoice['invoice_id'] : 'registratie-betalen.php', ENT_QUOTES, 'UTF-8'); ?>" method="post">
+                    <form class="form__fields form__fields--compact" action="<?php echo htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8'); ?>" method="post">
                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                         <button class="button button--primary form__button" type="submit" name="action" value="pay">Betalen</button>
-                        <a class="button button--secondary form__button" href="<?php echo htmlspecialchars($isInvoicePayment ? 'abonnement.php' : 'registratie-betalen.php?betaling=geannuleerd', ENT_QUOTES, 'UTF-8'); ?>">Annuleren</a>
+                        <a class="button button--secondary form__button" href="<?php echo htmlspecialchars($cancelPage, ENT_QUOTES, 'UTF-8'); ?>">Annuleren</a>
                     </form>
                 <?php endif; ?>
             <?php endif; ?>
