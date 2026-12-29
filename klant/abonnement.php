@@ -31,10 +31,12 @@ try {
         $blockReason = Vehicle::getBlockReason($vehicle['vehicle_id']);
         $card = [
             'vehicleId' => $vehicle['vehicle_id'],
+            'licensePlate' => $vehicle['license_plate'],
             'title' => 'Geen lopend abonnement',
             'hasSubscription' => false,
             'planRows' => [],
-            'invoice' => null,
+            'invoices' => [],
+            'renewal' => Subscription::getRenewalNotice($vehicle['vehicle_id']),
             'vehicleRows' => [
                 'Nummerplaat' => $vehicle['license_plate'],
                 'Type' => $vehicleTypes[$vehicle['vehicle_type']],
@@ -47,9 +49,6 @@ try {
         $subscription = Vehicle::getCurrentSubscription($vehicle['vehicle_id']);
         if ($subscription) {
             $endDate = Format::date($subscription['end_date']);
-            // De volgende periode start de dag na de einddatum
-            $renewalDate = Format::date($subscription['end_date'] . ' +1 day');
-
             $card['hasSubscription'] = true;
             $card['title'] = 'Roadly Basis';
             $card['planRows'] = [
@@ -57,30 +56,34 @@ try {
                 'Prijs' => Format::money(Price::withVat($subscription['price'])) . ' per jaar',
                 'Oproepen' => Call::countUsedBySubscriptionId($subscription['subscription_id']) . ' van ' . Call::getFreeCallsPerPeriod() . ' gebruikt',
             ];
-
-            // De verlenging wordt vervangen door waarschuwingen en een knop Verlengen (KA4)
-            $card['isRenewalOn'] = (bool)$subscription['auto_renewal'];
-            $card['renewFrom'] = Format::date($subscription['end_date'] . ' -1 month');
-            $card['renewalText'] = 'Staat aan. Je abonnement verlengt op ' . $renewalDate . ' en je krijgt dan een factuur. Vroegtijdig stopzetten kan niet. Ongebruikte oproepen vervallen op ' . $endDate . '.';
-            if (!$card['isRenewalOn']) {
-                $card['renewalText'] = 'Staat uit. Je abonnement stopt op ' . $endDate . '. Vroegtijdig stopzetten kan niet. Ongebruikte oproepen vervallen op ' . $endDate . '.';
+        } else {
+            $lastSubscription = Vehicle::getLastSubscription($vehicle['vehicle_id']);
+            if ($lastSubscription) {
+                $card['title'] = 'Verlopen op ' . Format::date($lastSubscription['end_date']);
             }
+        }
 
-            // Alleen de factuur van dit abonnement. Het volledige overzicht en "Te laat" komen in KA5.
-            $invoice = Invoice::getBySubscriptionId($subscription['subscription_id']);
+        // De factuur van de lopende periode en, na het verlengen, die van de volgende.
+        // Oudere facturen en "Te laat" komen in KA5.
+        foreach ([$subscription, Vehicle::getNextSubscription($vehicle['vehicle_id'])] as $period) {
+            $invoice = false;
+            if ($period) {
+                $invoice = Invoice::getBySubscriptionId($period['subscription_id']);
+            }
             if ($invoice) {
                 $amount = Format::money(Price::withVat($invoice['amount']));
-                $card['invoice'] = [
-                    'title' => 'Abonnement ' . date('Y', strtotime($subscription['start_date'])) . '-' . date('Y', strtotime($subscription['end_date'])),
+                $invoiceRow = [
+                    'title' => 'Abonnement ' . date('Y', strtotime($period['start_date'])) . '-' . date('Y', strtotime($period['end_date'])),
                     'text' => $amount . ' · te betalen voor ' . Format::date(Invoice::getDueDate($invoice['invoice_date'])),
                     'status' => 'Openstaand',
                     'badge' => 'openstaand',
                 ];
                 if ($invoice['paid_at'] !== null) {
-                    $card['invoice']['text'] = $amount . ' · betaald op ' . Format::date($invoice['paid_at']);
-                    $card['invoice']['status'] = 'Betaald';
-                    $card['invoice']['badge'] = 'betaald';
+                    $invoiceRow['text'] = $amount . ' · betaald op ' . Format::date($invoice['paid_at']);
+                    $invoiceRow['status'] = 'Betaald';
+                    $invoiceRow['badge'] = 'betaald';
                 }
+                $card['invoices'][] = $invoiceRow;
             }
         }
 
@@ -111,6 +114,11 @@ if (isset($_SESSION['vehicle_added'])) {
     unset($_SESSION['vehicle_added']);
     $successMessage = 'Je tweede voertuig is toegevoegd. Het abonnement is meteen actief.';
 }
+// Net verlengd: hetzelfde
+if (isset($_SESSION['subscription_renewed'])) {
+    unset($_SESSION['subscription_renewed']);
+    $successMessage = 'Je abonnement is verlengd. Je krijgt 3 nieuwe oproepen in de nieuwe periode.';
+}
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -140,8 +148,9 @@ if (isset($_SESSION['vehicle_added'])) {
                 <section class="card" aria-labelledby="plan-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
                     <div class="card__header">
                         <h2 class="card__title" id="plan-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
-                        <?php if ($card['invoice'] !== null): ?>
-                            <span class="badge badge--<?php echo htmlspecialchars($card['invoice']['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['invoice']['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        <?php if ($card['hasSubscription'] && count($card['invoices']) > 0): ?>
+                            <!-- De eerste factuur is die van de lopende periode -->
+                            <span class="badge badge--<?php echo htmlspecialchars($card['invoices'][0]['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['invoices'][0]['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                         <?php endif; ?>
                     </div>
                     <?php if ($card['hasSubscription']): ?>
@@ -156,20 +165,21 @@ if (isset($_SESSION['vehicle_added'])) {
                     <?php endif; ?>
                 </section>
 
-                <?php if ($card['hasSubscription']): ?>
-                <!-- De schakelaar doet nog niets: KA4 vervangt dit blok door waarschuwingen en een knop Verlengen -->
-                <div class="card">
-                    <div class="card__header card__header--control">
-                        <label class="card__title" for="auto-renewal-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Automatische verlenging</label>
-                        <input class="switch" id="auto-renewal-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>" name="auto_renewal" type="checkbox" role="switch" aria-describedby="auto-renewal-text-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"<?php if ($card['isRenewalOn']) echo ' checked'; ?>>
-                    </div>
-                    <p class="card__text" id="auto-renewal-text-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['renewalText'], ENT_QUOTES, 'UTF-8'); ?></p>
-
-                    <?php if (!$card['isRenewalOn']): ?>
-                        <p class="card__body">Zelf verlengen kan vanaf <?php echo htmlspecialchars($card['renewFrom'], ENT_QUOTES, 'UTF-8'); ?>.</p>
+                <section class="card" aria-labelledby="renewal-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
+                    <h2 class="card__title" id="renewal-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Verlengen</h2>
+                    <?php if ($card['renewal']['type'] !== ''): ?>
+                        <div class="alert alert--<?php echo htmlspecialchars($card['renewal']['type'], ENT_QUOTES, 'UTF-8'); ?>" role="status">
+                            <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($card['renewal']['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
+                            <p class="alert__text"><?php echo htmlspecialchars($card['renewal']['text'], ENT_QUOTES, 'UTF-8'); ?></p>
+                        </div>
+                    <?php else: ?>
+                        <p class="card__text"><?php echo htmlspecialchars($card['renewal']['text'], ENT_QUOTES, 'UTF-8'); ?></p>
                     <?php endif; ?>
-                </div>
-                <?php endif; ?>
+                    <p class="card__text">Je abonnement verlengt niet automatisch. Ongebruikte oproepen vervallen aan het einde van elke periode.</p>
+                    <?php if ($card['renewal']['canRenew']): ?>
+                        <a class="button button--primary" href="verlengen.php?vehicle_id=<?php echo htmlspecialchars($card['vehicleId'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['licensePlate'], ENT_QUOTES, 'UTF-8'); ?> verlengen</a>
+                    <?php endif; ?>
+                </section>
 
                 <?php if ($index === 0 && $canAddVehicle): ?>
                     <section class="card" aria-labelledby="add-vehicle-title">
@@ -202,17 +212,19 @@ if (isset($_SESSION['vehicle_added'])) {
                     <p class="card__body" id="vehicle-text-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['vehicleText'], ENT_QUOTES, 'UTF-8'); ?></p>
                 </section>
 
-                <?php if ($card['invoice'] !== null): ?>
+                <?php if (count($card['invoices']) > 0): ?>
                 <section class="klant-abonnement__invoices" aria-labelledby="invoices-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
-                    <h2 id="invoices-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Factuur</h2>
+                    <h2 id="invoices-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">Facturen</h2>
                     <ul class="klant-abonnement__invoice-list">
-                        <li class="list-row">
-                            <div class="list-row__content">
-                                <p class="list-row__title"><?php echo htmlspecialchars($card['invoice']['title'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <p class="list-row__text"><?php echo htmlspecialchars($card['invoice']['text'], ENT_QUOTES, 'UTF-8'); ?></p>
-                            </div>
-                            <span class="badge badge--<?php echo htmlspecialchars($card['invoice']['badge'], ENT_QUOTES, 'UTF-8'); ?> list-row__badge"><?php echo htmlspecialchars($card['invoice']['status'], ENT_QUOTES, 'UTF-8'); ?></span>
-                        </li>
+                        <?php foreach ($card['invoices'] as $invoice): ?>
+                            <li class="list-row">
+                                <div class="list-row__content">
+                                    <p class="list-row__title"><?php echo htmlspecialchars($invoice['title'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                    <p class="list-row__text"><?php echo htmlspecialchars($invoice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                </div>
+                                <span class="badge badge--<?php echo htmlspecialchars($invoice['badge'], ENT_QUOTES, 'UTF-8'); ?> list-row__badge"><?php echo htmlspecialchars($invoice['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            </li>
+                        <?php endforeach; ?>
                     </ul>
                 </section>
                 <?php endif; ?>

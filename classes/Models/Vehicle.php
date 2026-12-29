@@ -266,4 +266,24 @@ class Vehicle
     {
         return count(Vehicle::getByCustomerId($customerId)) < Vehicle::getMaxPerCustomer();
     }
+
+    // Haalt de volgende periode op, die na vandaag start, of false als er nog niet verlengd is
+    public static function getNextSubscription($vehicleId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM subscriptions WHERE vehicle_id = :vehicle_id AND start_date > CURDATE() ORDER BY start_date LIMIT 1');
+        $statement->bindValue(':vehicle_id', $vehicleId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Haalt het laatste abonnement op, ook als het al verlopen is, of false als er nooit een was
+    public static function getLastSubscription($vehicleId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT * FROM subscriptions WHERE vehicle_id = :vehicle_id ORDER BY end_date DESC LIMIT 1');
+        $statement->bindValue(':vehicle_id', $vehicleId);
+        $statement->execute();
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
 }

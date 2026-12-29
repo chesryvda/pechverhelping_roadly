@@ -2,6 +2,7 @@
 namespace Roadly\Models;
 
 use Roadly\Db;
+use Roadly\Format;
 use Roadly\Price;
 use PDO;
 use Exception;
@@ -166,6 +167,157 @@ class Subscription
             $subscription->setVehicleId($vehicleId);
             $subscription->setStartDate(date('Y-m-d'));
             $subscription->setEndDate(date('Y-m-d', strtotime('+1 year -1 day')));
+            $subscription->setPrice($price);
+            $subscription->save();
+            $subscriptionId = $subscription->getId();
+        }
+
+        $invoice = new Invoice();
+        $invoice->setSubscriptionId($subscriptionId);
+        $invoice->setAmount($price);
+        $invoice->setInvoiceDate(date('Y-m-d'));
+        $invoice->setPaymentMethod($paymentMethod);
+        $invoice->setPaidAt($paidAt);
+        $invoice->save();
+        return $invoice->getId();
+    }
+
+    // Welke waarschuwing hoort bij deze einddatum (PRD K4.1)? '' als het einde nog meer dan 30 dagen weg is.
+    public static function getRenewalWarning($endDate)
+    {
+        $daysLeft = Subscription::getDaysLeft($endDate);
+        if ($daysLeft > 30) {
+            return '';
+        }
+        if ($daysLeft > 14) {
+            return '1-maand';
+        }
+        if ($daysLeft > 7) {
+            return '2-weken';
+        }
+        return '1-week';
+    }
+
+    // Vanaf wanneer de klant kan verlengen (dd/mm/jjjj): de dag van de eerste waarschuwing
+    public static function getRenewalOpenDate($endDate)
+    {
+        return Format::date($endDate . ' -30 days');
+    }
+
+    // De eerste dag van de nieuwe periode, zoals in de database: 2027-03-14.
+    // Loopt het abonnement nog, dan sluit ze aan op de oude periode. Is het verlopen, dan start ze vandaag.
+    public static function getRenewalStartDate($vehicleId)
+    {
+        $current = Vehicle::getCurrentSubscription($vehicleId);
+        if ($current) {
+            // Zonder factuur is dit de nieuwe periode zelf, van een poging die maar half lukte
+            if (!Invoice::getBySubscriptionId($current['subscription_id'])) {
+                return $current['start_date'];
+            }
+            return date('Y-m-d', strtotime($current['end_date'] . ' +1 day'));
+        }
+        return date('Y-m-d');
+    }
+
+    // De laatste dag van een periode van 1 jaar
+    public static function getPeriodEndDate($startDate)
+    {
+        return date('Y-m-d', strtotime($startDate . ' +1 year -1 day'));
+    }
+
+    // Waarom de klant dit abonnement nu niet kan verlengen, of '' als het wel kan.
+    // Een periode zonder factuur is een poging die maar half lukte: dan mag de klant ze afwerken.
+    public static function getRenewalBlockReason($vehicleId)
+    {
+        $next = Vehicle::getNextSubscription($vehicleId);
+        if ($next && Invoice::getBySubscriptionId($next['subscription_id'])) {
+            return 'Je abonnement is verlengd tot ' . Format::date($next['end_date']) . '.';
+        }
+
+        $current = Vehicle::getCurrentSubscription($vehicleId);
+        if ($current && Subscription::getRenewalWarning($current['end_date']) === '' && Invoice::getBySubscriptionId($current['subscription_id'])) {
+            return 'Je abonnement loopt tot ' . Format::date($current['end_date']) . '. Verlengen kan vanaf ' . Subscription::getRenewalOpenDate($current['end_date']) . '.';
+        }
+        return '';
+    }
+
+    // Wat de klant over het einde van dit abonnement te zien krijgt, op het dashboard en op Abonnement.
+    // 'type' is 'info' of 'warning' voor een melding, of '' als er nog niets moet gebeuren.
+    public static function getRenewalNotice($vehicleId)
+    {
+        $blockReason = Subscription::getRenewalBlockReason($vehicleId);
+        if ($blockReason !== '') {
+            return ['type' => '', 'text' => $blockReason, 'canRenew' => false];
+        }
+
+        $current = Vehicle::getCurrentSubscription($vehicleId);
+        if (!$current) {
+            $text = 'Dit voertuig heeft nog geen abonnement. Sluit er een af om pech te kunnen melden.';
+            $last = Vehicle::getLastSubscription($vehicleId);
+            if ($last) {
+                $text = 'Je abonnement is verlopen op ' . Format::date($last['end_date']) . '. Verleng het om weer pech te kunnen melden.';
+            }
+            return ['type' => 'warning', 'text' => $text, 'canRenew' => true];
+        }
+
+        // Meer dan 30 dagen en toch verlengen: een vorige poging lukte maar half
+        if (Subscription::getRenewalWarning($current['end_date']) === '') {
+            return ['type' => 'warning', 'text' => 'Je abonnement is nog niet afgerond. Kies nog hoe je betaalt.', 'canRenew' => true];
+        }
+
+        $daysLeft = Subscription::getDaysLeft($current['end_date']);
+        $when = 'over ' . $daysLeft . ' dagen, op ' . Format::date($current['end_date']);
+        if ($daysLeft === 1) {
+            $when = 'morgen';
+        } elseif ($daysLeft === 0) {
+            $when = 'vandaag';
+        }
+
+        $type = 'warning';
+        if (Subscription::getRenewalWarning($current['end_date']) === '1-maand') {
+            $type = 'info';
+        }
+        return ['type' => $type, 'text' => 'Je abonnement stopt ' . $when . '. Verleng het om daarna nog pech te kunnen melden.', 'canRenew' => true];
+    }
+
+    // De prijs (zonder btw) om dit voertuig te verlengen (PRD Lidmaatschap): met korting als een ANDER voertuig
+    // van de klant een actief abonnement aan de volle prijs heeft. getPriceForCustomer() telt ook dit voertuig mee.
+    public static function getRenewalPrice($vehicleId, $customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT COUNT(*) FROM subscriptions INNER JOIN vehicles ON vehicles.vehicle_id = subscriptions.vehicle_id WHERE vehicles.customer_id = :customer_id AND vehicles.vehicle_id != :vehicle_id AND subscriptions.price = :price AND subscriptions.start_date <= CURDATE() AND subscriptions.end_date >= CURDATE()');
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->bindValue(':vehicle_id', $vehicleId);
+        $statement->bindValue(':price', Price::getSubscriptionPrice());
+        $statement->execute();
+
+        if ($statement->fetchColumn() > 0) {
+            return Price::getDiscountSubscriptionPrice();
+        }
+        return Price::getSubscriptionPrice();
+    }
+
+    // Verlengt het abonnement met 1 jaar, met een factuur. Geeft de id van de factuur terug.
+    // Controleer eerst met getRenewalBlockReason() of verlengen mag.
+    public static function renewWithInvoice($vehicleId, $price, $paymentMethod, $paidAt)
+    {
+        // Verlopen (of een half gelukte poging van vandaag): een nieuw abonnement vanaf vandaag
+        $current = Vehicle::getCurrentSubscription($vehicleId);
+        if (!$current || !Invoice::getBySubscriptionId($current['subscription_id'])) {
+            return Subscription::createWithInvoice($vehicleId, $price, $paymentMethod, $paidAt);
+        }
+
+        // Bestaat de volgende periode al (een vorige poging lukte maar half), dan ontbreekt alleen de factuur
+        $next = Vehicle::getNextSubscription($vehicleId);
+        if ($next) {
+            $subscriptionId = $next['subscription_id'];
+            $price = $next['price'];
+        } else {
+            $startDate = Subscription::getRenewalStartDate($vehicleId);
+            $subscription = new Subscription();
+            $subscription->setVehicleId($vehicleId);
+            $subscription->setStartDate($startDate);
+            $subscription->setEndDate(Subscription::getPeriodEndDate($startDate));
             $subscription->setPrice($price);
             $subscription->save();
             $subscriptionId = $subscription->getId();

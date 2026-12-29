@@ -1,11 +1,13 @@
 <?php
-// Nep-betaalpagina (K-14). Er wordt nooit echt geld afgeschreven. Drie gebruiken:
+// Nep-betaalpagina (K-14). Er wordt nooit echt geld afgeschreven. Vier gebruiken:
 //   betalen.php                 tijdens het registreren: "Betalen" post naar registratie-betalen.php, dat alles opslaat
 //   betalen.php?voertuig=nieuw  een tweede voertuig: "Betalen" post naar voertuig-toevoegen.php, dat alles opslaat
+//   betalen.php?verlengen=3     voertuig 3 verlengen: "Betalen" post naar verlengen.php, dat alles opslaat
 //   betalen.php?factuur=5       een openstaande factuur van de klant betalen
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Invoice;
 use Roadly\Models\Subscription;
+use Roadly\Models\Vehicle;
 use Roadly\Format;
 use Roadly\Price;
 include __DIR__ . '/../includes/csrf.php';
@@ -21,6 +23,7 @@ $customerId = 1;
 
 $isInvoicePayment = isset($_GET['factuur']);
 $isNewVehicle = isset($_GET['voertuig']) && $_GET['voertuig'] === 'nieuw';
+$isRenewal = isset($_GET['verlengen']);
 $invoice = false;
 $error = '';
 $amount = 0;
@@ -79,6 +82,20 @@ if ($isInvoicePayment) {
 
     $amount = Subscription::getPriceForCustomer($customerId);
     $description = 'Roadly Basis, 1 jaar, ' . $_SESSION['new_vehicle']->getLicensePlate();
+} elseif ($isRenewal) {
+    // Alleen een eigen voertuig waarvan het abonnement nu verlengd kan worden. verlengen.php toont anders de reden.
+    $vehicleId = (int)$_GET['verlengen'];
+    $vehicle = Vehicle::getById($vehicleId, $customerId);
+    if (!$vehicle || Subscription::getRenewalBlockReason($vehicleId) !== '') {
+        header('Location: verlengen.php?vehicle_id=' . $vehicleId);
+        exit;
+    }
+
+    $headerBackPage = 'verlengen.php?vehicle_id=' . $vehicleId;
+    $formAction = 'verlengen.php?vehicle_id=' . $vehicleId;
+    $cancelPage = 'verlengen.php?vehicle_id=' . $vehicleId . '&betaling=geannuleerd';
+    $amount = Subscription::getRenewalPrice($vehicleId, $customerId);
+    $description = 'Verlenging, 1 jaar, ' . $vehicle['license_plate'];
 } else {
     $headerBackPage = 'registratie-betalen.php';
     $formAction = 'registratie-betalen.php';
