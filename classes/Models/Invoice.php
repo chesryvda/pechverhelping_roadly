@@ -217,4 +217,68 @@ class Invoice
         }
         return true;
     }
+
+    // 'paid', 'open' of 'overdue' (te laat) voor een rij uit de database.
+    // Te laat vanaf de dag na de uiterste betaaldatum (PRD Facturen en betaling).
+    public static function getStatus($invoice)
+    {
+        if ($invoice['paid_at'] !== null) {
+            return 'paid';
+        }
+        if (date('Y-m-d') > Invoice::getDueDate($invoice['invoice_date'])) {
+            return 'overdue';
+        }
+        return 'open';
+    }
+
+    // Alle facturen van één voertuig, nieuwste eerst: die van de abonnementen en die van de extra oproepen
+    public static function getByVehicleId($vehicleId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT invoices.*, subscriptions.start_date, subscriptions.end_date FROM invoices
+            LEFT JOIN calls ON calls.call_id = invoices.call_id
+            INNER JOIN subscriptions ON subscriptions.subscription_id = invoices.subscription_id OR subscriptions.subscription_id = calls.subscription_id
+            WHERE subscriptions.vehicle_id = :vehicle_id
+            ORDER BY invoices.invoice_date DESC, invoices.invoice_id DESC');
+        $statement->bindValue(':vehicle_id', $vehicleId);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // De oudste factuur van deze klant die te laat is, of false. Dan kan de klant geen oproep doen.
+    public static function getOldestOverdue($customerId)
+    {
+        foreach (Invoice::getUnpaidByCustomerId($customerId) as $invoice) {
+            if (Invoice::getStatus($invoice) === 'overdue') {
+                return $invoice;
+            }
+        }
+        return false;
+    }
+
+    // De oudste open factuur die nog niet te laat is, of false
+    public static function getOldestOpen($customerId)
+    {
+        foreach (Invoice::getUnpaidByCustomerId($customerId) as $invoice) {
+            if (Invoice::getStatus($invoice) === 'open') {
+                return $invoice;
+            }
+        }
+        return false;
+    }
+
+    // De onbetaalde facturen van deze klant, oudste eerst
+    private static function getUnpaidByCustomerId($customerId)
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('SELECT invoices.* FROM invoices
+            LEFT JOIN calls ON calls.call_id = invoices.call_id
+            INNER JOIN subscriptions ON subscriptions.subscription_id = invoices.subscription_id OR subscriptions.subscription_id = calls.subscription_id
+            INNER JOIN vehicles ON vehicles.vehicle_id = subscriptions.vehicle_id
+            WHERE vehicles.customer_id = :customer_id AND invoices.paid_at IS NULL
+            ORDER BY invoices.invoice_date, invoices.invoice_id');
+        $statement->bindValue(':customer_id', $customerId);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
