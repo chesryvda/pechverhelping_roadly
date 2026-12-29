@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Call;
 use Roadly\Models\Customer;
+use Roadly\Models\Invoice;
 use Roadly\Models\Vehicle;
 include __DIR__ . '/../includes/csrf.php';
 
@@ -38,6 +39,13 @@ try {
     $vehicles = Vehicle::getByCustomerId($customerId);
     if (!$customer || count($vehicles) === 0) {
         header('Location: fout.php');
+        exit;
+    }
+
+    // Een factuur die te laat is: eerst betalen, daarna kan de klant weer pech melden (PRD K2)
+    $overdueInvoice = Invoice::getOldestOverdue($customerId);
+    if ($overdueInvoice) {
+        header('Location: betalen.php?factuur=' . (int)$overdueInvoice['invoice_id']);
         exit;
     }
 
