@@ -134,6 +134,13 @@ $isPaid = $invoice && $invoice['paid_at'] !== null;
                 </div>
             <?php endif; ?>
 
+            <?php if ($invoice && Invoice::getStatus($invoice) === 'overdue'): ?>
+                <div class="alert alert--warning" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
+                    <p class="alert__text">Deze factuur is te laat. Betaal ze om weer pech te kunnen melden.</p>
+                </div>
+            <?php endif; ?>
+
             <?php if ($isPaid): ?>
                 <div class="alert alert--success" role="status">
                     <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
