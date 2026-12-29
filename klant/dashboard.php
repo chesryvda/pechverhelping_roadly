@@ -73,6 +73,8 @@ try {
         $vehicleSubscription = Vehicle::getCurrentSubscription($vehicle['vehicle_id']);
         $vehicleCallsLeft = 0;
         $subscriptionText = 'Geen lopend abonnement';
+        // Melding voor het einde van het abonnement en de knop Verlengen (KA4)
+        $renewal = Subscription::getRenewalNotice($vehicle['vehicle_id']);
         if ($vehicleSubscription) {
             // Na 3 oproepen betaalt de klant een extra oproep: nooit minder dan 0 over
             $vehicleCallsLeft = max(0, $callsIncluded - Call::countUsedBySubscriptionId($vehicleSubscription['subscription_id']));
@@ -103,6 +105,9 @@ try {
         }
 
         $vehicleCards[] = [
+            'vehicleId' => $vehicle['vehicle_id'],
+            'renewal' => $renewal,
+            'isRenewed' => (bool)Vehicle::getNextSubscription($vehicle['vehicle_id']),
             'licensePlate' => $vehicle['license_plate'],
             'type' => $vehicleTypes[$vehicle['vehicle_type']],
             'subscriptionText' => $subscriptionText,
@@ -171,11 +176,10 @@ if (!$hasTwoVehicles && !$subscription && !$activeCall) {
 
 $callsCounter = $callsLeft . '/' . $callsIncluded;
 $daysLeft = 0;
-$daysLeftLabel = 'dagen tot verlenging';
+$daysLeftLabel = 'dagen tot het einde';
 $subscriptionPeriod = '';
 $periodText = '';
 $endDate = '';
-$renewalDate = '';
 $subscriptionEndText = '';
 $invoiceAmount = '';
 
@@ -183,17 +187,13 @@ if ($subscription) {
     $daysLeft = Subscription::getDaysLeft($subscription['end_date']);
     $subscriptionPeriod = Format::date($subscription['start_date']) . ' tot ' . Format::date($subscription['end_date']);
     $endDate = Format::date($subscription['end_date']);
-    // De volgende periode start de dag na de einddatum
-    $renewalDate = Format::date($subscription['end_date'] . ' +1 day');
     $invoiceAmount = Format::money(Price::withVat($subscription['price']));
 
-    if ($subscription['auto_renewal']) {
-        $periodText = 'Verlengt automatisch.';
-        $subscriptionEndText = 'verlengt op ' . $renewalDate;
-    } else {
-        $periodText = 'Verlengt niet automatisch.';
-        $daysLeftLabel = 'dagen tot het einde';
-        $subscriptionEndText = 'loopt tot ' . $endDate;
+    $periodText = 'Verlengt niet automatisch.';
+    $subscriptionEndText = 'loopt tot ' . $endDate;
+    if ($vehicleCards[0]['isRenewed']) {
+        $periodText = $vehicleCards[0]['renewal']['text'];
+        $daysLeftLabel = 'dagen tot je nieuwe periode';
     }
 }
 
@@ -274,10 +274,10 @@ if ($cancelledCall && $cancelMessage === 'geannuleerd' && $cancelledCall['status
 if ($dashboardState === 'abonnement-gestopt') {
     $counters = [
         ['value' => '0', 'label' => 'oproepen over'],
-        ['value' => 'Uit', 'label' => 'automatische verlenging'],
+        ['value' => $daysLeft, 'label' => $daysLeftLabel],
     ];
     $canReportBreakdown = false;
-    $notice = ['type' => 'warning', 'text' => 'Je abonnement is gestopt omdat de verlenging uit stond. Pech melden kan pas weer met een nieuw abonnement.'];
+    $notice = ['type' => 'warning', 'text' => $vehicleCards[0]['renewal']['text']];
     $noticePosition = 'after-title';
 }
 
@@ -287,23 +287,11 @@ if ($dashboardState === 'factuur-open') {
     $noticePosition = 'after-title';
 }
 
-// Nog niet actief: komt met het issue voor verlengen
-if ($dashboardState === 'abonnement-verlengd') {
-    $notice = ['type' => 'success', 'text' => 'Je abonnement is verlengd tot ' . $endDate . '. Je hebt weer ' . $callsIncluded . ' oproepen.'];
-    $noticePosition = 'after-title';
-}
-
-// Nog niet actief: komt met het issue voor verlengen.
-// Waarschuwing voor het einde van het abonnement (PRD K4.1). Alleen als de automatische verlenging uit staat.
-$renewalWarnings = [
-    'verlengen-1-maand' => 'info',
-    'verlengen-2-weken' => 'warning',
-    'verlengen-1-week' => 'warning',
-];
-$showRenewButton = false;
-
-if (isset($renewalWarnings[$dashboardState])) {
-    $notice = ['type' => $renewalWarnings[$dashboardState], 'text' => 'Je abonnement stopt over ' . $daysLeft . ' dagen, op ' . $endDate . '. Verleng het om daarna nog pech te kunnen melden. Je krijgt dan weer ' . $callsIncluded . ' oproepen.'];
+// Waarschuwing voor het einde van het abonnement (PRD K4.1). Bij 2 voertuigen staat ze in het blok van het voertuig.
+// Een lopende oproep en de melding na het annuleren gaan voor.
+$showRenewButton = $dashboardState === 'abonnement-gestopt';
+if ($dashboardState === 'geen-oproep' && $notice === null && $vehicleCards[0]['renewal']['canRenew']) {
+    $notice = ['type' => $vehicleCards[0]['renewal']['type'], 'text' => $vehicleCards[0]['renewal']['text']];
     $noticePosition = 'after-title';
     $showRenewButton = true;
 }
@@ -415,14 +403,9 @@ $followCalls = count($activeCalls) > 0;
                     </div>
                 <?php endif; ?>
 
-                <?php if ($dashboardState === 'abonnement-gestopt'): ?>
-                    <!-- Later start dit een nieuwe registratie voor dezelfde klant -->
-                    <a class="button button--primary form__button" href="registratie-abonnement.php">Nieuw abonnement nemen</a>
-                <?php endif; ?>
-
                 <?php if ($showRenewButton): ?>
-                    <!-- Later verlengt een klasse het abonnement: de nieuwe periode sluit aan op de oude (PRD K4.2) -->
-                    <a class="button button--primary form__button" href="abonnement.php">Verlengen</a>
+                    <!-- "Pech melden" blijft de opvallendste knop, behalve als het abonnement verlopen is -->
+                    <a class="button <?php echo $dashboardState === 'abonnement-gestopt' ? 'button--primary' : 'button--secondary'; ?> form__button" href="verlengen.php?vehicle_id=<?php echo htmlspecialchars($vehicleCards[0]['vehicleId'], ENT_QUOTES, 'UTF-8'); ?>">Abonnement verlengen</a>
                 <?php endif; ?>
 
                 <?php if ($hasTwoVehicles): ?>
@@ -443,6 +426,14 @@ $followCalls = count($activeCalls) > 0;
                                     <?php endif; ?>
                                 </div>
                                 <p class="card__text"><?php echo htmlspecialchars($vehicleCard['subscriptionText'], ENT_QUOTES, 'UTF-8'); ?></p>
+
+                                <?php if ($vehicleCall === null && $vehicleCard['renewal']['canRenew']): ?>
+                                    <div class="alert alert--<?php echo htmlspecialchars($vehicleCard['renewal']['type'], ENT_QUOTES, 'UTF-8'); ?>" role="status">
+                                        <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($vehicleCard['renewal']['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
+                                        <p class="alert__text"><?php echo htmlspecialchars($vehicleCard['renewal']['text'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                    </div>
+                                    <a class="button button--secondary" href="verlengen.php?vehicle_id=<?php echo htmlspecialchars($vehicleCard['vehicleId'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($vehicleCard['licensePlate'], ENT_QUOTES, 'UTF-8'); ?> verlengen</a>
+                                <?php endif; ?>
 
                                 <?php if ($vehicleCall !== null): ?>
                                     <p class="card__body js-call-text"><?php echo htmlspecialchars($vehicleCall['text'], ENT_QUOTES, 'UTF-8'); ?></p>
@@ -569,13 +560,6 @@ $followCalls = count($activeCalls) > 0;
                     <p class="note note--primary" id="emergency-note">Daarna kies je het voertuig en vragen we waar je staat.</p>
                 <?php elseif ($callPhase === 'geen' && $showOverview): ?>
                     <p class="note note--primary" id="emergency-note">Daarna vragen we waar je staat en wat er gebeurd is.</p>
-                <?php endif; ?>
-
-                <?php if ($dashboardState === 'betaling-te-laat'): ?>
-                    <div class="alert alert--info" role="status">
-                        <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                        <p class="alert__text">Je abonnement verlengt op <?php echo htmlspecialchars($renewalDate, ENT_QUOTES, 'UTF-8'); ?>. Je krijgt dan een nieuwe factuur van <?php echo htmlspecialchars($invoiceAmount, ENT_QUOTES, 'UTF-8'); ?>. Niet verlengen? Zet het uit bij Abonnement.</p>
-                    </div>
                 <?php endif; ?>
             </div>
 
