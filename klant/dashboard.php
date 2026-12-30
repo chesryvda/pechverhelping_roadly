@@ -4,6 +4,7 @@ use Roadly\Format;
 use Roadly\Price;
 use Roadly\Models\Call;
 use Roadly\Models\Customer;
+use Roadly\Models\Invoice;
 use Roadly\Models\Subscription;
 use Roadly\Models\Vehicle;
 include __DIR__ . '/../includes/csrf.php';
@@ -120,6 +121,10 @@ try {
 
     $lastClosedCall = Call::getLastClosedByCustomerId($customerId);
 
+    // Openstaande facturen: te laat blokkeert pech melden
+    $overdueInvoice = Invoice::getOldestOverdue($customerId);
+    $openInvoice = Invoice::getOldestOpen($customerId);
+
     // "Oproep annuleren" opent de dialoog, alleen voor een oproep van deze klant
     $callToConfirm = false;
     if (isset($_GET['annuleren'])) {
@@ -181,13 +186,11 @@ $subscriptionPeriod = '';
 $periodText = '';
 $endDate = '';
 $subscriptionEndText = '';
-$invoiceAmount = '';
 
 if ($subscription) {
     $daysLeft = Subscription::getDaysLeft($subscription['end_date']);
     $subscriptionPeriod = Format::date($subscription['start_date']) . ' tot ' . Format::date($subscription['end_date']);
     $endDate = Format::date($subscription['end_date']);
-    $invoiceAmount = Format::money(Price::withVat($subscription['price']));
 
     $periodText = 'Verlengt niet automatisch.';
     $subscriptionEndText = 'loopt tot ' . $endDate;
@@ -253,18 +256,6 @@ $noticePosition = '';
 // De dialoog K07b alleen zolang de oproep nog geannuleerd kan worden
 $showCancelDialog = $callToConfirm && in_array($callToConfirm['status'], ['wachten', 'toegewezen']);
 
-// Nog niet actief: betaalstatus van de factuur (KA5)
-if ($dashboardState === 'betaling-te-laat') {
-    $counters = [
-        ['value' => $callsCounter, 'label' => 'oproepen over'],
-        ['value' => $daysLeft, 'label' => $daysLeftLabel],
-    ];
-    $showOverview = false;
-    $canReportBreakdown = false;
-    $notice = ['type' => 'warning', 'text' => 'Je factuur van ' . $invoiceAmount . ' is niet op tijd betaald. Betaal ze eerst, daarna kun je weer pech melden.'];
-    $noticePosition = 'top';
-}
-
 // K04c: de oproep is geannuleerd en telt niet mee
 if ($cancelledCall && $cancelMessage === 'geannuleerd' && $cancelledCall['status'] === 'geannuleerd') {
     $notice = ['type' => 'success', 'text' => 'Je oproep is geannuleerd. Deze oproep telt niet mee: je hebt nog ' . $cancelledCallsLeft . ' van ' . $callsIncluded . ' oproepen.'];
@@ -278,12 +269,6 @@ if ($dashboardState === 'abonnement-gestopt') {
     ];
     $canReportBreakdown = false;
     $notice = ['type' => 'warning', 'text' => $vehicleCards[0]['renewal']['text']];
-    $noticePosition = 'after-title';
-}
-
-// Nog niet actief: betaalstatus van de factuur (KA5)
-if ($dashboardState === 'factuur-open') {
-    $notice = ['type' => 'info', 'text' => 'Je factuur van ' . $invoiceAmount . ' staat nog open.'];
     $noticePosition = 'after-title';
 }
 
@@ -350,6 +335,22 @@ if ($dashboardState === 'twee-oproepen') {
     $canReportBreakdown = false;
 }
 
+// Betaalmelding (PRD Facturen en betaling), los van de andere meldingen.
+// Met 1 voertuig en een lopende oproep niet boven de oproep: die wordt gewoon afgewerkt.
+$paymentNotice = null;
+$hasRunningCall = !$hasTwoVehicles && $activeCall;
+if ($overdueInvoice) {
+    $canReportBreakdown = false;
+    if (!$hasRunningCall) {
+        $amount = Format::money(Price::withVat($overdueInvoice['amount']));
+        $paymentNotice = ['type' => 'warning', 'invoiceId' => $overdueInvoice['invoice_id'], 'text' => 'Je factuur van ' . $amount . ' is niet op tijd betaald. Betaal ze eerst, daarna kun je weer pech melden.'];
+    }
+} elseif ($openInvoice && !$hasRunningCall) {
+    $amount = Format::money(Price::withVat($openInvoice['amount']));
+    $dueDate = Format::date(Invoice::getDueDate($openInvoice['invoice_date']));
+    $paymentNotice = ['type' => 'info', 'invoiceId' => $openInvoice['invoice_id'], 'text' => 'Je factuur van ' . $amount . ' staat nog open. Betaal ze ten laatste op ' . $dueDate . '.'];
+}
+
 // Veilig wachten tonen zodra er voor een voertuig een oproep loopt
 $showSafetyTips = $callPhase !== 'geen' || count($activeCalls) > 0;
 
@@ -373,15 +374,6 @@ $followCalls = count($activeCalls) > 0;
         <div class="klant-dashboard<?php if (!$showOverview && $callPhase === 'geen') echo ' klant-dashboard--single'; ?>">
             <!-- Met 1 voertuig en een lopende oproep: data-call-id en data-status zijn voor js/oproep-volgen.js -->
             <div class="klant-dashboard__main"<?php if (!$hasTwoVehicles && $activeCall): ?> data-call-id="<?php echo htmlspecialchars($activeCall['call_id'], ENT_QUOTES, 'UTF-8'); ?>" data-status="<?php echo htmlspecialchars($activeCall['status'], ENT_QUOTES, 'UTF-8'); ?>"<?php endif; ?>>
-                <?php if ($notice !== null && $noticePosition === 'top'): ?>
-                    <div class="alert alert--<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="alert">
-                        <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($notice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
-                        <p class="alert__text"><?php echo htmlspecialchars($notice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
-                    </div>
-                    <!-- De betaalpagina voor een openstaande factuur komt later -->
-                    <a class="button button--secondary form__button" href="abonnement.php">Factuur betalen</a>
-                <?php endif; ?>
-
                 <?php if ($callPhase === 'geen'): ?>
                     <h1>Dag <?php echo htmlspecialchars($customer['first_name'], ENT_QUOTES, 'UTF-8'); ?></h1>
                 <?php elseif ($callPhase === 'afgesloten'): ?>
@@ -393,6 +385,14 @@ $followCalls = count($activeCalls) > 0;
                 <?php else: ?>
                     <h1 class="visually-hidden">Je oproep</h1>
                     <span class="badge badge--<?php echo htmlspecialchars($callPhase, ENT_QUOTES, 'UTF-8'); ?> klant-dashboard__status js-call-badge"><?php echo htmlspecialchars(Call::getStatusLabel($callPhase), ENT_QUOTES, 'UTF-8'); ?></span>
+                <?php endif; ?>
+
+                <?php if ($paymentNotice !== null): ?>
+                    <div class="alert alert--<?php echo htmlspecialchars($paymentNotice['type'], ENT_QUOTES, 'UTF-8'); ?>" role="<?php echo htmlspecialchars($paymentNotice['type'] === 'warning' ? 'alert' : 'status', ENT_QUOTES, 'UTF-8'); ?>">
+                        <img class="alert__icon" src="../assets/icons/alert-<?php echo htmlspecialchars($paymentNotice['type'], ENT_QUOTES, 'UTF-8'); ?>.svg" alt="" width="20" height="20">
+                        <p class="alert__text"><?php echo htmlspecialchars($paymentNotice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    </div>
+                    <a class="button button--secondary form__button" href="betalen.php?factuur=<?php echo htmlspecialchars($paymentNotice['invoiceId'], ENT_QUOTES, 'UTF-8'); ?>">Factuur betalen</a>
                 <?php endif; ?>
 
                 <?php if ($notice !== null && $noticePosition === 'after-title'): ?>
@@ -552,7 +552,7 @@ $followCalls = count($activeCalls) > 0;
 
                 <?php if ($canCancel || $helperIsComing): ?>
                     <p class="note note--primary" id="emergency-note">1 oproep tegelijk per voertuig. Die van <?php echo htmlspecialchars($reportedAt, ENT_QUOTES, 'UTF-8'); ?> loopt nog.</p>
-                <?php elseif ($dashboardState === 'betaling-te-laat'): ?>
+                <?php elseif ($overdueInvoice): ?>
                     <p class="note note--primary" id="emergency-note">Kan pas weer als je factuur betaald is.</p>
                 <?php elseif ($dashboardState === 'twee-oproepen'): ?>
                     <p class="note note--primary" id="emergency-note">Voor allebei je voertuigen loopt al een oproep.</p>

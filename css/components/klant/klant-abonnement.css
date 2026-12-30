@@ -27,6 +27,12 @@
     list-style: none;
 }
 
+/* Knop "Betalen" onder een open factuur: zo breed als de tekst, niet de hele regel */
+.klant-abonnement__pay {
+    align-self: flex-start;
+    margin-block-start: var(--space-2);
+}
+
 @media (min-width: 768px) {
     .klant-abonnement {
         max-width: var(--width-form-tablet);

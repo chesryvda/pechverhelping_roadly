@@ -27,6 +27,11 @@ try {
 
     // Elk voertuig heeft een eigen abonnement, met eigen datums en een eigen factuur (PRD Lidmaatschap)
     $vehicleCards = [];
+    $invoiceStatuses = [
+        'paid' => ['label' => 'Betaald', 'badge' => 'betaald'],
+        'open' => ['label' => 'Openstaand', 'badge' => 'openstaand'],
+        'overdue' => ['label' => 'Te laat', 'badge' => 'te-laat'],
+    ];
     foreach ($vehicles as $vehicle) {
         $blockReason = Vehicle::getBlockReason($vehicle['vehicle_id']);
         $card = [
@@ -36,6 +41,7 @@ try {
             'hasSubscription' => false,
             'planRows' => [],
             'invoices' => [],
+            'periodInvoice' => null,
             'renewal' => Subscription::getRenewalNotice($vehicle['vehicle_id']),
             'vehicleRows' => [
                 'Nummerplaat' => $vehicle['license_plate'],
@@ -63,28 +69,42 @@ try {
             }
         }
 
-        // De factuur van de lopende periode en, na het verlengen, die van de volgende.
-        // Oudere facturen en "Te laat" komen in KA5.
-        foreach ([$subscription, Vehicle::getNextSubscription($vehicle['vehicle_id'])] as $period) {
-            $invoice = false;
-            if ($period) {
-                $invoice = Invoice::getBySubscriptionId($period['subscription_id']);
+        // Het label op de kaart: de factuur van de lopende periode
+        $periodInvoice = false;
+        if ($subscription) {
+            $periodInvoice = Invoice::getBySubscriptionId($subscription['subscription_id']);
+        }
+        if ($periodInvoice) {
+            $card['periodInvoice'] = $invoiceStatuses[Invoice::getStatus($periodInvoice)];
+        }
+
+        // Alle facturen van dit voertuig, ook de oude en die van extra oproepen
+        foreach (Invoice::getByVehicleId($vehicle['vehicle_id']) as $invoice) {
+            $status = Invoice::getStatus($invoice);
+            $amount = Format::money(Price::withVat($invoice['amount']));
+            $dueDate = Format::date(Invoice::getDueDate($invoice['invoice_date']));
+
+            $title = 'Extra oproep ' . Format::date($invoice['invoice_date']);
+            if ($invoice['subscription_id'] !== null) {
+                $title = 'Abonnement ' . date('Y', strtotime($invoice['start_date'])) . '-' . date('Y', strtotime($invoice['end_date']));
             }
-            if ($invoice) {
-                $amount = Format::money(Price::withVat($invoice['amount']));
-                $invoiceRow = [
-                    'title' => 'Abonnement ' . date('Y', strtotime($period['start_date'])) . '-' . date('Y', strtotime($period['end_date'])),
-                    'text' => $amount . ' · te betalen voor ' . Format::date(Invoice::getDueDate($invoice['invoice_date'])),
-                    'status' => 'Openstaand',
-                    'badge' => 'openstaand',
-                ];
-                if ($invoice['paid_at'] !== null) {
-                    $invoiceRow['text'] = $amount . ' · betaald op ' . Format::date($invoice['paid_at']);
-                    $invoiceRow['status'] = 'Betaald';
-                    $invoiceRow['badge'] = 'betaald';
-                }
-                $card['invoices'][] = $invoiceRow;
+
+            $text = $amount . ' · te betalen ten laatste op ' . $dueDate;
+            if ($status === 'overdue') {
+                $text = $amount . ' · had ten laatste op ' . $dueDate . ' betaald moeten zijn';
             }
+            if ($status === 'paid') {
+                $text = $amount . ' · betaald op ' . Format::date($invoice['paid_at']);
+            }
+
+            $card['invoices'][] = [
+                'invoiceId' => $invoice['invoice_id'],
+                'title' => $title,
+                'text' => $text,
+                'status' => $invoiceStatuses[$status]['label'],
+                'badge' => $invoiceStatuses[$status]['badge'],
+                'canPay' => $status !== 'paid',
+            ];
         }
 
         // Bij 2 voertuigen staat de nummerplaat in de titel, zodat de klant ziet welk blok bij welk voertuig hoort
@@ -94,6 +114,7 @@ try {
         $vehicleCards[] = $card;
     }
 
+    $hasOverdueInvoice = (bool)Invoice::getOldestOverdue($customerId);
     $canAddVehicle = Vehicle::canAddForCustomer($customerId);
     $newSubscriptionPrice = Subscription::getPriceForCustomer($customerId);
 } catch (PDOException $e) {
@@ -138,6 +159,13 @@ if (isset($_SESSION['subscription_renewed'])) {
                     <h1><?php echo htmlspecialchars($hasTwoVehicles ? 'Je abonnementen' : 'Je abonnement', ENT_QUOTES, 'UTF-8'); ?></h1>
                 <?php endif; ?>
 
+                <?php if ($index === 0 && $hasOverdueInvoice): ?>
+                    <div class="alert alert--warning" role="alert">
+                        <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
+                        <p class="alert__text">Je hebt een factuur die te laat is. Betaal ze om weer pech te kunnen melden.</p>
+                    </div>
+                <?php endif; ?>
+
                 <?php if ($index === 0 && $successMessage !== ''): ?>
                     <div class="alert alert--success" role="status">
                         <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
@@ -148,9 +176,8 @@ if (isset($_SESSION['subscription_renewed'])) {
                 <section class="card" aria-labelledby="plan-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>">
                     <div class="card__header">
                         <h2 class="card__title" id="plan-title-<?php echo htmlspecialchars($index, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['title'], ENT_QUOTES, 'UTF-8'); ?></h2>
-                        <?php if ($card['hasSubscription'] && count($card['invoices']) > 0): ?>
-                            <!-- De eerste factuur is die van de lopende periode -->
-                            <span class="badge badge--<?php echo htmlspecialchars($card['invoices'][0]['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['invoices'][0]['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        <?php if ($card['periodInvoice']): ?>
+                            <span class="badge badge--<?php echo htmlspecialchars($card['periodInvoice']['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($card['periodInvoice']['label'], ENT_QUOTES, 'UTF-8'); ?></span>
                         <?php endif; ?>
                     </div>
                     <?php if ($card['hasSubscription']): ?>
@@ -221,6 +248,9 @@ if (isset($_SESSION['subscription_renewed'])) {
                                 <div class="list-row__content">
                                     <p class="list-row__title"><?php echo htmlspecialchars($invoice['title'], ENT_QUOTES, 'UTF-8'); ?></p>
                                     <p class="list-row__text"><?php echo htmlspecialchars($invoice['text'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                    <?php if ($invoice['canPay']): ?>
+                                        <a class="button button--secondary klant-abonnement__pay" href="betalen.php?factuur=<?php echo htmlspecialchars($invoice['invoiceId'], ENT_QUOTES, 'UTF-8'); ?>">Betalen<span class="visually-hidden">: <?php echo htmlspecialchars($invoice['title'], ENT_QUOTES, 'UTF-8'); ?></span></a>
+                                    <?php endif; ?>
                                 </div>
                                 <span class="badge badge--<?php echo htmlspecialchars($invoice['badge'], ENT_QUOTES, 'UTF-8'); ?> list-row__badge"><?php echo htmlspecialchars($invoice['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </li>

@@ -3,6 +3,7 @@ require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Format;
 use Roadly\Price;
 use Roadly\Models\Call;
+use Roadly\Models\Invoice;
 use Roadly\Models\Vehicle;
 include __DIR__ . '/../includes/csrf.php';
 
@@ -29,6 +30,14 @@ $extraCallsUsed = 0;
 $error = '';
 
 try {
+    // Een factuur die te laat is: eerst betalen (PRD K2)
+    $overdueInvoice = Invoice::getOldestOverdue($customerId);
+    if ($overdueInvoice) {
+        unset($_SESSION['pending_call']);
+        header('Location: betalen.php?factuur=' . (int)$overdueInvoice['invoice_id']);
+        exit;
+    }
+
     // getById() zoekt het voertuig alleen bij deze klant: een id van een andere klant geeft false
     $vehicle = Vehicle::getById($pendingCall['vehicle_id'], $customerId);
     if (!$vehicle) {
