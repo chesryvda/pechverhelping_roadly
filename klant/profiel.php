@@ -16,6 +16,13 @@ $customerId = 1;
 $isSaved = false;
 $error = '';
 
+// Eenmalige melding van wachtwoord-wijzigen.php: tonen en de sleutel meteen weghalen (ALG5, #83)
+$passwordChanged = false;
+if (isset($_SESSION['password_changed'])) {
+    unset($_SESSION['password_changed']);
+    $passwordChanged = true;
+}
+
 if (!empty($_POST)) {
     try {
         if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
@@ -68,6 +75,13 @@ if ($error === '') {
     <main id="main" tabindex="-1" class="wrapper">
         <section class="form form--compact" aria-labelledby="profile-title">
             <h1 id="profile-title">Je gegevens</h1>
+
+            <?php if ($passwordChanged): ?>
+                <div class="alert alert--success" role="status">
+                    <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
+                    <p class="alert__text">Je wachtwoord is gewijzigd.</p>
+                </div>
+            <?php endif; ?>
 
             <?php if ($isSaved): ?>
                 <div class="alert alert--success" role="status">
