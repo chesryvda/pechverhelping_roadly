@@ -3,6 +3,7 @@ namespace Roadly\Models;
 
 use Roadly\Db;
 use Roadly\Format;
+use Roadly\Price;
 use PDO;
 use Exception;
 
@@ -742,5 +743,89 @@ class Call
 
         // rowCount() geeft hoeveel rijen de UPDATE echt veranderde: 1 = nu afgesloten, 0 = er veranderde niets
         return $query->rowCount() === 1;
+    }
+
+    // ---- Toegevoegd door Admin (AD1, #85): de lijst van alle oproepen en "Nu actief" ----
+
+    // Aantal oproepen per pagina in de lijst van de admin
+    public static function getAdminPageSize()
+    {
+        return 20;
+    }
+
+    // Eén pagina van alle oproepen, de nieuwste eerst, met de naam van de klant en van de pechverhelper.
+    // Bij 'toegewezen' is calls.helper_id nog leeg: dan is het de pechverhelper van het lopende voorstel (call_offers zonder antwoord).
+    // $status is '' voor alle oproepen, of een code uit getStatuses(). $page begint bij 1.
+    public static function getAllForAdmin($status, $page)
+    {
+        $conn = Db::getConnection();
+        $sql = 'SELECT calls.*, customers.first_name AS customer_first_name, customers.last_name AS customer_last_name,
+                helpers.first_name AS helper_first_name, helpers.last_name AS helper_last_name
+            FROM calls
+            JOIN subscriptions ON subscriptions.subscription_id = calls.subscription_id
+            JOIN vehicles ON vehicles.vehicle_id = subscriptions.vehicle_id
+            JOIN customers ON customers.customer_id = vehicles.customer_id
+            LEFT JOIN call_offers ON call_offers.call_id = calls.call_id AND call_offers.response IS NULL
+            LEFT JOIN helpers ON helpers.helper_id = COALESCE(calls.helper_id, call_offers.helper_id)';
+        if ($status !== '') {
+            $sql .= ' WHERE calls.status = :status';
+        }
+        $sql .= ' ORDER BY calls.created_at DESC, calls.call_id DESC LIMIT :limit OFFSET :offset';
+
+        $statement = $conn->prepare($sql);
+        if ($status !== '') {
+            $statement->bindValue(':status', $status);
+        }
+        // LIMIT en OFFSET moeten een getal zijn, geen tekst
+        $statement->bindValue(':limit', Call::getAdminPageSize(), PDO::PARAM_INT);
+        $statement->bindValue(':offset', ($page - 1) * Call::getAdminPageSize(), PDO::PARAM_INT);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Hoeveel oproepen er zijn, voor alle statussen ('') of voor één status
+    public static function countForAdmin($status)
+    {
+        $conn = Db::getConnection();
+        if ($status === '') {
+            $statement = $conn->prepare('SELECT COUNT(*) AS total FROM calls');
+        } else {
+            $statement = $conn->prepare('SELECT COUNT(*) AS total FROM calls WHERE status = :status');
+            $statement->bindValue(':status', $status);
+        }
+        $statement->execute();
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        return $row['total'];
+    }
+
+    // "Nu actief": de oproepen die nog lopen, de oudste eerst, zodat geen oproep blijft liggen (PRD A1)
+    public static function getActiveForAdmin()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT calls.*, customers.first_name AS customer_first_name, customers.last_name AS customer_last_name,
+                helpers.first_name AS helper_first_name, helpers.last_name AS helper_last_name
+            FROM calls
+            JOIN subscriptions ON subscriptions.subscription_id = calls.subscription_id
+            JOIN vehicles ON vehicles.vehicle_id = subscriptions.vehicle_id
+            JOIN customers ON customers.customer_id = vehicles.customer_id
+            LEFT JOIN call_offers ON call_offers.call_id = calls.call_id AND call_offers.response IS NULL
+            LEFT JOIN helpers ON helpers.helper_id = COALESCE(calls.helper_id, call_offers.helper_id)
+            WHERE calls.status IN ('wachten', 'toegewezen', 'onderweg', 'bezig')
+            ORDER BY calls.created_at ASC");
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Wat een oproep Roadly kost: 100 euro als ze afgehandeld is (opgelost of garage), 0 als ze geannuleerd is,
+    // en null zolang ze nog loopt (de pagina toont dan "–")
+    public static function getCostForAdmin($status)
+    {
+        if ($status === 'opgelost' || $status === 'garage') {
+            return Price::getCallCost();
+        }
+        if ($status === 'geannuleerd') {
+            return 0;
+        }
+        return null;
     }
 }

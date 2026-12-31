@@ -370,4 +370,38 @@ class Helper
         $statement->bindValue(':helper_id', $this->getId());
         return $statement->execute();
     }
+
+    // ---- Toegevoegd door Admin (AD1, #85): de lijst van de pechverhelpers met hun status ----
+
+    // Alle pechverhelpers, met het aantal afgehandelde oproepen (opgelost of garage) en het aantal lopende oproepen
+    public static function getAllForAdmin()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT helpers.helper_id, helpers.first_name, helpers.last_name, helpers.employee_number,
+                helpers.region, helpers.is_active, helpers.shift_status,
+                (SELECT COUNT(*) FROM calls WHERE calls.helper_id = helpers.helper_id AND calls.status IN ('opgelost', 'garage')) AS handled_calls,
+                (SELECT COUNT(*) FROM calls WHERE calls.helper_id = helpers.helper_id AND calls.status IN ('toegewezen', 'onderweg', 'bezig')) AS active_calls
+            FROM helpers
+            ORDER BY helpers.first_name, helpers.last_name");
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Beschikbaarheid voor de badge (A-03): 'op-oproep' met een lopende oproep, anders de shift_status
+    // ('beschikbaar', 'pauze' of 'offline'). De code is ook de CSS-klasse van de badge.
+    public static function getAvailability($shiftStatus, $activeCalls)
+    {
+        if ($activeCalls > 0) {
+            return 'op-oproep';
+        }
+        return $shiftStatus;
+    }
+
+    public static function getAvailabilityLabel($availability)
+    {
+        if ($availability === 'op-oproep') {
+            return 'Op oproep';
+        }
+        return Helper::getShiftLabel($availability);
+    }
 }
