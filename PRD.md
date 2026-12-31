@@ -351,3 +351,4 @@ jaar, terwijl elke oproep 100 € kost: vanaf de 3e oproep is een lid verlieslat
 | 2026-12-08 | Wachtwoord vergeten zonder e-mail: de app toont een link die 1 uur werkt | Echte e-mail valt buiten de scope |
 | 2026-12-08 | Tijdelijk wachtwoord van een pechverhelper geeft de admin zelf door, geen welkomstmail | Echte e-mail valt buiten de scope |
 | 2026-12-08 | Bij Doorverwezen naar garage factureert de garage de herstelling zelf, los van Roadly | De garage is een tweede partij. Roadly betaalt alleen de 100 € van de oproep |
+| 2026-12-31 | Aanmelden klokt niet vanzelf in: de pechverhelper klokt in met de knop in de inbox (afwijking van P2.1) | Zonder locatie krijgt hij toch geen voorstellen; hij kiest zelf wanneer hij begint. Beslist in #79 |

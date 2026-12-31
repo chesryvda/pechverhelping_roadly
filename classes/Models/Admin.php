@@ -115,4 +115,15 @@ class Admin
         }
         return password_verify($password, $admin['password_hash']);
     }
+
+    // Slaat het nieuwe wachtwoord op en zet must_change_password op 0 (extra admin met een tijdelijk wachtwoord).
+    // Roep eerst setId() en setPassword() op.
+    public function updatePassword()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('UPDATE admins SET password_hash = :password_hash, must_change_password = 0 WHERE admin_id = :admin_id');
+        $statement->bindValue(':password_hash', $this->passwordHash);
+        $statement->bindValue(':admin_id', $this->getId());
+        return $statement->execute();
+    }
 }
