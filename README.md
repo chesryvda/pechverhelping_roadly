@@ -15,6 +15,13 @@ Functionaliteit, prijzen en regels staan in [PRD.md](PRD.md). Afspraken voor ont
 | Aarn | Aarn17 |
 | Arno | arnoraats29-ship-it |
 
+### Werkverdeling
+
+- **Chesry:** algemeen (gedeelde klassen, aanmelden en wachtwoorden, eindcontrole), online zetten en de admin (oproepen, klanten en facturen, pechverhelpers, winst)
+- **Aarn:** pechverhelper (profiel, shift, voorstellen aanvaarden of weigeren, dossier afsluiten)
+- **Arno:** klant, lid worden en blijven (registreren, abonnement en betalen, tweede auto, verlengen, facturen)
+- **Brozy:** klant, pech melden en volgen (dashboard, oproep starten, kaart, extra oproep en annuleren, live status)
+
 ## Installatie
 
 Je hebt Git nodig, en MAMP (Mac) of XAMPP (Windows en Linux). Composer is niet nodig: de autoloader (`vendor/`) staat in de repo.
