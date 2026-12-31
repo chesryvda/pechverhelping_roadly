@@ -88,6 +88,9 @@ class Admin
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new Exception('Vul een geldig e-mailadres in, zoals naam@voorbeeld.be.');
         }
+        if (Admin::getByEmail($email)) {
+            throw new Exception('Dit e-mailadres is al in gebruik. Kies een ander e-mailadres.');
+        }
         $this->email = $email;
         return $this;
     }
@@ -125,5 +128,30 @@ class Admin
         $statement->bindValue(':password_hash', $this->passwordHash);
         $statement->bindValue(':admin_id', $this->getId());
         return $statement->execute();
+    }
+
+    // Slaat een nieuwe (extra) admin op met een tijdelijk wachtwoord dat hij bij de eerste aanmelding moet wijzigen (A-16, ALG3).
+    // Roep eerst setFirstName(), setLastName(), setEmail() en setPassword() op.
+    public function save()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('INSERT INTO admins (first_name, last_name, email, password_hash, must_change_password) VALUES (:first_name, :last_name, :email, :password_hash, 1)');
+        $statement->bindValue(':first_name', $this->getFirstName());
+        $statement->bindValue(':last_name', $this->getLastName());
+        $statement->bindValue(':email', $this->getEmail());
+        $statement->bindValue(':password_hash', $this->passwordHash);
+        return $statement->execute();
+    }
+
+    // Een willekeurig tijdelijk wachtwoord van 12 tekens voor een nieuw account (pechverhelper of admin).
+    // Zonder tekens die op elkaar lijken (0/O, 1/l/I), zodat de admin het makkelijk kan doorgeven.
+    public static function makeTemporaryPassword()
+    {
+        $characters = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $password = '';
+        for ($i = 0; $i < 12; $i++) {
+            $password .= $characters[random_int(0, strlen($characters) - 1)];
+        }
+        return $password;
     }
 }
