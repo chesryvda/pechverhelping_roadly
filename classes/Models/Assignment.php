@@ -461,4 +461,75 @@ class Assignment
 
         return true;
     }
+
+    // ---- Toegevoegd door Admin (AD2, #91): een oproep manueel toewijzen ----
+
+    // De pechverhelpers die deze oproep nu als voorstel mogen krijgen, met de afstand tot de klant, de dichtstbijzijnde eerst.
+    // Dezelfde regels als findNearestHelper(): beschikbaar, recente locatie, juist voertuigtype,
+    // geen lopende oproep of open voorstel, en deze oproep nog niet eerder gekregen.
+    public static function getCandidatesForCall($callId)
+    {
+        $call = Assignment::getCallForAssignment($callId);
+        if (!$call) {
+            return [];
+        }
+
+        $candidates = [];
+        foreach (Helper::getAvailableHelpers($call['vehicle_type']) as $helper) {
+            if (Helper::hasActiveCall($helper['helper_id'])) {
+                continue;
+            }
+            if (Assignment::hasOpenOffer($helper['helper_id'])) {
+                continue;
+            }
+            if (Assignment::wasOffered($callId, $helper['helper_id'])) {
+                continue;
+            }
+
+            $helperRow = Helper::getById($helper['helper_id']);
+            $candidates[] = [
+                'helper_id' => $helper['helper_id'],
+                'name' => $helperRow['first_name'] . ' ' . $helperRow['last_name'],
+                'distance_km' => Assignment::distanceKm($call['latitude'], $call['longitude'], $helper['current_lat'], $helper['current_lng']),
+            ];
+        }
+
+        // De dichtstbijzijnde eerst
+        usort($candidates, function ($first, $second) {
+            if ($first['distance_km'] < $second['distance_km']) {
+                return -1;
+            }
+            return 1;
+        });
+        return $candidates;
+    }
+
+    // De admin wijst een wachtende oproep toe: de gekozen pechverhelper krijgt een voorstel van 60 seconden (PRD A1)
+    // en de oproep gaat op Toegewezen. Weigert hij of antwoordt hij niet, dan zoekt de automatische toewijzing verder.
+    public static function assignManually($callId, $helperId)
+    {
+        $call = Assignment::getCallForAssignment($callId);
+        if (!$call || $call['status'] !== 'wachten') {
+            throw new Exception('Deze oproep wacht niet meer op hulp. Vernieuw de pagina.');
+        }
+
+        // Opnieuw controleren op de server: de lijst kan veranderd zijn sinds de dialoog openging
+        $isCandidate = false;
+        foreach (Assignment::getCandidatesForCall($callId) as $candidate) {
+            if ($candidate['helper_id'] == $helperId) {
+                $isCandidate = true;
+            }
+        }
+        if (!$isCandidate) {
+            throw new Exception('Deze pechverhelper kan deze oproep nu niet krijgen. Kies een andere.');
+        }
+
+        Assignment::createOffer($callId, $helperId);
+
+        $callToUpdate = new Call();
+        $callToUpdate->setId($callId);
+        $callToUpdate->setStatus('toegewezen');
+        $callToUpdate->updateStatus();
+        return true;
+    }
 }

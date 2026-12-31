@@ -3,6 +3,11 @@ require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Call;
 use Roadly\Format;
 use Roadly\Price;
+include __DIR__ . '/../includes/csrf.php';
+
+// Toewijzen (AD2): de dialoog openen (?toewijzen=id) en het formulier verwerken
+$assignPage = 'oproepen.php';
+include __DIR__ . '/../includes/admin-assign.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
@@ -84,34 +89,6 @@ $pagination = [
     'previousUrl' => $pageUrl . 'pagina=' . ($page - 1),
     'nextUrl' => $pageUrl . 'pagina=' . ($page + 1),
 ];
-
-// Toewijzen (AD2): de dialoog en de pechverhelpers hieronder zijn nog nepdata.
-// Nepdata: pechverhelpers die nu een oproep kunnen krijgen (PRD S1): ingeklokt, niet in pauze,
-// geen actieve oproep en ze kunnen het voertuigtype vervoeren. helperId is de kolom helpers.helper_id.
-$availableHelpers = [
-    ['helperId' => 12, 'name' => 'Ines Desmet', 'region' => '9000'],
-    ['helperId' => 15, 'name' => 'Wout Verstraete', 'region' => '9050'],
-];
-
-// Toestand van de pagina: later bepaalt PHP dit na een klik op Toewijzen
-$callsState = 'lijst';
-// $callsState = 'toewijzen-dialoog'; // Haal // weg om de dialoog Toewijzen te zien
-// $callsState = 'geen-pechverhelper'; // Haal // weg om de dialoog zonder beschikbare pechverhelper te zien
-
-if ($callsState === 'geen-pechverhelper') {
-    $availableHelpers = [];
-}
-
-// De dialoog toont de eerste oproep die nog op hulp wacht
-$assignCall = null;
-foreach ($calls as $call) {
-    if ($call['badge'] === 'wachten') {
-        $assignCall = $call;
-        break;
-    }
-}
-$showAssignDialog = $callsState !== 'lijst' && $assignCall !== null;
-$assignFormAction = 'oproepen.php';
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -125,6 +102,14 @@ $assignFormAction = 'oproepen.php';
 
     <main id="main" tabindex="-1" class="wrapper admin-page">
         <h1>Oproepen</h1>
+
+        <?php if ($assignError !== '' && $assignCall === null): ?>
+            <!-- Toewijzen lukte niet en de oproep wacht niet meer: de melding staat hier, want de dialoog gaat niet open -->
+            <div class="alert alert--error" role="alert">
+                <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                <p class="alert__text"><?php echo htmlspecialchars($assignError, ENT_QUOTES, 'UTF-8'); ?></p>
+            </div>
+        <?php endif; ?>
 
         <nav class="admin-filter" aria-label="Status">
             <?php foreach ($statusFilters as $filter): ?>
@@ -177,11 +162,8 @@ $assignFormAction = 'oproepen.php';
                                 <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Kost bedrijf"><?php echo htmlspecialchars($call['cost'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <?php if ($canAssign): ?>
                                     <td class="admin-table__cell admin-table__cell--action">
-                                        <!-- Verwerkt nog niets: later opent PHP hierna de dialoog Toewijzen voor deze oproep -->
-                                        <form action="oproepen.php" method="post">
-                                            <input type="hidden" name="call_id" value="<?php echo htmlspecialchars($call['callId'], ENT_QUOTES, 'UTF-8'); ?>">
-                                            <button class="button button--secondary" type="submit" name="action" value="choose-helper">Toewijzen</button>
-                                        </form>
+                                        <!-- Opent de dialoog Toewijzen voor deze oproep (AD2) -->
+                                        <a class="button button--secondary" href="oproepen.php?toewijzen=<?php echo htmlspecialchars($call['callId'], ENT_QUOTES, 'UTF-8'); ?>">Toewijzen</a>
                                     </td>
                                 <?php else: ?>
                                     <!-- Lege cel: verborgen op mobiel, zodat de kaart geen lege regel krijgt -->
@@ -211,7 +193,7 @@ $assignFormAction = 'oproepen.php';
         <?php endif; ?>
     </main>
 
-    <?php if ($showAssignDialog): ?>
+    <?php if ($assignCall !== null): ?>
         <?php include __DIR__ . "/../includes/admin-assign-dialog.php"; ?>
     <?php endif; ?>
 
