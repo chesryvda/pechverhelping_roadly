@@ -133,10 +133,11 @@ $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
                             $vehicleTypeNames[] = $vehicleTypeLabels[$vehicleType];
                         }
                         ?>
-                        <!-- De naam is de link; met CSS wordt de hele rij klikbaar. Later: pechverhelper-detail.php?id=... -->
+                        <!-- De naam is de link; met CSS wordt de hele rij klikbaar -->
+                        <?php $detailUrl = 'pechverhelper-detail.php?id=' . $helper['helperId']; ?>
                         <tr class="admin-table__row admin-table__row--link">
-                            <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="pechverhelper-detail.php" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></a></th>
-                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="pechverhelper-detail.php" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
+                            <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="<?php echo htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8'); ?>" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></a></th>
+                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="<?php echo htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8'); ?>" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
                             <td class="admin-table__cell admin-table__cell--wide-only" data-label="Personeelsnr."><?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Status"><span class="badge badge--<?php echo htmlspecialchars($statusBadge, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8'); ?></span></td>
                             <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Voertuigtypes"><?php echo htmlspecialchars(implode(', ', $vehicleTypeNames), ENT_QUOTES, 'UTF-8'); ?></td>

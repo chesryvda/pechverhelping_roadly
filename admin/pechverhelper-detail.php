@@ -1,40 +1,65 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Helper;
+use Roadly\Models\Assignment;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata van één pechverhelper: later haalt een klasse de pechverhelper op via pechverhelper-detail.php?id=...
-// De velden volgen Figma: A06 Pechverhelper toevoegen, V08 Profiel en V04 Inbox (beschikbaarheid).
-// Status: offline, beschikbaar of pauze (helpers.shift_status), of op oproep (berekend: actieve oproep).
-// Voertuigtypes komen uit helper_vehicle_types, weigeringen deze week uit call_offers (maandag tot zondag).
-// Elke rij heeft 1 veld, of 2 velden naast elkaar zoals in de registratie.
-$helperName = 'Kevin Claes';
+// De pechverhelper komt uit de link: pechverhelper-detail.php?id=… (de kolom helpers.helper_id).
+// De cijfers komen uit dezelfde lijst als op pechverhelpers.php (Helper::getAllForAdmin, AD1).
+$helper = false;
+if (isset($_GET['id']) && ctype_digit($_GET['id'])) {
+    foreach (Helper::getAllForAdmin() as $row) {
+        if ($row['helper_id'] == $_GET['id']) {
+            $helper = $row;
+        }
+    }
+}
+if (!$helper) {
+    include __DIR__ . '/fout.php';
+    exit;
+}
+$helperDetails = Helper::getById($helper['helper_id']);
 
+$employeeNumber = $helper['employee_number'];
+if ($employeeNumber === null) {
+    $employeeNumber = '–';
+}
+$vehicleTypeLabels = Helper::getVehicleTypeLabels();
+$vehicleTypeNames = [];
+foreach (Helper::getVehicleTypes($helper['helper_id']) as $vehicleType) {
+    $vehicleTypeNames[] = $vehicleTypeLabels[$vehicleType];
+}
+$availability = Helper::getAvailability($helper['shift_status'], $helper['active_calls']);
+
+$helperName = $helper['first_name'] . ' ' . $helper['last_name'];
+
+// De velden volgen Figma: A06 Pechverhelper toevoegen, V08 Profiel en V04 Inbox (beschikbaarheid).
+// Geen werkregio meer (X-08). Elke rij heeft 1 veld, of 2 velden naast elkaar zoals in de registratie.
 $helperSections = [
     [
         'title' => 'Gegevens',
         'rows' => [
             ['stackMobile' => true, 'fields' => [
-                ['id' => 'first-name', 'label' => 'Voornaam', 'value' => 'Kevin'],
-                ['id' => 'last-name', 'label' => 'Familienaam', 'value' => 'Claes'],
+                ['id' => 'first-name', 'label' => 'Voornaam', 'value' => $helper['first_name']],
+                ['id' => 'last-name', 'label' => 'Familienaam', 'value' => $helper['last_name']],
             ]],
-            ['fields' => [['id' => 'employee-number', 'label' => 'Personeelsnummer', 'value' => 'V-0142']]],
-            ['fields' => [['id' => 'email', 'label' => 'Bedrijfs-e-mail', 'value' => 'kevin.claes@roadly.be']]],
-            ['fields' => [['id' => 'phone', 'label' => 'Bedrijfstelefoon', 'value' => '09 123 45 67']]],
+            ['fields' => [['id' => 'employee-number', 'label' => 'Personeelsnummer', 'value' => $employeeNumber]]],
+            ['fields' => [['id' => 'email', 'label' => 'Bedrijfs-e-mail', 'value' => $helperDetails['email']]]],
+            ['fields' => [['id' => 'phone', 'label' => 'Bedrijfstelefoon', 'value' => $helperDetails['phone']]]],
         ],
     ],
     [
         'title' => 'Werk',
         'rows' => [
-            ['fields' => [['id' => 'region', 'label' => 'Werkregio (postcode)', 'value' => '9000']]],
-            ['fields' => [['id' => 'account', 'label' => 'Account', 'value' => 'Actief']]],
-            ['fields' => [['id' => 'status', 'label' => 'Status', 'value' => 'Op oproep']]],
-            ['fields' => [['id' => 'vehicle-types', 'label' => 'Voertuigtypes', 'value' => 'Personenwagen, Bestelwagen']]],
-            ['fields' => [['id' => 'handled-calls', 'label' => 'Afgehandelde oproepen', 'value' => '87']]],
-            ['fields' => [['id' => 'refusals-this-week', 'label' => 'Weigeringen deze week', 'value' => '1 van 3']]],
+            ['fields' => [['id' => 'account', 'label' => 'Account', 'value' => Helper::getAccountLabel($helper['is_active'])]]],
+            ['fields' => [['id' => 'status', 'label' => 'Status', 'value' => Helper::getAvailabilityLabel($availability)]]],
+            ['fields' => [['id' => 'vehicle-types', 'label' => 'Voertuigtypes', 'value' => implode(', ', $vehicleTypeNames)]]],
+            ['fields' => [['id' => 'handled-calls', 'label' => 'Afgehandelde oproepen', 'value' => $helper['handled_calls']]]],
+            ['fields' => [['id' => 'refusals-this-week', 'label' => 'Weigeringen deze week', 'value' => Assignment::countRefusalsThisWeek($helper['helper_id']) . ' van ' . Helper::getMaxRefusalsPerWeek()]]],
         ],
     ],
 ];
