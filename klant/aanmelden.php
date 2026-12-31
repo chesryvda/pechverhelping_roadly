@@ -13,9 +13,12 @@ $headerBackPage = 'index.php';
 // Toestanden (Figma):
 //   'leeg'                 K00b eerste keer op de pagina
 //   'fout'                 K00d e-mail of wachtwoord klopt niet
-//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld (nepdata, later in ALG3)
-//   'wachtwoord-gewijzigd' K00i de klant heeft net een nieuw wachtwoord gekozen (nepdata, later in ALG4)
+//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld (nepdata: extra feature, bespreken in de teammeeting)
+//   'wachtwoord-gewijzigd' K00i de klant heeft net een nieuw wachtwoord gekozen (via nieuw-wachtwoord.php)
 $loginState = 'leeg';
+if (isset($_GET['gewijzigd'])) {
+    $loginState = 'wachtwoord-gewijzigd';
+}
 
 // Bij een melding staat het e-mailadres al ingevuld. Het wachtwoord nooit, om veiligheidsredenen.
 $email = '';
@@ -67,7 +70,6 @@ if ($loginState === 'sessie-verlopen') {
 }
 
 if ($loginState === 'wachtwoord-gewijzigd') {
-    $email = 'sofie.peeters@telenet.be';
     $message = 'Je wachtwoord is gewijzigd. Meld je aan met je nieuwe wachtwoord.';
     $messageType = 'success';
 }

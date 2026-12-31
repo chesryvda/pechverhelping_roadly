@@ -334,4 +334,15 @@ class Customer
         }
         return password_verify($password, $customer['password_hash']);
     }
+
+    // Slaat een nieuw wachtwoord op (wachtwoord vergeten, wachtwoord wijzigen). Roep eerst setId() en setPassword() op.
+    // Toegevoegd door Algemeen (ALG4, #81).
+    public function updatePassword()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('UPDATE customers SET password_hash = :password_hash WHERE customer_id = :customer_id');
+        $statement->bindValue(':password_hash', $this->passwordHash);
+        $statement->bindValue(':customer_id', $this->getId());
+        return $statement->execute();
+    }
 }

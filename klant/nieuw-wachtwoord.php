@@ -1,53 +1,52 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Customer;
+use Roadly\Models\PasswordReset;
+include __DIR__ . '/../includes/csrf.php';
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
-// Kop van deze pagina: tussenstap: Terug en een titel
-$headerType = 'sub';
-$headerTitle = 'Nieuw wachtwoord kiezen';
-$headerBackPage = 'aanmelden.php';
 
-// Nepdata: later haalt een klasse het e-mailadres op dat bij de link van "wachtwoord vergeten" hoort.
-// Is de link verlopen, dan stuurt de klasse door naar wachtwoord-vergeten.php (K00g).
-// Na het opslaan gaat de klant naar aanmelden.php met de groene melding (K00i).
-$email = 'sofie.peeters@telenet.be';
-?><!DOCTYPE html>
-<html lang="nl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nieuw wachtwoord kiezen - Roadly</title>
-    <link rel="stylesheet" href="../css/main.css">
-</head>
-<body>
-    <?php include __DIR__ . "/../includes/header.php"; ?>
+// De link uit "wachtwoord vergeten": geldig = van een klant, niet gebruikt en jonger dan 1 uur. Anders K00g.
+$token = '';
+if (isset($_GET['token'])) {
+    $token = $_GET['token'];
+}
+$passwordReset = PasswordReset::getValidByToken($token);
+if (!$passwordReset || $passwordReset['customer_id'] === null) {
+    header('Location: wachtwoord-vergeten.php?verlopen');
+    exit;
+}
 
-    <main id="main" tabindex="-1" class="wrapper">
-        <section class="form" aria-labelledby="new-password-title">
-            <h1 id="new-password-title">Nieuw wachtwoord kiezen</h1>
+$customer = Customer::getById($passwordReset['customer_id']);
+$email = $customer['email'];
+$formAction = 'nieuw-wachtwoord.php?token=' . $token;
 
-            <div class="alert alert--info" role="status">
-                <img class="alert__icon" src="../assets/icons/alert-info.svg" alt="" width="20" height="20">
-                <p class="alert__text">Kies een nieuw wachtwoord voor <?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>.</p>
-            </div>
+if (!empty($_POST)) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
 
-            <!-- Verwerkt nog niets: later slaat een klasse het nieuwe wachtwoord op met password_hash() -->
-            <form class="form__fields" action="nieuw-wachtwoord.php" method="post">
-                <div class="input">
-                    <label class="input__label" for="new-password">Nieuw wachtwoord</label>
-                    <div class="input__box input__box--password">
-                        <input class="input__control" id="new-password" name="new_password" type="password" autocomplete="new-password" aria-describedby="new-password-hint" required>
-                        <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
-                            <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
-                        </button>
-                    </div>
-                    <p class="input__hint" id="new-password-hint">Minstens 8 tekens. Plakken en een wachtwoordmanager mogen.</p>
-                </div>
+        $customerToUpdate = new Customer();
+        $customerToUpdate->setId($customer['customer_id']);
+        $customerToUpdate->setPassword($_POST['new_password']);
+        $customerToUpdate->updatePassword();
 
-                <button class="button button--primary form__button" type="submit">Wachtwoord opslaan</button>
-            </form>
-        </section>
-    </main>
+        // De link werkt daarna niet meer
+        $usedReset = new PasswordReset();
+        $usedReset->setId($passwordReset['reset_id']);
+        $usedReset->markUsed();
 
-    <?php include __DIR__ . "/../includes/footer.php"; ?>
-</body>
-</html>
+        // K00i: aanmelden met de groene melding
+        header('Location: aanmelden.php?gewijzigd');
+        exit;
+    } catch (PDOException $e) {
+        $error = 'Je wachtwoord kon niet worden opgeslagen. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
+
+// De HTML staat in het gedeelde include, zodat klant en pechverhelper dezelfde pagina hebben
+include __DIR__ . '/../includes/reset-password-page.php';

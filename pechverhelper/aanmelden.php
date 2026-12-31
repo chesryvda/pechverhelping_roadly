@@ -12,16 +12,21 @@ $headerType = 'login';
 //   'leeg'                V01  eerste keer op de pagina
 //   'fout'                V01c e-mail of wachtwoord klopt niet
 //   'gedeactiveerd'       V01b de admin heeft het account gedeactiveerd
+//   'wachtwoord-gewijzigd' nieuw wachtwoord gekozen via wachtwoord-herstellen.php (zoals K00i bij de klant)
 $loginState = 'leeg';
 
 // De admin deactiveerde het account terwijl de pechverhelper aangemeld was (includes/check-role.php)
 if (isset($_GET['gedeactiveerd'])) {
     $loginState = 'gedeactiveerd';
 }
+if (isset($_GET['gewijzigd'])) {
+    $loginState = 'wachtwoord-gewijzigd';
+}
 
 // Bij een fout toont het formulier het ingevulde e-mailadres opnieuw. Het wachtwoord nooit, om veiligheidsredenen.
 $email = '';
 $errorMessage = '';
+$successMessage = '';
 
 if (!empty($_POST)) {
     try {
@@ -71,6 +76,10 @@ if ($loginState === 'fout') {
 if ($loginState === 'gedeactiveerd') {
     $errorMessage = 'Je account is gedeactiveerd. Neem contact op met Roadly om weer aan te melden.';
 }
+
+if ($loginState === 'wachtwoord-gewijzigd') {
+    $successMessage = 'Je wachtwoord is gewijzigd. Meld je aan met je nieuwe wachtwoord.';
+}
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -90,6 +99,13 @@ if ($loginState === 'gedeactiveerd') {
                 <div class="alert alert--error" role="alert">
                     <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
                     <p class="alert__text"><?php echo htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($successMessage !== ''): ?>
+                <div class="alert alert--success" role="status">
+                    <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
+                    <p class="alert__text"><?php echo htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             <?php endif; ?>
 
