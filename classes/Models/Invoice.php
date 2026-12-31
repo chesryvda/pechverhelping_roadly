@@ -281,4 +281,34 @@ class Invoice
         $statement->execute();
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // ---- Toegevoegd door Admin (AD3, #87) ----
+
+    // Tekst en badge-klasse per code van getStatus(). Zelfde waarden als in klant/abonnement.php,
+    // zodat de klant en de admin dezelfde woorden zien.
+    public static function getStatusDisplay()
+    {
+        return [
+            'paid' => ['label' => 'Betaald', 'badge' => 'betaald'],
+            'open' => ['label' => 'Openstaand', 'badge' => 'openstaand'],
+            'overdue' => ['label' => 'Te laat', 'badge' => 'te-laat'],
+        ];
+    }
+
+    // De slechtste status van een lijst facturen: 'overdue' als er één te laat is, anders 'open' als er één openstaat,
+    // anders 'paid'. Zonder facturen: 'paid' (er moet niets betaald worden).
+    public static function getWorstStatus($invoices)
+    {
+        $worstStatus = 'paid';
+        foreach ($invoices as $invoice) {
+            $status = Invoice::getStatus($invoice);
+            if ($status === 'overdue') {
+                return 'overdue';
+            }
+            if ($status === 'open') {
+                $worstStatus = 'open';
+            }
+        }
+        return $worstStatus;
+    }
 }
