@@ -14,6 +14,8 @@ class Helper
     private $shiftStatus;
     private $currentLat;
     private $currentLng;
+    // Toegevoegd door Algemeen (ALG3, #79): alleen de hash, nooit het wachtwoord zelf
+    private $passwordHash;
 
     // Haalt één pechverhelper op als rij uit de database (sleutels = kolomnamen), of false
     public static function getById($helperId)
@@ -342,5 +344,30 @@ class Helper
             return false;
         }
         return password_verify($password, $helper['password_hash']);
+    }
+
+    // Een wachtwoord heeft geen getter: de setter bewaart meteen de hash (bcrypt, cost 12).
+    // Toegevoegd door Algemeen (ALG3, #79).
+    public function setPassword($password)
+    {
+        if (strlen($password) < 8) {
+            throw new Exception('Kies een wachtwoord van minstens 8 tekens.');
+        }
+        $options = [
+            'cost' => 12,
+        ];
+        $this->passwordHash = password_hash($password, PASSWORD_DEFAULT, $options);
+        return $this;
+    }
+
+    // Slaat het nieuwe wachtwoord op. Het tijdelijke wachtwoord van de admin is daarna niet meer nodig.
+    // Roep eerst setId() en setPassword() op. Toegevoegd door Algemeen (ALG3, #79).
+    public function updatePassword()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare('UPDATE helpers SET password_hash = :password_hash, must_change_password = 0 WHERE helper_id = :helper_id');
+        $statement->bindValue(':password_hash', $this->passwordHash);
+        $statement->bindValue(':helper_id', $this->getId());
+        return $statement->execute();
     }
 }
