@@ -43,9 +43,9 @@ if ($income['extra_call_count'] == 1) {
 }
 
 $kpis = [
-    ['label' => 'Inkomsten', 'value' => Format::moneyWithoutCents($incomeTotal), 'caption' => $subscriptionsText . ' ' . Format::moneyWithoutCents($income['subscription_total']) . ' + ' . $extraCallsText . ' ' . Format::moneyWithoutCents($income['extra_call_total'])],
-    ['label' => 'Kosten', 'value' => Format::moneyWithoutCents($costTotal), 'caption' => $handledCalls . ' afgehandelde oproepen (opgelost + garage) × ' . Format::moneyWithoutCents(Price::getCallCost())],
-    ['label' => 'Winst', 'value' => Format::moneyWithoutCents($incomeTotal - $costTotal), 'caption' => 'Inkomsten min kosten'],
+    ['label' => 'Inkomsten', 'value' => Format::money($incomeTotal), 'caption' => $subscriptionsText . ' ' . Format::money($income['subscription_total']) . ' + ' . $extraCallsText . ' ' . Format::money($income['extra_call_total'])],
+    ['label' => 'Kosten', 'value' => Format::money($costTotal), 'caption' => $handledCalls . ' afgehandelde oproepen (opgelost + garage) × ' . Format::money(Price::getCallCost())],
+    ['label' => 'Winst', 'value' => Format::money($incomeTotal - $costTotal), 'caption' => 'Inkomsten min kosten'],
     ['label' => 'Per klant', 'value' => Report::getAverageCallsText($period), 'caption' => 'Gemiddeld aantal oproepen: ' . $handledCalls . ' afgehandeld / ' . $customerCount . ' klanten'],
 ];
 
@@ -68,8 +68,8 @@ foreach (Report::getProfitPerCustomer($period, 10) as $row) {
     $profitCustomers[] = [
         'customerId' => $row['customer_id'],
         'name' => $row['first_name'] . ' ' . $row['last_name'],
-        'profit' => Format::moneyWithoutCents($row['profit']),
-        'details' => Format::moneyWithoutCents($row['income']) . ' inkomsten · ' . $row['handled_calls'] . ' afgehandelde oproepen',
+        'profit' => Format::money($row['profit']),
+        'details' => Format::money($row['income']) . ' inkomsten · ' . $row['handled_calls'] . ' afgehandelde oproepen',
         'isLoss' => $row['profit'] < 0,
     ];
 }

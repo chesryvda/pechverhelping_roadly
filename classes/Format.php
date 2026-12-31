@@ -27,15 +27,6 @@ class Format
         return "€\u{00A0}" . number_format($amount, 2, ',', '.');
     }
 
-    // 242 wordt "€ 242", zonder centen (bv. in een titel). Een negatief bedrag wordt "-€ 120".
-    public static function moneyWithoutCents($amount)
-    {
-        if ($amount < 0) {
-            return "-€\u{00A0}" . number_format(abs($amount), 0, ',', '.');
-        }
-        return "€\u{00A0}" . number_format($amount, 0, ',', '.');
-    }
-
     // 2026-03-14 14:05:00 wordt 14:05
     public static function time($dateTime)
     {

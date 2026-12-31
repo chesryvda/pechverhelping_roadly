@@ -27,7 +27,7 @@ $extraCallPrice = Price::withVat(Price::getExtraCallPrice());
 
     <main id="main" tabindex="-1" class="wrapper klant-home">
         <section class="klant-home__intro" aria-labelledby="home-title">
-            <h1 id="home-title">Pechverhelping in Vlaanderen voor <?php echo htmlspecialchars(Format::moneyWithoutCents($yearPrice), ENT_QUOTES, 'UTF-8'); ?> per jaar</h1>
+            <h1 id="home-title">Pechverhelping in Vlaanderen voor <?php echo htmlspecialchars(Format::money($yearPrice), ENT_QUOTES, 'UTF-8'); ?> per jaar</h1>
             <p>Sta je stil met je auto? Met één knop meld je pech en een pechverhelper uit je regio komt naar je toe.</p>
 
             <div class="klant-home__actions">

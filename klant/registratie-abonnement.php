@@ -25,7 +25,7 @@ $vehicleTypes = Vehicle::getVehicleTypes();
 // Vaste prijzen uit Price, opgemaakt met Format
 $plan = [
     'name' => 'Roadly Basis',
-    'price' => Format::moneyWithoutCents(Price::withVat(Price::getSubscriptionPrice())) . ' per jaar',
+    'price' => Format::money(Price::withVat(Price::getSubscriptionPrice())) . ' per jaar',
     'description' => '1 voertuig, 1 jaar. 3 oproepen per periode, daarna ' . Format::money(Price::withVat(Price::getExtraCallPrice())) . ' per oproep. Prijzen met btw.',
 ];
 
