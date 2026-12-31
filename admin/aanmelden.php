@@ -30,6 +30,11 @@ if (!empty($_POST)) {
             $_SESSION['role'] = 'admin';
             $_SESSION['user_id'] = $admin['admin_id'];
 
+            // Een extra admin met een tijdelijk wachtwoord: eerst een eigen wachtwoord kiezen (G-05)
+            if ($admin['must_change_password'] == 1) {
+                header('Location: nieuw-wachtwoord.php');
+                exit;
+            }
             header('Location: dashboard.php');
             exit;
         }
