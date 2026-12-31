@@ -15,6 +15,11 @@ $headerType = 'login';
 //   'firstlogin-gebruikt' V01d het tijdelijke wachtwoord is al eens gebruikt (nepdata, later in ALG3)
 $loginState = 'leeg';
 
+// De admin deactiveerde het account terwijl de pechverhelper aangemeld was (includes/check-role.php)
+if (isset($_GET['gedeactiveerd'])) {
+    $loginState = 'gedeactiveerd';
+}
+
 // Bij een fout toont het formulier het ingevulde e-mailadres opnieuw. Het wachtwoord nooit, om veiligheidsredenen.
 $email = '';
 $errorMessage = '';
