@@ -16,6 +16,10 @@ class Helper
     private $currentLng;
     // Toegevoegd door Algemeen (ALG3, #79): alleen de hash, nooit het wachtwoord zelf
     private $passwordHash;
+    // Toegevoegd door Admin (AD4, #89): voor een nieuw account en voor deactiveren
+    private $email;
+    private $phone;
+    private $isActive;
 
     // Haalt één pechverhelper op als rij uit de database (sleutels = kolomnamen), of false
     public static function getById($helperId)
@@ -403,5 +407,122 @@ class Helper
             return 'Op oproep';
         }
         return Helper::getShiftLabel($availability);
+    }
+
+    // ---- Toegevoegd door Admin (AD4, #89): pechverhelpers toevoegen, deactiveren en activeren ----
+
+    public function getEmail()
+    {
+        return $this->email;
+    }
+
+    // Bedrijfs-e-mail: verplicht, geldig, en nog niet in gebruik bij een andere pechverhelper (A06b)
+    public function setEmail($email)
+    {
+        $email = trim($email);
+        if (empty($email)) {
+            throw new Exception('Vul het bedrijfs-e-mailadres in.');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new Exception('Vul een geldig e-mailadres in, zoals naam@roadly.be.');
+        }
+        if (Helper::getByEmail($email)) {
+            throw new Exception('Dit e-mailadres is al in gebruik. Kies een ander bedrijfs-e-mailadres.');
+        }
+        $this->email = $email;
+        return $this;
+    }
+
+    public function getPhone()
+    {
+        return $this->phone;
+    }
+
+    // "09 123 45 70" wordt "+3291234570", zoals Customer::setPhone()
+    public function setPhone($phone)
+    {
+        $phone = str_replace([' ', '.', '/', '-'], '', $phone);
+        if (empty($phone)) {
+            throw new Exception('Vul het telefoonnummer in.');
+        }
+        if (substr($phone, 0, 2) === '00') {
+            $phone = '+' . substr($phone, 2);
+        } elseif (substr($phone, 0, 1) === '0') {
+            $phone = '+32' . substr($phone, 1);
+        }
+        if (!preg_match('/^\+[0-9]{8,14}$/', $phone)) {
+            throw new Exception('Vul een geldig telefoonnummer in, zoals 09 123 45 70.');
+        }
+        $this->phone = $phone;
+        return $this;
+    }
+
+    // Het volgende personeelsnummer: V- en het hoogste bestaande nummer + 1, met 4 cijfers (bv. V-0158)
+    public static function getNextEmployeeNumber()
+    {
+        $conn = Db::getConnection();
+        $statement = $conn->prepare("SELECT CONCAT('V-', LPAD(COALESCE(MAX(CAST(SUBSTRING(employee_number, 3) AS UNSIGNED)), 0) + 1, 4, '0')) AS next_number
+            FROM helpers WHERE employee_number LIKE 'V-%'");
+        $statement->execute();
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        return $row['next_number'];
+    }
+
+    // Slaat een nieuwe pechverhelper op met een personeelsnummer en een tijdelijk wachtwoord dat hij bij de eerste
+    // aanmelding moet wijzigen (ALG3). De werkregio blijft leeg: ze staat niet meer op het scherm (X-08).
+    // Roep eerst setFirstName(), setLastName(), setEmail(), setPhone(), setSelectedVehicleTypes() en setPassword() op.
+    // Geeft het personeelsnummer terug.
+    public function save()
+    {
+        $conn = Db::getConnection();
+        $employeeNumber = Helper::getNextEmployeeNumber();
+
+        $statement = $conn->prepare("INSERT INTO helpers (employee_number, first_name, last_name, email, phone, password_hash, must_change_password, region)
+            VALUES (:employee_number, :first_name, :last_name, :email, :phone, :password_hash, 1, '')");
+        $statement->bindValue(':employee_number', $employeeNumber);
+        $statement->bindValue(':first_name', $this->getFirstName());
+        $statement->bindValue(':last_name', $this->getLastName());
+        $statement->bindValue(':email', $this->getEmail());
+        $statement->bindValue(':phone', $this->getPhone());
+        $statement->bindValue(':password_hash', $this->passwordHash);
+        $statement->execute();
+
+        // De id van de nieuwe rij, nodig voor de voertuigtypes
+        $this->setId($conn->lastInsertId());
+        foreach ($this->getSelectedVehicleTypes() as $vehicleType) {
+            $statement = $conn->prepare('INSERT INTO helper_vehicle_types (helper_id, vehicle_type) VALUES (:helper_id, :vehicle_type)');
+            $statement->bindValue(':helper_id', $this->getId());
+            $statement->bindValue(':vehicle_type', $vehicleType);
+            $statement->execute();
+        }
+        return $employeeNumber;
+    }
+
+    public function getIsActive()
+    {
+        return $this->isActive;
+    }
+
+    // Roep eerst setId() op. Deactiveren kan niet tijdens een lopende oproep (A07b).
+    public function setIsActive($isActive)
+    {
+        if (!$isActive && Helper::hasActiveCall($this->getId())) {
+            throw new Exception('Deze pechverhelper heeft nog een lopende oproep. Deactiveer hem nadat die oproep is afgesloten.');
+        }
+        $this->isActive = $isActive;
+        return $this;
+    }
+
+    // Slaat is_active op. Een gedeactiveerde pechverhelper wordt meteen uitgeklokt: zo krijgt hij geen voorstellen meer.
+    public function updateIsActive()
+    {
+        $conn = Db::getConnection();
+        if ($this->getIsActive()) {
+            $statement = $conn->prepare('UPDATE helpers SET is_active = 1 WHERE helper_id = :helper_id');
+        } else {
+            $statement = $conn->prepare("UPDATE helpers SET is_active = 0, shift_status = 'offline', current_lat = NULL, current_lng = NULL, location_updated_at = NULL WHERE helper_id = :helper_id");
+        }
+        $statement->bindValue(':helper_id', $this->getId());
+        return $statement->execute();
     }
 }
