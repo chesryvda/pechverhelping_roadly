@@ -1,51 +1,76 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
+use Roadly\Models\Admin;
+include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Toestand van de pagina: het formulier, of de bevestiging met het tijdelijke wachtwoord (A).
-$addHelperState = 'formulier';
-// $addHelperState = 'aangemaakt'; // Haal // weg om de bevestiging met het tijdelijke wachtwoord te zien
-
-// Nepdata: later zet de klasse dit op true als het bedrijfs-e-mailadres al bestaat.
-$emailInUse = false;
-// $emailInUse = true; // Haal // weg om de foutstaat A06b te zien
-
-// Nepdata: later zet de klasse dit op true als er geen enkel voertuigtype is aangevinkt.
-$vehicleTypesMissing = false;
-// $vehicleTypesMissing = true; // Haal // weg om de foutstaat zonder voertuigtype te zien
-
-// Nepdata: later komen de voertuigtypes uit de tabel vehicle_types. De sleutel is de code, de waarde het label.
 $vehicleTypeLabels = Helper::getVehicleTypeLabels();
 
 // Na een fout toont het formulier de ingevulde waarden opnieuw, anders zijn de velden leeg.
-// Geen veld voor employee_number: het systeem maakt het personeelsnummer later zelf aan.
-$formValues = ['firstName' => '', 'lastName' => '', 'email' => '', 'phone' => '', 'region' => '', 'vehicleTypes' => []];
+// Geen veld voor het personeelsnummer (het systeem maakt het) en geen werkregio meer (X-08).
+$formValues = ['firstName' => '', 'lastName' => '', 'email' => '', 'phone' => '', 'vehicleTypes' => []];
+$error = '';
+// Welk veld de fout gaf: het e-mailadres (A06b) en de voertuigtypes tonen de melding onder het veld, de rest bovenaan
+$errorField = '';
+$newHelper = null;
 
-if ($emailInUse || $vehicleTypesMissing) {
-    $formValues = ['firstName' => 'Lien', 'lastName' => 'Wouters', 'email' => 'lien.wouters@roadly.be', 'phone' => '09 123 45 70', 'region' => '9300', 'vehicleTypes' => ['personenwagen', 'bestelwagen']];
-}
-if ($vehicleTypesMissing) {
-    $formValues['vehicleTypes'] = [];
-}
+if (!empty($_POST)) {
+    $formValues = [
+        'firstName' => $_POST['first_name'],
+        'lastName' => $_POST['last_name'],
+        'email' => $_POST['email'],
+        'phone' => $_POST['phone'],
+        'vehicleTypes' => [],
+    ];
+    if (isset($_POST['vehicle_types'])) {
+        $formValues['vehicleTypes'] = $_POST['vehicle_types'];
+    }
 
-// Nepdata: het nieuwe account na "Account aanmaken". Het wachtwoord is verzonnen;
-// later maakt de klasse een willekeurig tijdelijk wachtwoord en bewaart ze alleen de hash.
-// Later ook: header('Cache-Control: no-store'), zodat de terugknop het wachtwoord niet opnieuw toont.
-$newHelper = [
-    'name' => 'Lien Wouters',
-    'email' => 'lien.wouters@roadly.be',
-    'vehicleTypes' => ['personenwagen', 'bestelwagen'],
-    'temporaryPassword' => 'K7m-Rq4x-T9pw',
-];
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
 
-$newHelperVehicleTypeNames = [];
-foreach ($newHelper['vehicleTypes'] as $vehicleType) {
-    $newHelperVehicleTypeNames[] = $vehicleTypeLabels[$vehicleType];
+        $helper = new Helper();
+        $helper->setFirstName($formValues['firstName']);
+        $helper->setLastName($formValues['lastName']);
+        $errorField = 'email';
+        $helper->setEmail($formValues['email']);
+        $errorField = 'phone';
+        $helper->setPhone($formValues['phone']);
+        $errorField = 'vehicle_types';
+        $helper->setSelectedVehicleTypes($formValues['vehicleTypes']);
+        $errorField = '';
+
+        // Een willekeurig tijdelijk wachtwoord: alleen de hash gaat naar de database (ALG3)
+        $temporaryPassword = Admin::makeTemporaryPassword();
+        $helper->setPassword($temporaryPassword);
+        $employeeNumber = $helper->save();
+
+        $vehicleTypeNames = [];
+        foreach ($helper->getSelectedVehicleTypes() as $vehicleType) {
+            $vehicleTypeNames[] = $vehicleTypeLabels[$vehicleType];
+        }
+        $newHelper = [
+            'name' => $helper->getFirstName() . ' ' . $helper->getLastName(),
+            'employeeNumber' => $employeeNumber,
+            'email' => $helper->getEmail(),
+            'vehicleTypes' => implode(', ', $vehicleTypeNames),
+            'temporaryPassword' => $temporaryPassword,
+        ];
+        // De browser mag deze pagina niet bewaren: de terugknop toont het wachtwoord zo niet opnieuw
+        header('Cache-Control: no-store');
+    } catch (PDOException $e) {
+        $errorField = '';
+        $error = 'Het account kon niet worden aangemaakt. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
 }
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -59,7 +84,7 @@ foreach ($newHelper['vehicleTypes'] as $vehicleType) {
     <?php include __DIR__ . "/../includes/header.php"; ?>
 
     <main id="main" tabindex="-1" class="wrapper">
-        <?php if ($addHelperState === 'aangemaakt'): ?>
+        <?php if ($newHelper !== null): ?>
             <!-- Het wachtwoord staat alleen in het antwoord op het formulier: niet in de URL en niet in een sessie -->
             <section class="form" aria-labelledby="created-title">
                 <h1 id="created-title">Account aangemaakt</h1>
@@ -75,12 +100,16 @@ foreach ($newHelper['vehicleTypes'] as $vehicleType) {
                         <dd class="summary__value"><?php echo htmlspecialchars($newHelper['name'], ENT_QUOTES, 'UTF-8'); ?></dd>
                     </div>
                     <div class="summary__row">
+                        <dt class="summary__label">Personeelsnummer</dt>
+                        <dd class="summary__value"><?php echo htmlspecialchars($newHelper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></dd>
+                    </div>
+                    <div class="summary__row">
                         <dt class="summary__label">Bedrijfs-e-mail</dt>
                         <dd class="summary__value"><?php echo htmlspecialchars($newHelper['email'], ENT_QUOTES, 'UTF-8'); ?></dd>
                     </div>
                     <div class="summary__row">
                         <dt class="summary__label">Voertuigtypes</dt>
-                        <dd class="summary__value"><?php echo htmlspecialchars(implode(', ', $newHelperVehicleTypeNames), ENT_QUOTES, 'UTF-8'); ?></dd>
+                        <dd class="summary__value"><?php echo htmlspecialchars($newHelper['vehicleTypes'], ENT_QUOTES, 'UTF-8'); ?></dd>
                     </div>
                     <div class="summary__row">
                         <dt class="summary__label">Tijdelijk wachtwoord</dt>
@@ -101,9 +130,16 @@ foreach ($newHelper['vehicleTypes'] as $vehicleType) {
                 <h1 id="add-helper-title">Pechverhelper toevoegen</h1>
                 <p class="note">Alle velden zijn verplicht.</p>
 
-                <!-- Verwerkt nog niets: de klasse die het account aanmaakt komt later.
-                     autocomplete="off": de admin vult gegevens van iemand anders in. -->
+                <?php if ($error !== '' && $errorField !== 'email' && $errorField !== 'vehicle_types'): ?>
+                    <div class="alert alert--error" role="alert">
+                        <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                        <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                    </div>
+                <?php endif; ?>
+
+                <!-- autocomplete="off": de admin vult gegevens van iemand anders in -->
                 <form class="form__fields" action="pechverhelper-toevoegen.php" method="post">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                     <div class="input">
                         <label class="input__label" for="first-name">Voornaam</label>
                         <div class="input__box">
@@ -120,13 +156,13 @@ foreach ($newHelper['vehicleTypes'] as $vehicleType) {
 
                     <div class="input">
                         <label class="input__label" for="email">Bedrijfs-e-mail</label>
-                        <?php if ($emailInUse): ?>
+                        <?php if ($errorField === 'email'): ?>
                             <div class="input__box input__box--error">
                                 <input class="input__control" id="email" name="email" type="email" autocomplete="off" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-invalid="true" aria-describedby="email-hint" required>
                             </div>
                             <p class="input__hint input__hint--error" id="email-hint">
                                 <img class="input__hint-icon" src="../assets/icons/alert-triangle.svg" alt="" width="16" height="16">
-                                Dit bedrijfs-e-mailadres is al in gebruik.
+                                <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
                             </p>
                         <?php else: ?>
                             <div class="input__box">
@@ -143,21 +179,14 @@ foreach ($newHelper['vehicleTypes'] as $vehicleType) {
                         </div>
                     </div>
 
-                    <div class="input">
-                        <label class="input__label" for="region">Werkregio (postcode)</label>
-                        <div class="input__box">
-                            <input class="input__control" id="region" name="region" type="text" inputmode="numeric" pattern="[1-9][0-9]{3}" maxlength="4" autocomplete="off" value="<?php echo htmlspecialchars($formValues['region'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="region-hint" required>
-                        </div>
-                        <p class="input__hint" id="region-hint">Bijvoorbeeld 9300 voor Aalst.</p>
-                    </div>
-
-                    <!-- Minstens 1 voertuigtype: dat kan HTML niet afdwingen bij checkboxen, de klasse controleert het later -->
+                    <!-- Minstens 1 voertuigtype: dat kan HTML niet afdwingen bij checkboxen, Helper::setSelectedVehicleTypes() controleert het -->
+                    <?php $vehicleTypesMissing = $errorField === 'vehicle_types'; ?>
                     <fieldset class="checkbox-group"<?php if ($vehicleTypesMissing) echo ' aria-describedby="vehicle-types-hint"'; ?>>
                         <legend class="checkbox-group__legend">Voertuigtypes</legend>
                         <?php if ($vehicleTypesMissing): ?>
                             <p class="input__hint input__hint--error" id="vehicle-types-hint">
                                 <img class="input__hint-icon" src="../assets/icons/alert-triangle.svg" alt="" width="16" height="16">
-                                Kies minstens één voertuigtype.
+                                <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
                             </p>
                         <?php endif; ?>
                         <?php foreach ($vehicleTypeLabels as $vehicleType => $label): ?>
