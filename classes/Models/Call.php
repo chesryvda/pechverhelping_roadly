@@ -828,4 +828,17 @@ class Call
         }
         return null;
     }
+
+    // ---- Toegevoegd door Admin (AD3, #87) ----
+
+    // Gebruikte oproepen van een abonnement als tekst: "2 van 3", of "3 + 1 extra" na de gratis oproepen (PRD A3)
+    public static function getUsageText($subscriptionId)
+    {
+        $usedCalls = Call::countUsedBySubscriptionId($subscriptionId);
+        $freeCalls = Call::getFreeCallsPerPeriod();
+        if ($usedCalls <= $freeCalls) {
+            return $usedCalls . ' van ' . $freeCalls;
+        }
+        return $freeCalls . ' + ' . ($usedCalls - $freeCalls) . ' extra';
+    }
 }

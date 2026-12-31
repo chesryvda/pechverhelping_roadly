@@ -286,4 +286,29 @@ class Vehicle
         $statement->execute();
         return $statement->fetch(PDO::FETCH_ASSOC);
     }
+
+    // ---- Toegevoegd door Admin (AD3, #87) ----
+
+    // Alle auto's met hun klant, voor de klantenlijst van de admin: één rij per auto, gesorteerd op naam.
+    // $search zoekt in de voornaam, de familienaam, de volledige naam en de nummerplaat. Leeg = alle auto's.
+    public static function getAllForAdmin($search)
+    {
+        $conn = Db::getConnection();
+        $sql = 'SELECT vehicles.vehicle_id, vehicles.license_plate, customers.customer_id, customers.first_name, customers.last_name, customers.email
+            FROM vehicles
+            JOIN customers ON customers.customer_id = vehicles.customer_id';
+        if ($search !== '') {
+            $sql .= " WHERE CONCAT(customers.first_name, ' ', customers.last_name) LIKE :search_name OR vehicles.license_plate LIKE :search_plate";
+        }
+        $sql .= ' ORDER BY customers.first_name, customers.last_name, vehicles.vehicle_id';
+
+        $statement = $conn->prepare($sql);
+        if ($search !== '') {
+            // De % voor en na de zoekterm: "pee" vindt ook "Sofie Peeters"
+            $statement->bindValue(':search_name', '%' . $search . '%');
+            $statement->bindValue(':search_plate', '%' . $search . '%');
+        }
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

@@ -192,6 +192,7 @@ Naast `role`, `user_id` en `csrf_token` mag de sessie alleen dit bewaren (afgesp
 | `new_vehicle` | formulier in stappen | `klant/voertuig-toevoegen.php`, `betalen.php` |
 | `pending_call` | formulier in stappen | `klant/pech-melden.php`, `pech-bevestiging.php` |
 | `registration_invoice_id`, `vehicle_added`, `vehicle_saved`, `subscription_renewed`, `password_changed` | eenmalige melding | `klant/account-aangemaakt.php`, `abonnement.php`, `voertuig-wijzigen.php`, `profiel.php` |
+| `invoice_paid` | eenmalige melding | `admin/klant-detail.php` |
 
 Een nieuwe sleutel nodig? Volg een van deze twee vormen en zet hem in deze tabel.
 - Je eigen pagina's houden voorlopig hun tijdelijke id (`$customerId = 1;`). In ALG6 (#64) wordt die op elke pagina `$_SESSION['user_id']`, samen met de controle van de rol (ALG3). Lees de sessie dus nog niet zelf uit.
