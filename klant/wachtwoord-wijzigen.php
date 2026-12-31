@@ -1,6 +1,13 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Customer;
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Wachtwoord wijzigen';
@@ -8,10 +15,38 @@ $headerBackPage = 'profiel.php';
 
 // Staat niet in Figma: zelfde opbouw als K00h, maar voor een aangemelde klant (vanaf K12 Profiel).
 // Niet hetzelfde als nieuw-wachtwoord.php: die pagina is voor "wachtwoord vergeten", via de link die de app toont.
-// Verwerkt nog niets. Later controleert een klasse op de server:
-//   - het huidige wachtwoord met password_verify(), voor de klant uit de sessie (nooit uit de URL of een verborgen veld)
-//   - het nieuwe wachtwoord: minstens 8 tekens, opslaan met password_hash()
-// Daarna gaat de klant terug naar profiel.php met een bevestiging.
+// De klant komt uit de sessie, nooit uit de URL of een verborgen veld.
+$customer = Customer::getById($_SESSION['user_id']);
+
+if (!empty($_POST)) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        // Eerst het huidige wachtwoord: zo kan iemand aan een computer die openstaat het wachtwoord niet zomaar veranderen
+        if (!Customer::canLogin($customer['email'], $_POST['current_password'])) {
+            throw new Exception('Je huidige wachtwoord klopt niet.');
+        }
+        if ($_POST['new_password'] === $_POST['current_password']) {
+            throw new Exception('Kies een ander wachtwoord dan je huidige.');
+        }
+
+        $customerToUpdate = new Customer();
+        $customerToUpdate->setId($customer['customer_id']);
+        $customerToUpdate->setPassword($_POST['new_password']);
+        $customerToUpdate->updatePassword();
+
+        // Eenmalige melding: profiel.php toont ze en haalt de sleutel meteen weg (AGENTS.md)
+        $_SESSION['password_changed'] = true;
+        header('Location: profiel.php');
+        exit;
+    } catch (PDOException $e) {
+        $error = 'Je wachtwoord kon niet worden opgeslagen. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -27,7 +62,15 @@ $headerBackPage = 'profiel.php';
         <section class="form" aria-labelledby="change-password-title">
             <h1 id="change-password-title">Wachtwoord wijzigen</h1>
 
+            <?php if (isset($error)): ?>
+                <div class="alert alert--error" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                    <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
+            <?php endif; ?>
+
             <form class="form__fields" action="wachtwoord-wijzigen.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="input">
                     <label class="input__label" for="current-password">Huidig wachtwoord</label>
                     <div class="input__box input__box--password">

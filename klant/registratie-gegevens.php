@@ -126,7 +126,7 @@ if (!empty($_POST)) {
                     <div class="input__box">
                         <input class="input__control" id="email" name="email" type="email" autocomplete="email" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
                     </div>
-                    <p class="input__hint" id="email-hint">Hierop krijg je je facturen.</p>
+                    <p class="input__hint" id="email-hint">Hiermee meld je aan. Je facturen vind je in de app.</p>
                 </div>
 
                 <div class="input">

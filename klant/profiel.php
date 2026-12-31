@@ -8,6 +8,7 @@ $headerType = 'main';
 
 use Roadly\Models\Customer;
 use Roadly\Format;
+include __DIR__ . '/../includes/csrf.php';
 
 // Tijdelijk: later uit de sessie na het aanmelden (G-01)
 $customerId = 1;
@@ -15,8 +16,19 @@ $customerId = 1;
 $isSaved = false;
 $error = '';
 
+// Eenmalige melding van wachtwoord-wijzigen.php: tonen en de sleutel meteen weghalen (ALG5, #83)
+$passwordChanged = false;
+if (isset($_SESSION['password_changed'])) {
+    unset($_SESSION['password_changed']);
+    $passwordChanged = true;
+}
+
 if (!empty($_POST)) {
     try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
         $updatedCustomer = new Customer();
         $updatedCustomer->setId($customerId);
         $updatedCustomer->setFirstName($_POST['first_name']);
@@ -64,6 +76,13 @@ if ($error === '') {
         <section class="form form--compact" aria-labelledby="profile-title">
             <h1 id="profile-title">Je gegevens</h1>
 
+            <?php if ($passwordChanged): ?>
+                <div class="alert alert--success" role="status">
+                    <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
+                    <p class="alert__text">Je wachtwoord is gewijzigd.</p>
+                </div>
+            <?php endif; ?>
+
             <?php if ($isSaved): ?>
                 <div class="alert alert--success" role="status">
                     <img class="alert__icon" src="../assets/icons/alert-success.svg" alt="" width="20" height="20">
@@ -79,6 +98,7 @@ if ($error === '') {
             <?php endif; ?>
 
             <form class="form__fields form__fields--compact" action="profiel.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="form__row form__row--stack-mobile">
                     <div class="input">
                         <label class="input__label" for="first-name">Voornaam</label>
