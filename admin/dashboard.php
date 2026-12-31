@@ -1,12 +1,13 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Call;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
+// Nepdata (AD5): de periode, de cijfers en de oproepen per status. Later vervangen door gegevens uit een klasse.
 $periodFilters = [
     ['label' => 'Dit jaar', 'isActive' => true],
     ['label' => 'Deze maand', 'isActive' => false],
@@ -42,14 +43,28 @@ $callsPerStatus = [
 // De langste balk is de status met de meeste oproepen, zoals in Figma
 $highestStatusCount = max(array_column($callsPerStatus, 'count'));
 
-// callId is de kolom calls.call_id: het formulier Toewijzen stuurt die mee
-$activeCalls = [
-    ['callId' => 279, 'customer' => 'Pieter Goossens', 'licensePlate' => '1-DFG-845', 'region' => '9030', 'location' => '9030 Mariakerke', 'helper' => 'Ruben Peeters', 'status' => 'Toegewezen', 'badge' => 'toegewezen'],
-    ['callId' => 278, 'customer' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'region' => '9050', 'location' => '9050 Gentbrugge', 'helper' => 'nog niemand', 'status' => 'Wachten op hulp', 'badge' => 'wachten'],
-    ['callId' => 277, 'customer' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'region' => '9052', 'location' => '9052 Zwijnaarde', 'helper' => 'Kevin Claes', 'status' => 'Onderweg', 'badge' => 'onderweg'],
-    ['callId' => 276, 'customer' => 'Lien Martens', 'licensePlate' => '1-PQS-207', 'region' => '9800', 'location' => '9800 Deinze', 'helper' => 'Bram Hermans', 'status' => 'Bezig', 'badge' => 'bezig'],
-];
+// "Nu actief" (AD1): de lopende oproepen uit de database, de oudste eerst.
+// callId is de kolom calls.call_id: het formulier Toewijzen stuurt die mee.
+$activeCalls = [];
+foreach (Call::getActiveForAdmin() as $row) {
+    $helperName = 'nog niemand';
+    if ($row['helper_first_name'] !== null) {
+        $helperName = $row['helper_first_name'] . ' ' . $row['helper_last_name'];
+    }
 
+    $activeCalls[] = [
+        'callId' => $row['call_id'],
+        'customer' => $row['customer_first_name'] . ' ' . $row['customer_last_name'],
+        'licensePlate' => $row['license_plate'],
+        'region' => $row['postal_code'],
+        'location' => $row['postal_code'] . ' ' . $row['city'],
+        'helper' => $helperName,
+        'status' => Call::getStatusLabel($row['status']),
+        'badge' => $row['status'],
+    ];
+}
+
+// Toewijzen (AD2): de dialoog en de pechverhelpers hieronder zijn nog nepdata.
 // Nepdata: pechverhelpers die nu een oproep kunnen krijgen (PRD S1): ingeklokt, niet in pauze,
 // geen actieve oproep en ze kunnen het voertuigtype vervoeren. helperId is de kolom helpers.helper_id.
 $availableHelpers = [
@@ -136,6 +151,10 @@ $assignFormAction = 'dashboard.php';
             <section class="card card--panel">
                 <h2>Nu actief</h2>
                 <p class="card__text">Oproepen die nog niet afgesloten zijn.</p>
+
+                <?php if (empty($activeCalls)): ?>
+                    <p class="note note--small">Er lopen nu geen oproepen.</p>
+                <?php endif; ?>
 
                 <ul>
                     <?php foreach ($activeCalls as $call): ?>
