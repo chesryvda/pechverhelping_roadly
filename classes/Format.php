@@ -17,16 +17,22 @@ class Format
         return date('d/m/Y H:i', strtotime($dateTime));
     }
 
-    // 242 wordt "€ 242,00" en 31120 wordt "€ 31.120,00".
+    // 242 wordt "€ 242,00" en 31120 wordt "€ 31.120,00". Een negatief bedrag krijgt het minteken vooraan: "-€ 120,00".
     // Tussen € en het bedrag staat een vaste spatie (\u{00A0}), zodat ze nooit op twee regels komen.
     public static function money($amount)
     {
+        if ($amount < 0) {
+            return "-€\u{00A0}" . number_format(abs($amount), 2, ',', '.');
+        }
         return "€\u{00A0}" . number_format($amount, 2, ',', '.');
     }
 
-    // 242 wordt "€ 242", zonder centen (bv. in een titel)
+    // 242 wordt "€ 242", zonder centen (bv. in een titel). Een negatief bedrag wordt "-€ 120".
     public static function moneyWithoutCents($amount)
     {
+        if ($amount < 0) {
+            return "-€\u{00A0}" . number_format(abs($amount), 0, ',', '.');
+        }
         return "€\u{00A0}" . number_format($amount, 0, ',', '.');
     }
 
