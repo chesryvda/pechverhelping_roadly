@@ -179,7 +179,21 @@ Na het aanmelden staan er twee sleutels in de sessie:
 Zo werkt het:
 - Aanmelden: de aanmeldpagina roept `Customer::canLogin($email, $password)` aan (of die van `Helper` of `Admin`), zoals in de les. Klopt het, dan haalt ze de rij op met `getByEmail()`, roept ze `session_regenerate_id(true)` aan, zet ze de twee sleutels en stuurt ze door. Bij een fout toont ze alleen "E-mail of wachtwoord klopt niet", nooit wat er precies fout is.
 - Afmelden: altijd met `includes/logout-form.php`, een POST-formulier met een CSRF-token naar `afmelden.php`. Nooit met een link. Een andere stijl voor de knop? Zet vóór de include `$logoutButtonClass = 'button button--tertiary';`.
-- Zet zelf niets anders in de sessie (geen naam, e-mail…), behalve `csrf_token` (`includes/csrf.php`). Heb je gegevens van de aangemelde persoon nodig, haal ze dan op met `getById($_SESSION['user_id'])`: zo zijn ze altijd juist.
+- Gegevens van de aangemelde persoon (naam, e-mail…) zet je nooit in de sessie. Haal ze op met `getById($_SESSION['user_id'])`: zo zijn ze altijd juist.
+- Controle van de rol: zet bovenaan elke afgeschermde pagina, na `bootstrap.php` en `$role`, `include __DIR__ . '/../includes/check-role.php';`. Wie niet aangemeld is of een andere rol heeft, gaat naar de aanmeldpagina van die rol. Een pechverhelper of admin met een tijdelijk wachtwoord kan alleen `nieuw-wachtwoord.php` openen, en een gedeactiveerde pechverhelper wordt afgemeld. In ALG6 (#64) komt de include op elke pagina.
+
+Naast `role`, `user_id` en `csrf_token` mag de sessie alleen dit bewaren (afgesproken met Arno in #68):
+- Een formulier in stappen: de gegevens wachten in de sessie tot de laatste stap, onder één sleutel per ding, bv. `$_SESSION['registration_customer']` (een object `Customer`). Een wachtwoord staat er alleen als hash in (de setter maakt die). Na het opslaan in de database haal je de sleutel weg met `unset()`.
+- Een eenmalige melding na een redirect: de pagina zet de sleutel vlak voor `header('Location: …')`, de volgende pagina toont de melding en haalt de sleutel meteen weg met `unset()`.
+
+| Sleutel | Soort | Waar |
+|---|---|---|
+| `registration_customer`, `registration_vehicle` | formulier in stappen | `klant/registratie-*.php` |
+| `new_vehicle` | formulier in stappen | `klant/voertuig-toevoegen.php`, `betalen.php` |
+| `pending_call` | formulier in stappen | `klant/pech-melden.php`, `pech-bevestiging.php` |
+| `registration_invoice_id`, `vehicle_added`, `vehicle_saved`, `subscription_renewed` | eenmalige melding | `klant/account-aangemaakt.php`, `abonnement.php`, `voertuig-wijzigen.php` |
+
+Een nieuwe sleutel nodig? Volg een van deze twee vormen en zet hem in deze tabel.
 - Je eigen pagina's houden voorlopig hun tijdelijke id (`$customerId = 1;`). In ALG6 (#64) wordt die op elke pagina `$_SESSION['user_id']`, samen met de controle van de rol (ALG3). Lees de sessie dus nog niet zelf uit.
 
 ### Namespaces en Composer
@@ -279,12 +293,12 @@ Elk bestand heeft één eigenaar: een groep issues uit de featurelijst. Werk all
 
 | Bestanden | Eigenaar |
 |---|---|
-| Gedeeld: `bootstrap.php`, `classes/Db.php`, `classes/Format.php`, `classes/Price.php`, `includes/`, `css/main.css`, `css/base/`, `css/components/*.css`, `database/`, `settings/`, `composer.json`, `vendor/`, `Dockerfile`, `docker/`, `AGENTS.md`, `README.md` | Algemeen (ALG1–ALG5) |
+| Gedeeld: `bootstrap.php`, `classes/Db.php`, `classes/Format.php`, `classes/Price.php`, `includes/`, `css/main.css`, `css/base/`, `css/components/*.css`, `database/`, `settings/`, `composer.json`, `vendor/`, `Dockerfile`, `docker/`, `js/wachtwoord-tonen.js`, `AGENTS.md`, `README.md` | Algemeen (ALG1–ALG5) |
 | Aanmelden en wachtwoorden: `afmelden.php`, `*/aanmelden.php`, `*/wachtwoord-vergeten.php`, `*/nieuw-wachtwoord.php`, `klant/wachtwoord-wijzigen.php`, en `*/fout.php`, `*/privacy.php`, `klant/index.php` | Algemeen (ALG1–ALG5) |
 | `admin/` en `css/components/admin/` | Admin (AD1–AD5) |
-| `pechverhelper/` (behalve aanmelden en wachtwoorden) en `css/components/pechverhelper/` | Pechverhelper (PV1–PV5) |
-| `klant/registratie-*.php`, `account-aangemaakt.php`, `abonnement.php`, `voertuig-wijzigen.php`, `profiel.php` en hun CSS | Klant A (KA1–KA5) |
-| `klant/dashboard.php`, `pech-melden.php`, `pech-bevestiging.php`, `oproepen.php`, hun CSS en `js/kaart.js` | Klant B (KB1–KB5) |
+| `pechverhelper/` (behalve aanmelden en wachtwoorden), `css/components/pechverhelper/` en `js/pechverhelper/` | Pechverhelper (PV1–PV5) |
+| `klant/registratie-*.php`, `account-aangemaakt.php`, `abonnement.php`, `betalen.php`, `verlengen.php`, `voertuig-toevoegen.php`, `voertuig-wijzigen.php`, `profiel.php`, hun CSS en `js/invoer-opmaak.js` | Klant A (KA1–KA5) |
+| `klant/dashboard.php`, `pech-melden.php`, `pech-bevestiging.php`, `oproepen.php`, `oproep-status.php`, hun CSS, `js/kaart.js`, `js/oproep-volgen.js` en `js/leaflet/` | Klant B (KB1–KB5) |
 
 | Klasse | Eigenaar | Wie gebruikt ze ook |
 |---|---|---|
