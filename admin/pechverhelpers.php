@@ -1,26 +1,40 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
+use Roadly\Models\Assignment;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
-// availabilityBadge: offline, beschikbaar of pauze (helpers.shift_status), of op-oproep (berekend: actieve oproep).
-// vehicleTypes: codes uit de tabel vehicle_types. refusalsThisWeek: weigeringen van maandag tot zondag.
-$helpers = [
-    ['name' => 'Kevin Claes', 'employeeNumber' => 'V-0142', 'region' => '9000', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Op oproep', 'availabilityBadge' => 'op-oproep', 'vehicleTypes' => ['personenwagen', 'bestelwagen'], 'handledCalls' => 87, 'refusalsThisWeek' => 1, 'isActive' => true],
-    ['name' => 'Ruben Peeters', 'employeeNumber' => 'V-0157', 'region' => '9800', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Beschikbaar', 'availabilityBadge' => 'beschikbaar', 'vehicleTypes' => ['motorfiets', 'personenwagen'], 'handledCalls' => 64, 'refusalsThisWeek' => 3, 'isActive' => true],
-    ['name' => 'Bram Hermans', 'employeeNumber' => 'V-0171', 'region' => '9800', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Op oproep', 'availabilityBadge' => 'op-oproep', 'vehicleTypes' => ['personenwagen', 'camper'], 'handledCalls' => 41, 'refusalsThisWeek' => 0, 'isActive' => true],
-    ['name' => 'Ines Desmet', 'employeeNumber' => 'V-0184', 'region' => '9000', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Beschikbaar', 'availabilityBadge' => 'beschikbaar', 'vehicleTypes' => ['personenwagen', 'bestelwagen', 'camper'], 'handledCalls' => 23, 'refusalsThisWeek' => 0, 'isActive' => true],
-    ['name' => 'Wout Verstraete', 'employeeNumber' => 'V-0190', 'region' => '9050', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Beschikbaar', 'availabilityBadge' => 'beschikbaar', 'vehicleTypes' => ['motorfiets', 'personenwagen'], 'handledCalls' => 9, 'refusalsThisWeek' => 1, 'isActive' => true],
-    ['name' => 'Sarah Lambrecht', 'employeeNumber' => 'V-0176', 'region' => '9200', 'account' => 'Actief', 'accountBadge' => 'actief', 'availability' => 'Pauze', 'availabilityBadge' => 'pauze', 'vehicleTypes' => ['personenwagen'], 'handledCalls' => 35, 'refusalsThisWeek' => 2, 'isActive' => true],
-    ['name' => 'Nora Vermeulen', 'employeeNumber' => 'V-0163', 'region' => '9100', 'account' => 'Gedeactiveerd', 'accountBadge' => 'gedeactiveerd', 'availability' => 'Offline', 'availabilityBadge' => 'offline', 'vehicleTypes' => ['personenwagen'], 'handledCalls' => 12, 'refusalsThisWeek' => 0, 'isActive' => false],
-];
+// De lijst van de pechverhelpers uit de database (AD1, A-03), met hun status.
+// availabilityBadge: beschikbaar, pauze of offline (helpers.shift_status), of op-oproep (berekend: lopende oproep).
+// refusalsThisWeek: weigeringen van maandag tot zondag (Assignment, van Aarn).
+$helpers = [];
+foreach (Helper::getAllForAdmin() as $row) {
+    $availability = Helper::getAvailability($row['shift_status'], $row['active_calls']);
 
-// Nepdata: later komen de labels uit een klasse en het maximum uit de config
+    $employeeNumber = $row['employee_number'];
+    if ($employeeNumber === null) {
+        $employeeNumber = '–';
+    }
+
+    $helpers[] = [
+        'name' => $row['first_name'] . ' ' . $row['last_name'],
+        'employeeNumber' => $employeeNumber,
+        'region' => $row['region'],
+        'account' => Helper::getAccountLabel($row['is_active']),
+        'accountBadge' => Helper::getAccountBadge($row['is_active']),
+        'availability' => Helper::getAvailabilityLabel($availability),
+        'availabilityBadge' => $availability,
+        'vehicleTypes' => Helper::getVehicleTypes($row['helper_id']),
+        'handledCalls' => $row['handled_calls'],
+        'refusalsThisWeek' => Assignment::countRefusalsThisWeek($row['helper_id']),
+        'isActive' => $row['is_active'] == 1,
+    ];
+}
+
 $vehicleTypeLabels = Helper::getVehicleTypeLabels();
 $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
 ?><!DOCTYPE html>
@@ -39,7 +53,7 @@ $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
 
         <a href="pechverhelper-toevoegen.php" class="button button--primary admin-page__action admin-page__action--full-mobile">Pechverhelper toevoegen</a>
 
-        <p class="note note--small">Een nieuwe pechverhelper krijgt een bedrijfs-e-mail en een tijdelijk wachtwoord. Bij de eerste aanmelding kiest hij een eigen wachtwoord. Zet een account op Gedeactiveerd om aanmelden te blokkeren. Weigeringen tellen per week, van maandag tot zondag. Na 3 weigeringen kan een pechverhelper die week niet meer weigeren.</p>
+        <p class="note note--small">Een nieuwe pechverhelper krijgt een bedrijfs-e-mail en een tijdelijk wachtwoord. Bij de eerste aanmelding kiest hij een eigen wachtwoord. Zet een account op Gedeactiveerd om aanmelden te blokkeren. Weigeringen tellen per week, van maandag tot zondag. Na <?php echo htmlspecialchars($maxRefusalsPerWeek, ENT_QUOTES, 'UTF-8'); ?> weigeringen kan een pechverhelper die week niet meer weigeren.</p>
 
         <div class="admin-table">
             <table class="admin-table__table">
@@ -87,6 +101,11 @@ $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
                             </td>
                         </tr>
                     <?php endforeach; ?>
+                    <?php if (empty($helpers)): ?>
+                        <tr class="admin-table__row">
+                            <td class="admin-table__cell" colspan="8">Nog geen pechverhelpers. Voeg er een toe met de knop hierboven.</td>
+                        </tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>

@@ -1,40 +1,91 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Call;
+use Roadly\Format;
+use Roadly\Price;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
+// Filter: ?status=onderweg (een code uit Call::getStatuses()). Geen of een onbekende status = alle oproepen.
+$status = '';
+if (isset($_GET['status']) && array_key_exists($_GET['status'], Call::getStatuses())) {
+    $status = $_GET['status'];
+}
+
+// Pagina: ?pagina=2. Geen getal of te groot = de eerste of de laatste pagina.
+$page = 1;
+if (isset($_GET['pagina']) && ctype_digit($_GET['pagina']) && $_GET['pagina'] > 0) {
+    $page = (int)$_GET['pagina'];
+}
+$totalCalls = Call::countForAdmin($status);
+$pageSize = Call::getAdminPageSize();
+$lastPage = max(1, (int)ceil($totalCalls / $pageSize));
+if ($page > $lastPage) {
+    $page = $lastPage;
+}
+
+// De filters bovenaan: "Alle" en één per status. De link houdt de filter vast, de paginering begint opnieuw.
 $statusFilters = [
-    ['label' => 'Alle', 'isActive' => true],
-    ['label' => 'Wachten op hulp', 'isActive' => false],
-    ['label' => 'Toegewezen', 'isActive' => false],
-    ['label' => 'Onderweg', 'isActive' => false],
-    ['label' => 'Bezig', 'isActive' => false],
-    ['label' => 'Opgelost', 'isActive' => false],
-    ['label' => 'Garage', 'isActive' => false],
-    ['label' => 'Geannuleerd', 'isActive' => false],
+    ['label' => 'Alle', 'url' => 'oproepen.php', 'isActive' => $status === ''],
+];
+foreach (Call::getStatuses() as $statusCode => $statusLabel) {
+    $statusFilters[] = ['label' => $statusLabel, 'url' => 'oproepen.php?status=' . $statusCode, 'isActive' => $status === $statusCode];
+}
+
+// De rijen van de tabel. callId is de kolom calls.call_id: het formulier Toewijzen stuurt die mee.
+$calls = [];
+foreach (Call::getAllForAdmin($status, $page) as $row) {
+    $helperName = '–';
+    if ($row['helper_first_name'] !== null) {
+        $helperName = $row['helper_first_name'] . ' ' . $row['helper_last_name'];
+    }
+
+    $cost = Call::getCostForAdmin($row['status']);
+    $costText = '–';
+    if ($cost !== null) {
+        $costText = Format::money($cost);
+    }
+
+    $calls[] = [
+        'callId' => $row['call_id'],
+        'date' => Format::dateTime($row['created_at']),
+        'customer' => $row['customer_first_name'] . ' ' . $row['customer_last_name'],
+        'licensePlate' => $row['license_plate'],
+        'region' => $row['postal_code'] . ' ' . $row['city'],
+        'helper' => $helperName,
+        'status' => Call::getStatusLabel($row['status']),
+        'badge' => $row['status'],
+        'cost' => $costText,
+    ];
+}
+
+// Lege staat A03b: zonder oproepen, of zonder oproepen met deze status
+$emptyTitle = 'Nog geen oproepen';
+$emptyText = 'Zodra een klant pech meldt, verschijnt de oproep hier.';
+if ($status !== '') {
+    $emptyTitle = 'Geen oproepen met de status ' . Call::getStatusLabel($status);
+    $emptyText = 'Er zijn geen oproepen met deze status. Kies een andere status.';
+}
+
+// Paginering: "1–20 van 45". De links houden de filter vast.
+$pageUrl = 'oproepen.php?';
+if ($status !== '') {
+    $pageUrl = 'oproepen.php?status=' . $status . '&';
+}
+$pagination = [
+    'from' => ($page - 1) * $pageSize + 1,
+    'to' => ($page - 1) * $pageSize + count($calls),
+    'total' => $totalCalls,
+    'hasPrevious' => $page > 1,
+    'hasNext' => $page < $lastPage,
+    'previousUrl' => $pageUrl . 'pagina=' . ($page - 1),
+    'nextUrl' => $pageUrl . 'pagina=' . ($page + 1),
 ];
 
-// \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
-// callId is de kolom calls.call_id: het formulier Toewijzen stuurt die mee
-$calls = [
-    ['callId' => 279, 'date' => '02/12 14:55', 'customer' => 'Pieter Goossens', 'licensePlate' => '1-DFG-845', 'region' => '9030', 'helper' => 'Ruben Peeters', 'status' => 'Toegewezen', 'badge' => 'toegewezen', 'cost' => '–'],
-    ['callId' => 278, 'date' => '02/12 14:51', 'customer' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'region' => '9050', 'helper' => '–', 'status' => 'Wachten op hulp', 'badge' => 'wachten', 'cost' => '–'],
-    ['callId' => 277, 'date' => '02/12 14:32', 'customer' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'region' => '9052', 'helper' => 'Kevin Claes', 'status' => 'Onderweg', 'badge' => 'onderweg', 'cost' => '–'],
-    ['callId' => 276, 'date' => '02/12 13:40', 'customer' => 'Lien Martens', 'licensePlate' => '1-PQS-207', 'region' => '9800', 'helper' => 'Bram Hermans', 'status' => 'Bezig', 'badge' => 'bezig', 'cost' => '–'],
-    ['callId' => 275, 'date' => '01/12 08:10', 'customer' => 'Lotte De Smet', 'licensePlate' => '1-TRV-402', 'region' => '9000', 'helper' => 'Kevin Claes', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
-    ['callId' => 274, 'date' => '30/11 17:45', 'customer' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'region' => '9820', 'helper' => 'Ruben Peeters', 'status' => 'Doorverwezen naar garage', 'badge' => 'garage', 'cost' => "€\u{00A0}100,00"],
-    ['callId' => 273, 'date' => '29/11 22:03', 'customer' => 'Emma Janssens', 'licensePlate' => '2-BCD-311', 'region' => '9040', 'helper' => '–', 'status' => 'Geannuleerd', 'badge' => 'geannuleerd', 'cost' => "€\u{00A0}0,00"],
-    ['callId' => 272, 'date' => '28/11 12:20', 'customer' => 'Thomas Wouters', 'licensePlate' => '1-ZRA-560', 'region' => '9070', 'helper' => 'Ruben Peeters', 'status' => 'Opgelost', 'badge' => 'opgelost', 'cost' => "€\u{00A0}100,00"],
-];
-
-// $calls = []; // Haal // weg om de lege staat A03b te zien
-
-$pagination = ['from' => 1, 'to' => 8, 'total' => 279, 'hasPrevious' => false, 'hasNext' => true];
-
+// Toewijzen (AD2): de dialoog en de pechverhelpers hieronder zijn nog nepdata.
 // Nepdata: pechverhelpers die nu een oproep kunnen krijgen (PRD S1): ingeklokt, niet in pauze,
 // geen actieve oproep en ze kunnen het voertuigtype vervoeren. helperId is de kolom helpers.helper_id.
 $availableHelpers = [
@@ -75,22 +126,23 @@ $assignFormAction = 'oproepen.php';
     <main id="main" tabindex="-1" class="wrapper admin-page">
         <h1>Oproepen</h1>
 
-        <!-- Filters zijn voorlopig alleen visueel -->
         <nav class="admin-filter" aria-label="Status">
             <?php foreach ($statusFilters as $filter): ?>
-                <a href="#" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                <a href="<?php echo htmlspecialchars($filter['url'], ENT_QUOTES, 'UTF-8'); ?>" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
             <?php endforeach; ?>
         </nav>
 
         <?php if (empty($calls)): ?>
             <div class="empty-state">
                 <img class="empty-state__icon" src="../assets/icons/info-circle.svg" alt="" width="24" height="24">
-                <h2 class="empty-state__title">Geen geannuleerde oproepen</h2>
-                <p class="empty-state__text">Er zijn geen geannuleerde oproepen. Kies een andere status.</p>
+                <h2 class="empty-state__title"><?php echo htmlspecialchars($emptyTitle, ENT_QUOTES, 'UTF-8'); ?></h2>
+                <p class="empty-state__text"><?php echo htmlspecialchars($emptyText, ENT_QUOTES, 'UTF-8'); ?></p>
             </div>
-            <a href="#" class="button button--tertiary admin-page__action">Filters wissen</a>
+            <?php if ($status !== ''): ?>
+                <a href="oproepen.php" class="button button--tertiary admin-page__action">Filters wissen</a>
+            <?php endif; ?>
         <?php else: ?>
-            <p class="note note--small">Een opgeloste oproep of een oproep naar de garage kost het bedrijf €&nbsp;100. Een geannuleerde oproep kost niets.</p>
+            <p class="note note--small">Een opgeloste oproep of een oproep naar de garage kost het bedrijf <?php echo htmlspecialchars(Format::moneyWithoutCents(Price::getCallCost()), ENT_QUOTES, 'UTF-8'); ?>. Een geannuleerde oproep kost niets.</p>
 
             <div class="admin-table">
                 <table class="admin-table__table">
@@ -141,10 +193,9 @@ $assignFormAction = 'oproepen.php';
                 </table>
             </div>
 
-            <!-- Paginering is voorlopig alleen visueel -->
             <nav class="admin-pagination" aria-label="Paginering">
                 <?php if ($pagination['hasPrevious']): ?>
-                    <a href="#" class="button button--secondary">Vorige</a>
+                    <a href="<?php echo htmlspecialchars($pagination['previousUrl'], ENT_QUOTES, 'UTF-8'); ?>" class="button button--secondary">Vorige</a>
                 <?php else: ?>
                     <a class="button button--secondary" role="link" aria-disabled="true">Vorige</a>
                 <?php endif; ?>
@@ -152,7 +203,7 @@ $assignFormAction = 'oproepen.php';
                 <p class="admin-pagination__count"><?php echo htmlspecialchars($pagination['from'], ENT_QUOTES, 'UTF-8'); ?>–<?php echo htmlspecialchars($pagination['to'], ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($pagination['total'], ENT_QUOTES, 'UTF-8'); ?></p>
 
                 <?php if ($pagination['hasNext']): ?>
-                    <a href="#" class="button button--secondary">Volgende</a>
+                    <a href="<?php echo htmlspecialchars($pagination['nextUrl'], ENT_QUOTES, 'UTF-8'); ?>" class="button button--secondary">Volgende</a>
                 <?php else: ?>
                     <a class="button button--secondary" role="link" aria-disabled="true">Volgende</a>
                 <?php endif; ?>
