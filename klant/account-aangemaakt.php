@@ -13,6 +13,8 @@ $headerType = 'main';
 $invoice = false;
 if (isset($_SESSION['registration_invoice_id'])) {
     $invoice = Invoice::getWithSubscription($_SESSION['registration_invoice_id']);
+    // Eenmalige sessiesleutel: na het tonen weg (AGENTS.md, ALG3 #79)
+    unset($_SESSION['registration_invoice_id']);
 }
 if (!$invoice) {
     header('Location: aanmelden.php');
