@@ -307,6 +307,7 @@ Elk bestand heeft één eigenaar: een groep issues uit de featurelijst. Werk all
 | `Call` | Klant B (KB2 maakt een oproep) | Pechverhelper (toewijzen, aanvaarden, afsluiten), Admin |
 | `Helper` | Pechverhelper | Admin (toevoegen, deactiveren) |
 | `Admin` | Algemeen | – |
+| `Report` (de cijfers van het financieel dashboard) | Admin (AD5) | – |
 
 Afspraken:
 - Heb je een methode nodig in een klasse van iemand anders? Voeg ze onderaan de klasse toe, verander geen bestaande methode, en zeg het in je pull request. Moet een bestaande methode anders, vraag het dan aan de eigenaar.
