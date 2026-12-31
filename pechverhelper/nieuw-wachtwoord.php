@@ -1,14 +1,57 @@
 <?php
+require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Helper;
+
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
+// Alleen een aangemelde pechverhelper. Met een tijdelijk wachtwoord kan hij alleen deze pagina openen (G-05).
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Eerste aanmelding';
 $headerBackPage = 'aanmelden.php';
 
-// Nepdata: later zet de klasse dit op true als de 2 wachtwoorden niet gelijk zijn (V02b)
+// Deze pagina hoort bij de eerste aanmelding: wie al een eigen wachtwoord heeft, gaat naar de inbox
+$helper = Helper::getById($_SESSION['user_id']);
+if ($helper['must_change_password'] == 0) {
+    header('Location: inbox.php');
+    exit;
+}
+
+// V02b: de 2 wachtwoorden zijn niet gelijk
 $passwordsMismatch = false;
-// $passwordsMismatch = true; // Haal // weg om de toestand V02b te zien
+
+if (!empty($_POST)) {
+    try {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
+        }
+
+        if ($_POST['new_password'] !== $_POST['confirm_password']) {
+            $passwordsMismatch = true;
+        } else {
+            // Het tijdelijke wachtwoord van de admin mag niet het eigen wachtwoord worden
+            if (Helper::canLogin($helper['email'], $_POST['new_password'])) {
+                throw new Exception('Kies een ander wachtwoord dan het tijdelijke wachtwoord van de admin.');
+            }
+
+            $helperToUpdate = new Helper();
+            $helperToUpdate->setId($helper['helper_id']);
+            $helperToUpdate->setPassword($_POST['new_password']);
+            $helperToUpdate->updatePassword();
+
+            // Stap 2 van 2: gegevens en voertuigtypes aanvullen
+            header('Location: profiel-aanvullen.php');
+            exit;
+        }
+    } catch (PDOException $e) {
+        $error = 'Je wachtwoord kon niet worden opgeslagen. Probeer het later opnieuw.';
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -31,10 +74,17 @@ $passwordsMismatch = false;
             </div>
 
             <h1>Kies je eigen wachtwoord</h1>
-            <p>Je meldde aan met een tijdelijk wachtwoord. Dat werkt maar één keer.</p>
+            <p>Je meldde aan met een tijdelijk wachtwoord. Kies nu je eigen wachtwoord: daarna werkt het tijdelijke niet meer.</p>
 
-            <!-- Verwerkt nog niets: de klasse die het wachtwoord opslaat komt later. Het nieuwe wachtwoord mag niet het tijdelijke zijn. -->
+            <?php if (isset($error)): ?>
+                <div class="alert alert--error" role="alert">
+                    <img class="alert__icon" src="../assets/icons/alert-error.svg" alt="" width="20" height="20">
+                    <p class="alert__text"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                </div>
+            <?php endif; ?>
+
             <form class="form__fields" action="nieuw-wachtwoord.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="input">
                     <label class="input__label" for="new-password">Nieuw wachtwoord</label>
                     <div class="input__box input__box--password">

@@ -12,7 +12,6 @@ $headerType = 'login';
 //   'leeg'                V01  eerste keer op de pagina
 //   'fout'                V01c e-mail of wachtwoord klopt niet
 //   'gedeactiveerd'       V01b de admin heeft het account gedeactiveerd
-//   'firstlogin-gebruikt' V01d het tijdelijke wachtwoord is al eens gebruikt (nepdata, later in ALG3)
 $loginState = 'leeg';
 
 // De admin deactiveerde het account terwijl de pechverhelper aangemeld was (includes/check-role.php)
@@ -47,6 +46,11 @@ if (!empty($_POST)) {
                 $_SESSION['role'] = 'pechverhelper';
                 $_SESSION['user_id'] = $helper['helper_id'];
 
+                // Met een tijdelijk wachtwoord van de admin: eerst een eigen wachtwoord kiezen (G-05)
+                if ($helper['must_change_password'] == 1) {
+                    header('Location: nieuw-wachtwoord.php');
+                    exit;
+                }
                 header('Location: inbox.php');
                 exit;
             }
@@ -66,11 +70,6 @@ if ($loginState === 'fout') {
 
 if ($loginState === 'gedeactiveerd') {
     $errorMessage = 'Je account is gedeactiveerd. Neem contact op met Roadly om weer aan te melden.';
-}
-
-if ($loginState === 'firstlogin-gebruikt') {
-    $email = 'kevin.claes@roadly.be';
-    $errorMessage = 'Dit tijdelijke wachtwoord werkt niet meer. Gebruik je eigen wachtwoord of kies Wachtwoord vergeten.';
 }
 ?><!DOCTYPE html>
 <html lang="nl">
