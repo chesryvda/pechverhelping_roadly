@@ -1,9 +1,12 @@
 /* Opbouw van het dashboard: mobiel eerst. De algemene opbouw komt uit admin-page.css */
 
-/* Kerncijfers: 2 kolommen op mobiel en tablet, 4 op desktop */
+/* Kerncijfers: onder elkaar op een gsm, 2 naast elkaar vanaf tablet (ook op desktop).
+   Bedragen hebben altijd 2 cijfers na de komma: zo past ook een groot bedrag (€ 1.000.200,00) in een tegel.
+   Afwijking van Figma (daar 4 naast elkaar op desktop), bewust gekozen in #93.
+   minmax(0, 1fr): een kolom wordt nooit breder dan zijn deel. */
 .admin-dashboard__kpis {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
 }
 
@@ -96,6 +99,7 @@
 
 @media (min-width: 768px) {
     .admin-dashboard__kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-4);
     }
 
@@ -116,10 +120,6 @@
 }
 
 @media (min-width: 1024px) {
-    .admin-dashboard__kpis {
-        grid-template-columns: repeat(4, 1fr);
-    }
-
     .admin-dashboard__panels {
         grid-template-columns: repeat(2, 1fr);
         gap: var(--space-12);

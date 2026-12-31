@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Call;
+use Roadly\Models\Report;
+use Roadly\Format;
+use Roadly\Price;
 include __DIR__ . '/../includes/csrf.php';
 
 // Toewijzen (AD2): de dialoog openen (?toewijzen=id) en het formulier verwerken
@@ -12,41 +15,67 @@ $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata (AD5): de periode, de cijfers en de oproepen per status. Later vervangen door gegevens uit een klasse.
-$periodFilters = [
-    ['label' => 'Dit jaar', 'isActive' => true],
-    ['label' => 'Deze maand', 'isActive' => false],
-    ['label' => 'Alles', 'isActive' => false],
-];
+// De periode uit de link (?periode=jaar, maand of alles). Zonder of met een onbekende periode: dit jaar.
+$periods = Report::getPeriods();
+$period = 'jaar';
+if (isset($_GET['periode']) && array_key_exists($_GET['periode'], $periods)) {
+    $period = $_GET['periode'];
+}
+$periodFilters = [];
+foreach ($periods as $periodCode => $periodLabel) {
+    $periodFilters[] = ['label' => $periodLabel, 'url' => 'dashboard.php?periode=' . $periodCode, 'isActive' => $period === $periodCode];
+}
 
-$incomeFilters = [
-    ['label' => 'Alle inkomsten', 'isActive' => true],
-    ['label' => 'Abonnementen', 'isActive' => false],
-    ['label' => 'Extra oproepen', 'isActive' => false],
-];
+// De kerncijfers (PRD §4), excl. btw
+$income = Report::getIncome($period);
+$incomeTotal = $income['subscription_total'] + $income['extra_call_total'];
+$handledCalls = Report::countHandledCalls($period);
+$costTotal = $handledCalls * Price::getCallCost();
+$customerCount = Report::countCustomersWithSubscription($period);
 
-// \u{00A0} is een vaste spatie: het euroteken blijft zo altijd naast het bedrag staan
+$subscriptionsText = $income['subscription_count'] . ' abonnementen';
+if ($income['subscription_count'] == 1) {
+    $subscriptionsText = '1 abonnement';
+}
+$extraCallsText = $income['extra_call_count'] . ' extra oproepen';
+if ($income['extra_call_count'] == 1) {
+    $extraCallsText = '1 extra oproep';
+}
+
 $kpis = [
-    ['label' => 'Inkomsten', 'value' => "€\u{00A0}31.120", 'caption' => "150 abonnementen €\u{00A0}30.000 + 14 extra oproepen €\u{00A0}1.120"],
-    ['label' => 'Kosten', 'value' => "€\u{00A0}25.300", 'caption' => "253 afgehandelde oproepen (opgelost + garage) × €\u{00A0}100"],
-    ['label' => 'Winst', 'value' => "€\u{00A0}5.820", 'caption' => 'Inkomsten min kosten'],
-    ['label' => 'Per klant', 'value' => '1,7', 'caption' => 'Gemiddeld aantal oproepen: 253 afgehandeld / 150 klanten'],
+    ['label' => 'Inkomsten', 'value' => Format::money($incomeTotal), 'caption' => $subscriptionsText . ' ' . Format::money($income['subscription_total']) . ' + ' . $extraCallsText . ' ' . Format::money($income['extra_call_total'])],
+    ['label' => 'Kosten', 'value' => Format::money($costTotal), 'caption' => $handledCalls . ' afgehandelde oproepen (opgelost + garage) × ' . Format::money(Price::getCallCost())],
+    ['label' => 'Winst', 'value' => Format::money($incomeTotal - $costTotal), 'caption' => 'Inkomsten min kosten'],
+    ['label' => 'Per klant', 'value' => Report::getAverageCallsText($period), 'caption' => 'Gemiddeld aantal oproepen: ' . $handledCalls . ' afgehandeld / ' . $customerCount . ' klanten'],
 ];
 
-$totalCalls = 279;
+// Oproepen per status in de periode: elke status, ook als er 0 zijn
+$statusCounts = Report::countCallsByStatus($period);
+$callsPerStatus = [];
+$totalCalls = 0;
+foreach (Call::getStatuses() as $statusCode => $statusLabel) {
+    $count = 0;
+    if (isset($statusCounts[$statusCode])) {
+        $count = $statusCounts[$statusCode];
+    }
+    $callsPerStatus[] = ['status' => $statusLabel, 'badge' => $statusCode, 'count' => $count];
+    $totalCalls = $totalCalls + $count;
+}
 
-$callsPerStatus = [
-    ['status' => 'Wachten op hulp', 'badge' => 'wachten', 'count' => 1],
-    ['status' => 'Toegewezen', 'badge' => 'toegewezen', 'count' => 1],
-    ['status' => 'Onderweg', 'badge' => 'onderweg', 'count' => 1],
-    ['status' => 'Bezig', 'badge' => 'bezig', 'count' => 1],
-    ['status' => 'Opgelost', 'badge' => 'opgelost', 'count' => 212],
-    ['status' => 'Doorverwezen naar garage', 'badge' => 'garage', 'count' => 41],
-    ['status' => 'Geannuleerd', 'badge' => 'geannuleerd', 'count' => 22],
-];
+// Winst per klant (A-07): de 10 klanten met de laagste winst eerst, zodat de admin ziet wie verlies maakt
+$profitCustomers = [];
+foreach (Report::getProfitPerCustomer($period, 10) as $row) {
+    $profitCustomers[] = [
+        'customerId' => $row['customer_id'],
+        'name' => $row['first_name'] . ' ' . $row['last_name'],
+        'profit' => Format::money($row['profit']),
+        'details' => Format::money($row['income']) . ' inkomsten · ' . $row['handled_calls'] . ' afgehandelde oproepen',
+        'isLoss' => $row['profit'] < 0,
+    ];
+}
 
 // De langste balk is de status met de meeste oproepen, zoals in Figma
-$highestStatusCount = max(array_column($callsPerStatus, 'count'));
+$highestStatusCount = max(1, max(array_column($callsPerStatus, 'count')));
 
 // "Nu actief" (AD1): de lopende oproepen uit de database, de oudste eerst.
 // callId is de kolom calls.call_id: het formulier Toewijzen stuurt die mee.
@@ -90,16 +119,9 @@ foreach (Call::getActiveForAdmin() as $row) {
             </div>
         <?php endif; ?>
 
-        <!-- Filters zijn voorlopig alleen visueel -->
-        <nav class="admin-filter admin-filter--divided" aria-label="Periode">
+        <nav class="admin-filter" aria-label="Periode">
             <?php foreach ($periodFilters as $filter): ?>
-                <a href="#" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
-            <?php endforeach; ?>
-        </nav>
-
-        <nav class="admin-filter" aria-label="Soort inkomsten">
-            <?php foreach ($incomeFilters as $filter): ?>
-                <a href="#" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                <a href="<?php echo htmlspecialchars($filter['url'], ENT_QUOTES, 'UTF-8'); ?>" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
             <?php endforeach; ?>
         </nav>
 
@@ -155,6 +177,33 @@ foreach (Call::getActiveForAdmin() as $row) {
                                     <!-- Opent de dialoog Toewijzen voor deze oproep (AD2) -->
                                     <a class="button button--secondary" href="dashboard.php?toewijzen=<?php echo htmlspecialchars($call['callId'], ENT_QUOTES, 'UTF-8'); ?>">Toewijzen</a>
                                 <?php endif; ?>
+                            </div>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+
+            <!-- Winst per klant (A-07): staat niet in Figma, zelfde opmaak als "Nu actief" -->
+            <section class="card card--panel">
+                <h2>Winst per klant</h2>
+                <p class="card__text">De klanten met de laagste winst eerst. Met Verlies kost de klant Roadly meer dan hij oplevert.</p>
+
+                <?php if (empty($profitCustomers)): ?>
+                    <p class="note note--small">Geen klanten met inkomsten of oproepen in deze periode.</p>
+                <?php endif; ?>
+
+                <ul>
+                    <?php foreach ($profitCustomers as $customer): ?>
+                        <li class="admin-dashboard__active-call">
+                            <div class="admin-dashboard__active-text">
+                                <p class="admin-dashboard__active-title"><a class="admin-table__link" href="klant-detail.php?id=<?php echo htmlspecialchars($customer['customerId'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></a></p>
+                                <p class="note note--small"><?php echo htmlspecialchars($customer['details'], ENT_QUOTES, 'UTF-8'); ?></p>
+                            </div>
+                            <div class="admin-dashboard__active-side">
+                                <?php if ($customer['isLoss']): ?>
+                                    <span class="badge badge--te-laat">Verlies</span>
+                                <?php endif; ?>
+                                <span class="admin-dashboard__status-count"><?php echo htmlspecialchars($customer['profit'], ENT_QUOTES, 'UTF-8'); ?></span>
                             </div>
                         </li>
                     <?php endforeach; ?>

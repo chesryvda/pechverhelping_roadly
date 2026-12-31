@@ -127,7 +127,7 @@ $pagination = [
                 <a href="oproepen.php" class="button button--tertiary admin-page__action">Filters wissen</a>
             <?php endif; ?>
         <?php else: ?>
-            <p class="note note--small">Een opgeloste oproep of een oproep naar de garage kost het bedrijf <?php echo htmlspecialchars(Format::moneyWithoutCents(Price::getCallCost()), ENT_QUOTES, 'UTF-8'); ?>. Een geannuleerde oproep kost niets.</p>
+            <p class="note note--small">Een opgeloste oproep of een oproep naar de garage kost het bedrijf <?php echo htmlspecialchars(Format::money(Price::getCallCost()), ENT_QUOTES, 'UTF-8'); ?>. Een geannuleerde oproep kost niets.</p>
 
             <div class="admin-table">
                 <table class="admin-table__table">
