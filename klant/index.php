@@ -77,10 +77,10 @@ $extraCallPrice = Price::withVat(Price::getExtraCallPrice());
                 </div>
                 <div class="summary__row">
                     <dt class="summary__label">Verlenging</dt>
-                    <dd class="summary__value">automatisch</dd>
+                    <dd class="summary__value">zelf, met een melding vooraf</dd>
                 </div>
             </dl>
-            <p class="note">De verlenging kun je altijd uitzetten. Ongebruikte oproepen vervallen na een jaar.</p>
+            <p class="note">Je krijgt een melding 1 maand, 2 weken en 1 week voor het einde, en verlengt met één knop. Ongebruikte oproepen vervallen na een jaar.</p>
         </section>
 
         <p class="note klant-home__note">In gevaar op de weg? Bel eerst 112.</p>
