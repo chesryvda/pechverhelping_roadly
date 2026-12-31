@@ -1,36 +1,101 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
+use Roadly\Models\Vehicle;
+use Roadly\Models\Invoice;
+use Roadly\Models\Call;
+use Roadly\Format;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Nepdata: later vervangen door gegevens uit een klasse. De HTML hieronder blijft dan gelijk.
+// Zoeken op naam of nummerplaat (?search=…) en filter op betaling (?status=paid, open of overdue)
+$search = '';
+if (isset($_GET['search'])) {
+    $search = trim($_GET['search']);
+}
+$statusDisplay = Invoice::getStatusDisplay();
+$status = '';
+if (isset($_GET['status']) && array_key_exists($_GET['status'], $statusDisplay)) {
+    $status = $_GET['status'];
+}
+
+// 1 rij = 1 auto met zijn laatste abonnement. Een klant met 2 auto's staat er dus 2 keer in.
+// De betaalstatus is de slechtste factuur van die auto (abonnement en extra oproepen).
+$allRows = [];
+$customerIds = [];
+foreach (Vehicle::getAllForAdmin($search) as $vehicle) {
+    $subscription = Vehicle::getLastSubscription($vehicle['vehicle_id']);
+    $periodEnd = '–';
+    $calls = '–';
+    if ($subscription) {
+        $periodEnd = Format::date($subscription['end_date']);
+        $calls = Call::getUsageText($subscription['subscription_id']);
+    }
+    $paymentStatus = Invoice::getWorstStatus(Invoice::getByVehicleId($vehicle['vehicle_id']));
+
+    $allRows[] = [
+        'customerId' => $vehicle['customer_id'],
+        'name' => $vehicle['first_name'] . ' ' . $vehicle['last_name'],
+        'licensePlate' => $vehicle['license_plate'],
+        'email' => $vehicle['email'],
+        'periodEnd' => $periodEnd,
+        'calls' => $calls,
+        'paymentStatus' => $paymentStatus,
+        'payment' => $statusDisplay[$paymentStatus]['label'],
+        'badge' => $statusDisplay[$paymentStatus]['badge'],
+    ];
+    $customerIds[$vehicle['customer_id']] = true;
+}
+$totalCustomers = count($customerIds);
+$totalSubscriptions = count($allRows);
+// "1 klant", maar "2 klanten"
+$customersText = $totalCustomers . ' klanten';
+if ($totalCustomers === 1) {
+    $customersText = '1 klant';
+}
+$subscriptionsText = $totalSubscriptions . ' abonnementen';
+if ($totalSubscriptions === 1) {
+    $subscriptionsText = '1 abonnement';
+}
+
+// De filter op betaling: de status wordt per auto berekend, dus filteren gebeurt hier en niet in de query
+$filteredRows = [];
+foreach ($allRows as $row) {
+    if ($status === '' || $row['paymentStatus'] === $status) {
+        $filteredRows[] = $row;
+    }
+}
+
+// De links van de filters houden de zoekterm vast
+$searchUrl = 'klanten.php?search=' . urlencode($search);
 $paymentFilters = [
-    ['label' => 'Alle', 'isActive' => true],
-    ['label' => 'Betaald', 'isActive' => false],
-    ['label' => 'Openstaand', 'isActive' => false],
-    ['label' => 'Te laat', 'isActive' => false],
+    ['label' => 'Alle', 'url' => $searchUrl, 'isActive' => $status === ''],
 ];
+foreach ($statusDisplay as $statusCode => $display) {
+    $paymentFilters[] = ['label' => $display['label'], 'url' => $searchUrl . '&status=' . $statusCode, 'isActive' => $status === $statusCode];
+}
 
-$totalCustomers = 150;
-$totalSubscriptions = 182;
+// Paginering: evenveel per pagina als bij de oproepen. De links houden de zoekterm en de filter vast.
+$pageSize = Call::getAdminPageSize();
+$lastPage = max(1, (int)ceil(count($filteredRows) / $pageSize));
+$page = 1;
+if (isset($_GET['pagina']) && ctype_digit($_GET['pagina']) && $_GET['pagina'] > 0) {
+    $page = min((int)$_GET['pagina'], $lastPage);
+}
+$customers = array_slice($filteredRows, ($page - 1) * $pageSize, $pageSize);
 
-// 1 rij = 1 abonnement (1 voertuig). Een klant met 2 voertuigen staat er dus 2 keer in.
-// De betaalstatus is die van de facturen van dat abonnement.
-$customers = [
-    ['name' => 'Sofie Peeters', 'licensePlate' => '1-ABC-234', 'email' => 'sofie.peeters@telenet.be', 'periodEnd' => '13/03/2027', 'calls' => '2 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
-    ['name' => 'Sofie Peeters', 'licensePlate' => '2-SPX-118', 'email' => 'sofie.peeters@telenet.be', 'periodEnd' => '25/11/2027', 'calls' => '0 van 3', 'payment' => 'Openstaand', 'badge' => 'openstaand'],
-    ['name' => 'Jonas Maes', 'licensePlate' => '2-KLM-778', 'email' => 'jonas.maes@gmail.com', 'periodEnd' => '04/09/2027', 'calls' => '1 van 3', 'payment' => 'Openstaand', 'badge' => 'openstaand'],
-    ['name' => 'Lotte De Smet', 'licensePlate' => '1-TRV-402', 'email' => 'lotte.desmet@outlook.be', 'periodEnd' => '21/01/2027', 'calls' => '3 + 1 extra', 'payment' => 'Betaald', 'badge' => 'betaald'],
-    ['name' => 'Ahmed El Idrissi', 'licensePlate' => '1-HXP-915', 'email' => 'ahmed.elidrissi@proximus.be', 'periodEnd' => '30/06/2027', 'calls' => '1 van 3', 'payment' => 'Te laat', 'badge' => 'te-laat'],
-    ['name' => 'Emma Janssens', 'licensePlate' => '2-BCD-311', 'email' => 'emma.janssens@telenet.be', 'periodEnd' => '11/02/2027', 'calls' => '0 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
-    ['name' => 'Thomas Wouters', 'licensePlate' => '1-ZRA-560', 'email' => 'thomas.wouters@telenet.be', 'periodEnd' => '07/08/2027', 'calls' => '1 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
-    ['name' => 'Thomas Wouters', 'licensePlate' => '1-WTR-993', 'email' => 'thomas.wouters@telenet.be', 'periodEnd' => '02/05/2027', 'calls' => '1 van 3', 'payment' => 'Betaald', 'badge' => 'betaald'],
+$pageUrl = $searchUrl . '&status=' . $status . '&pagina=';
+$pagination = [
+    'from' => ($page - 1) * $pageSize + 1,
+    'to' => ($page - 1) * $pageSize + count($customers),
+    'total' => count($filteredRows),
+    'hasPrevious' => $page > 1,
+    'hasNext' => $page < $lastPage,
+    'previousUrl' => $pageUrl . ($page - 1),
+    'nextUrl' => $pageUrl . ($page + 1),
 ];
-
-$pagination = ['from' => 1, 'to' => 8, 'total' => $totalSubscriptions, 'hasPrevious' => false, 'hasNext' => true];
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -45,25 +110,37 @@ $pagination = ['from' => 1, 'to' => 8, 'total' => $totalSubscriptions, 'hasPrevi
     <main id="main" tabindex="-1" class="wrapper admin-page">
         <h1>Klanten</h1>
 
-        <!-- Zoeken werkt nog niet: later filtert een klasse de klanten op naam of nummerplaat. Enter verstuurt het formulier. -->
+        <!-- Enter verstuurt het formulier. De gekozen filter op betaling blijft behouden. -->
         <form action="klanten.php" method="get" role="search">
+            <?php if ($status !== ''): ?>
+                <input type="hidden" name="status" value="<?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>">
+            <?php endif; ?>
             <div class="input">
                 <label class="input__label" for="search">Zoeken</label>
                 <div class="input__box">
-                    <input class="input__control" id="search" name="search" type="search" placeholder="Naam of nummerplaat" autocomplete="off">
+                    <input class="input__control" id="search" name="search" type="search" placeholder="Naam of nummerplaat" autocomplete="off" value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
                 </div>
             </div>
         </form>
 
-        <!-- Filters zijn voorlopig alleen visueel -->
         <nav class="admin-filter" aria-label="Betaling">
             <?php foreach ($paymentFilters as $filter): ?>
-                <a href="#" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                <a href="<?php echo htmlspecialchars($filter['url'], ENT_QUOTES, 'UTF-8'); ?>" class="admin-filter__item<?php if ($filter['isActive']) echo ' admin-filter__item--active'; ?>"<?php if ($filter['isActive']) echo ' aria-current="true"'; ?>><?php echo htmlspecialchars($filter['label'], ENT_QUOTES, 'UTF-8'); ?></a>
             <?php endforeach; ?>
         </nav>
 
-        <p class="note note--small"><?php echo htmlspecialchars($totalCustomers, ENT_QUOTES, 'UTF-8'); ?> klanten · <?php echo htmlspecialchars($totalSubscriptions, ENT_QUOTES, 'UTF-8'); ?> abonnementen</p>
+        <p class="note note--small"><?php echo htmlspecialchars($customersText, ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($subscriptionsText, ENT_QUOTES, 'UTF-8'); ?></p>
 
+        <?php if (empty($customers)): ?>
+            <div class="empty-state">
+                <img class="empty-state__icon" src="../assets/icons/info-circle.svg" alt="" width="24" height="24">
+                <h2 class="empty-state__title">Geen klanten gevonden</h2>
+                <p class="empty-state__text">Er zijn geen klanten die bij je zoekterm of filter passen.</p>
+            </div>
+            <?php if ($search !== '' || $status !== ''): ?>
+                <a href="klanten.php" class="button button--tertiary admin-page__action">Filters wissen</a>
+            <?php endif; ?>
+        <?php else: ?>
         <div class="admin-table">
             <table class="admin-table__table">
                 <thead class="admin-table__head">
@@ -78,10 +155,11 @@ $pagination = ['from' => 1, 'to' => 8, 'total' => $totalSubscriptions, 'hasPrevi
                 </thead>
                 <tbody class="admin-table__body">
                     <?php foreach ($customers as $customer): ?>
-                        <!-- De naam is de link; met CSS wordt de hele rij klikbaar. Later: klant-detail.php?id=... -->
+                        <!-- De naam is de link; met CSS wordt de hele rij klikbaar -->
+                        <?php $detailUrl = 'klant-detail.php?id=' . $customer['customerId']; ?>
                         <tr class="admin-table__row admin-table__row--link">
-                            <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="klant-detail.php" class="admin-table__link"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></a></th>
-                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="klant-detail.php" class="admin-table__link"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
+                            <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="<?php echo htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8'); ?>" class="admin-table__link"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></a></th>
+                            <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="<?php echo htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8'); ?>" class="admin-table__link"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
                             <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Nummerplaat"><?php echo htmlspecialchars($customer['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell admin-table__cell--hide-tablet admin-table__cell--break" data-label="E-mail"><?php echo htmlspecialchars($customer['email'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell" data-label="Periode tot"><?php echo htmlspecialchars($customer['periodEnd'], ENT_QUOTES, 'UTF-8'); ?></td>
@@ -93,10 +171,9 @@ $pagination = ['from' => 1, 'to' => 8, 'total' => $totalSubscriptions, 'hasPrevi
             </table>
         </div>
 
-        <!-- Paginering is voorlopig alleen visueel -->
         <nav class="admin-pagination" aria-label="Paginering">
             <?php if ($pagination['hasPrevious']): ?>
-                <a href="#" class="button button--secondary">Vorige</a>
+                <a href="<?php echo htmlspecialchars($pagination['previousUrl'], ENT_QUOTES, 'UTF-8'); ?>" class="button button--secondary">Vorige</a>
             <?php else: ?>
                 <a class="button button--secondary" role="link" aria-disabled="true">Vorige</a>
             <?php endif; ?>
@@ -104,11 +181,12 @@ $pagination = ['from' => 1, 'to' => 8, 'total' => $totalSubscriptions, 'hasPrevi
             <p class="admin-pagination__count"><?php echo htmlspecialchars($pagination['from'], ENT_QUOTES, 'UTF-8'); ?>–<?php echo htmlspecialchars($pagination['to'], ENT_QUOTES, 'UTF-8'); ?> van <?php echo htmlspecialchars($pagination['total'], ENT_QUOTES, 'UTF-8'); ?></p>
 
             <?php if ($pagination['hasNext']): ?>
-                <a href="#" class="button button--secondary">Volgende</a>
+                <a href="<?php echo htmlspecialchars($pagination['nextUrl'], ENT_QUOTES, 'UTF-8'); ?>" class="button button--secondary">Volgende</a>
             <?php else: ?>
                 <a class="button button--secondary" role="link" aria-disabled="true">Volgende</a>
             <?php endif; ?>
         </nav>
+        <?php endif; ?>
     </main>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
