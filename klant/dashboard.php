@@ -97,6 +97,13 @@ try {
             $cancelledCallsLeft = max(0, $callsIncluded - Call::countUsedBySubscriptionId($cancelledCall['subscription_id']));
         }
     }
+
+    // Net afgesloten (K09): js/oproep-volgen.js laadt het dashboard opnieuw met ?afgesloten=<call_id>.
+    // De oproep uit de URL zoeken we alleen bij deze klant.
+    $justClosedCall = false;
+    if (isset($_GET['afgesloten'])) {
+        $justClosedCall = Call::getByIdForCustomer($_GET['afgesloten'], $customerId);
+    }
 } catch (PDOException $e) {
     // Databasefout: toon de technische melding niet aan de klant
     error_log('dashboard.php: ' . $e->getMessage());
@@ -112,7 +119,9 @@ try {
 //   'bezig'            de pechverhelper is bij de klant (±100 m) en werkt aan de auto
 //   'twee-voertuigen'  PRD K3.5: per nummerplaat een eigen blok, niet voor elk voertuig loopt een oproep
 //   'twee-oproepen'    voor elk voertuig loopt een oproep
-// De andere toestanden hieronder zijn nog niet actief: hun blok staat klaar voor het issue dat ze invult.
+// Daarna kan de pagina hieronder nog kiezen voor:
+//   'abonnement-gestopt' K04d geen lopend abonnement en geen lopende oproep
+//   'opgelost', 'garage' K09  de oproep is net afgesloten (alleen met 1 voertuig)
 $firstCallStatus = null;
 if (count($activeCalls) > 0) {
     $firstCallStatus = $activeCalls[0]['status'];
@@ -179,7 +188,10 @@ if ($activeCall) {
     $callPhase = Call::getPhase($activeCall['status']);
 }
 
-// Nog niet actief: de afgesloten oproep tonen meteen na het afsluiten (K09, issue voor afsluiten)
+// Net afgesloten (K09): met 1 voertuig en zonder lopende oproep toont het dashboard één keer hoe de oproep afliep
+if (!$hasTwoVehicles && !$activeCall && $justClosedCall && in_array($justClosedCall['status'], ['opgelost', 'garage'])) {
+    $dashboardState = $justClosedCall['status'];
+}
 if (in_array($dashboardState, ['opgelost', 'garage'])) {
     $callPhase = 'afgesloten';
 }
@@ -247,10 +259,10 @@ if ($cancelError !== '') {
     $noticePosition = 'after-counters';
 }
 
-// Nog niet actief (K09, issue voor afsluiten): titel, uitleg en tellers verschillen tussen opgelost en garage
+// Net afgesloten (K09): titel, uitleg en tellers verschillen tussen opgelost en garage
 $closedCall = null;
 if (in_array($dashboardState, ['opgelost', 'garage'])) {
-    $closedCall = Call::getClosedCallSummary($lastClosedCall, $callsCounter);
+    $closedCall = Call::getClosedCallSummary($justClosedCall, $callsCounter);
     $counters = $closedCall['counters'];
 }
 
