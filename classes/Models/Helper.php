@@ -547,4 +547,28 @@ class Helper
         }
         return ['lat' => '', 'lng' => ''];
     }
+
+    // ---- Toegevoegd door Admin (#96): de status van een pechverhelper live op admin/pechverhelpers.php ----
+
+    // Label en badge van de status in de lijst van de admin. $row is een rij uit getAllForAdmin().
+    // Een gedeactiveerd account toont "Gedeactiveerd" in plaats van beschikbaar, pauze, op oproep of offline.
+    public static function getAdminStatus($row)
+    {
+        if ($row['is_active'] != 1) {
+            return ['label' => Helper::getAccountLabel($row['is_active']), 'badge' => Helper::getAccountBadge($row['is_active'])];
+        }
+        $availability = Helper::getAvailability($row['shift_status'], $row['active_calls']);
+        return ['label' => Helper::getAvailabilityLabel($availability), 'badge' => $availability];
+    }
+
+    // De status van alle pechverhelpers, voor admin/nu-actief.php (AJAX)
+    public static function getStatusListForAdmin()
+    {
+        $list = [];
+        foreach (Helper::getAllForAdmin() as $row) {
+            $status = Helper::getAdminStatus($row);
+            $list[] = ['helperId' => $row['helper_id'], 'status' => $status['label'], 'badge' => $status['badge']];
+        }
+        return $list;
+    }
 }
