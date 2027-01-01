@@ -26,7 +26,7 @@ We schrijven OOP zoals we het in de les gezien hebben: eenvoudig, en in elke kla
 ### Waar staat wat?
 - `classes/` is de namespace `Roadly` (zie "Namespaces en Composer").
 - `classes/Db.php`: de databaseverbinding `Roadly\Db` (`Db::getConnection()`). Die blijft zoals ze is.
-- `classes/Format.php` en `classes/Price.php`: elke datum en elk bedrag op het scherm via `Format` (`Format::date()`, `Format::dateTime()`, `Format::money()`), elke vaste prijs via `Price` (`Price::withVat(Price::getSubscriptionPrice())`). Typ nooit zelf een prijs of een datumformaat in een pagina.
+- `classes/Format.php` en `classes/Price.php`: elke datum en elk bedrag op het scherm via `Format` (`Format::date()`, `Format::dateTime()`, `Format::money()`, en `Format::elapsed()` voor "45 min" of "9 u" in een teller), elke vaste prijs via `Price` (`Price::withVat(Price::getSubscriptionPrice())`). Typ nooit zelf een prijs of een datumformaat in een pagina.
 - `classes/Models/`: één klasse per ding uit de database, met namespace `Roadly\Models`: `Customer.php`, `Vehicle.php`, `Helper.php`, `Call.php`… Alleen hier staan queries.
 - `includes/`: stukken HTML die op meerdere pagina's terugkomen (header, footer, navigatie). Dat zijn gewone includes zonder klasse. Een pagina zet een paar variabelen (`$role`, `$headerType`…) en de include toont met `if` de juiste versie.
 - De pagina (bv. `klant/voertuig-wijzigen.php`): bovenaan de PHP die de klasse gebruikt, daaronder de HTML.
@@ -240,7 +240,7 @@ Een nieuwe sleutel nodig? Volg een van deze twee vormen en zet hem in deze tabel
 - Zet bovenaan `date_default_timezone_set('Europe/Brussels');`.
 
 ### Gegevens, geen zinnen
-| In de nepdata | In de database |
+| Als tekst | In de database |
 |---------------|----------------|
 | `'14/03/2026 tot 13/03/2027'` | `start_date` en `end_date` als `DATE` |
 | `"€\u{00A0}242,00"` | `price_cents` als `INT` (24200) of `DECIMAL(10,2)`, nooit `FLOAT` |
@@ -254,14 +254,14 @@ Datums (dd/mm/jjjj) en bedragen (€ met vaste spatie) maak je op met `Format`, 
 - Een status in de database is een korte, vaste code, gelijk aan de badge-klasse: `onderweg`, `opgelost`, `garage`, `geannuleerd`…
 - Het Nederlandse label ("Doorverwezen naar garage") staat op één plek in een klasse: `Call::getStatusLabel()`.
 
-## Van nepdata naar database
-Veel pagina's gebruiken nog nepdata: PHP-arrays en een toestandsvariabele bovenaan de pagina (bv. `$dashboardState`). Zoek in het project op `Nepdata` om alle plaatsen te vinden waar een klasse de gegevens moet leveren. Werk zo, één pagina per keer, en volg daarbij "OOP zoals in de les":
+## Gegevens uit de database op een pagina
+Alle pagina's gebruiken echte gegevens uit de database (sinds ALG6, #64). Bouw je een nieuwe pagina of een extra (EX1–EX3), werk dan zo, één pagina per keer, en volg daarbij "OOP zoals in de les":
 
 1. Kijk in `database/schema.sql` welke tabellen en kolommen je nodig hebt, en in `database/seed.sql` welke testgegevens er zijn.
 2. Zoek de klasse in `classes/Models/` die bij de gegevens hoort (`Customer`, `Vehicle`, `Helper`, `Call`…). Bestaat ze nog niet, maak ze dan.
 3. Schrijf in die klasse een `static` methode die de gegevens ophaalt: `getById($id)` voor één rij, `getAll()` of `getByCustomerId($customerId)` voor een lijst. Bestaat er al een methode die doet wat je nodig hebt, gebruik die dan.
-4. Vervang op de pagina de nepdata door een `use` van de klasse (en `bootstrap.php` bovenaan) en een aanroep van de methode. Geen rij gevonden (`false`)? Toon dan de foutpagina van de rol (`fout.php`).
-5. Pas in de HTML de sleutels één keer aan naar de kolomnamen: `$customer['firstName']` wordt `$customer['first_name']`.
+4. Haal de gegevens op de pagina op met een `use` van de klasse (en `bootstrap.php` bovenaan) en een aanroep van de methode. Geen rij gevonden (`false`)? Toon dan de foutpagina van de rol (`fout.php`). Bij een databasefout stuur je naar `fout.php?fout=500`.
+5. Gebruik in de HTML de kolomnamen als sleutel: `$customer['first_name']`, niet `$customer['firstName']`.
 6. Labels en opmaak komen uit de klasse, niet uit de pagina: `Call::getStatusLabel($call['status'])`, `Helper::getVehicleTypeLabels()`. Een datum uit de database (`1999-07-13`) toon je als `13/07/1999`.
 7. Een formulier verwerk je zoals in "De pagina": de setters controleren de invoer, `save()` of `update()` slaat op.
 8. Test met de gegevens uit `seed.sql`, ook de fouten (lege velden, gegevens van een andere klant). Controleer in phpMyAdmin wat er in de database staat.
@@ -272,7 +272,7 @@ Daarbij geldt altijd:
 - Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
 - De id van de aangemelde persoon komt uit de sessie (`$customerId = $_SESSION['user_id'];`), nooit een vaste id (zie "Aanmelden en de sessie").
 
-Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pechverhelper/profiel.php` (Helper) en `klant/voertuig-wijzigen.php` (Vehicle).
+Voorbeelden: `klant/profiel.php` (Customer), `pechverhelper/profiel.php` (Helper) en `klant/voertuig-wijzigen.php` (Vehicle).
 
 ## Beveiliging
 - Hou geheimen en gevoelige gegevens buiten commits, zoals wachtwoorden, API-sleutels, privésleutels en databasegegevens.
