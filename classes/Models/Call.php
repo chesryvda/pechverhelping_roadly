@@ -921,4 +921,30 @@ class Call
             'Bouwjaar' => $call['build_year'],
         ];
     }
+
+    // De lijst "Nu actief" voor de admin (AD1, live sinds #96): de lopende oproepen, de oudste eerst.
+    // admin/dashboard.php en admin/nu-actief.php (AJAX) gebruiken dezelfde lijst.
+    // callId is calls.call_id: het formulier Toewijzen stuurt die mee. canAssign: wacht nog en niemand kreeg ze.
+    public static function getActiveListForAdmin()
+    {
+        $list = [];
+        foreach (Call::getActiveForAdmin() as $row) {
+            $helperName = 'nog niemand';
+            if ($row['helper_first_name'] !== null) {
+                $helperName = $row['helper_first_name'] . ' ' . $row['helper_last_name'];
+            }
+
+            $list[] = [
+                'callId' => $row['call_id'],
+                'customer' => $row['customer_first_name'] . ' ' . $row['customer_last_name'],
+                'licensePlate' => $row['license_plate'],
+                'location' => $row['postal_code'] . ' ' . $row['city'],
+                'helper' => $helperName,
+                'status' => Call::getStatusLabel($row['status']),
+                'badge' => $row['status'],
+                'canAssign' => $row['status'] === 'wachten' && $row['helper_first_name'] === null,
+            ];
+        }
+        return $list;
+    }
 }
