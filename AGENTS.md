@@ -115,6 +115,7 @@ class Vehicle
 
 ### De pagina
 - Bovenaan laadt de pagina `bootstrap.php` in (autoloader, sessie, Belgische tijd). Daarna zegt ze met `use` welke klassen ze gebruikt. Een `require_once` van een klasse is niet nodig.
+- Een afgeschermde pagina zet meteen daarna `$role` en laadt `includes/check-role.php` in (zie "Aanmelden en de sessie"). Een formulier laadt ook `includes/csrf.php` in (zie "CSRF").
 - Een formulier verwerk je in `if (!empty($_POST)) { … }`, met daarin een `try`:
   - maak het object met `new`, roep de setters aan en daarna `save()` of `update()`
   - na het opslaan stuur je door met `header('Location: …');` en `exit;`
@@ -125,16 +126,19 @@ class Vehicle
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Vehicle;
+
+$role = 'klant';
+include __DIR__ . '/../includes/check-role.php';
 include __DIR__ . '/../includes/csrf.php';
+
+$customerId = $_SESSION['user_id'];
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $vehicle = new Vehicle();
-        $vehicle->setCustomerId($customerId); // tijdelijk, in ALG6 uit $_SESSION['user_id']
+        $vehicle->setCustomerId($customerId);
         $vehicle->setLicensePlate($_POST['license_plate']);
         $vehicle->setBuildYear($_POST['build_year']);
         $vehicle->save();
@@ -169,7 +173,7 @@ $vehicles = Vehicle::getByCustomerId($customerId);
 `includes/csrf.php` maakt één keer per sessie een geheim token in `$_SESSION['csrf_token']`. Daarvoor moet de sessie gestart zijn (`session_start()` in `bootstrap.php`). Zet bovenaan dat bestand een kort commentaar dat uitlegt wat het doet. Elk formulier met `method="post"`:
 1. laadt `includes/csrf.php` in
 2. heeft een verborgen veld `csrf_token`
-3. controleert vóór het opslaan met `hash_equals()` of het token klopt, zoals in het voorbeeld hierboven
+3. laadt als eerste regel in de `try` `includes/check-csrf.php` in, zoals in het voorbeeld hierboven. Dat controleert het token met `hash_equals()` en gooit anders een `Exception` met de melding voor de gebruiker
 
 ### Aanmelden en de sessie
 Na het aanmelden staan er twee sleutels in de sessie:
@@ -180,7 +184,7 @@ Zo werkt het:
 - Aanmelden: de aanmeldpagina roept `Customer::canLogin($email, $password)` aan (of die van `Helper` of `Admin`), zoals in de les. Klopt het, dan haalt ze de rij op met `getByEmail()`, roept ze `session_regenerate_id(true)` aan, zet ze de twee sleutels en stuurt ze door. Bij een fout toont ze alleen "E-mail of wachtwoord klopt niet", nooit wat er precies fout is.
 - Afmelden: altijd met `includes/logout-form.php`, een POST-formulier met een CSRF-token naar `afmelden.php`. Nooit met een link. Een andere stijl voor de knop? Zet vóór de include `$logoutButtonClass = 'button button--tertiary';`.
 - Gegevens van de aangemelde persoon (naam, e-mail…) zet je nooit in de sessie. Haal ze op met `getById($_SESSION['user_id'])`: zo zijn ze altijd juist.
-- Controle van de rol: zet bovenaan elke afgeschermde pagina, na `bootstrap.php` en `$role`, `include __DIR__ . '/../includes/check-role.php';`. Wie niet aangemeld is of een andere rol heeft, gaat naar de aanmeldpagina van die rol. Een pechverhelper of admin met een tijdelijk wachtwoord kan alleen `nieuw-wachtwoord.php` openen, en een gedeactiveerde pechverhelper wordt afgemeld. In ALG6 (#64) komt de include op elke pagina.
+- Controle van de rol: zet bovenaan elke afgeschermde pagina, na `bootstrap.php` en `$role`, `include __DIR__ . '/../includes/check-role.php';`. Wie niet aangemeld is of een andere rol heeft, gaat naar de aanmeldpagina van die rol. Een pechverhelper of admin met een tijdelijk wachtwoord kan alleen `nieuw-wachtwoord.php` openen, en een gedeactiveerde pechverhelper wordt afgemeld. Zet de include vóór de pagina iets verwerkt. Een pagina die antwoordt op `fetch()` zet vooraf `$isAjaxPage = true;`: die krijgt dan foutcode 401 in plaats van een doorverwijzing.
 
 Naast `role`, `user_id` en `csrf_token` mag de sessie alleen dit bewaren (afgesproken met Arno in #68):
 - Een formulier in stappen: de gegevens wachten in de sessie tot de laatste stap, onder één sleutel per ding, bv. `$_SESSION['registration_customer']` (een object `Customer`). Een wachtwoord staat er alleen als hash in (de setter maakt die). Na het opslaan in de database haal je de sleutel weg met `unset()`.
@@ -195,7 +199,7 @@ Naast `role`, `user_id` en `csrf_token` mag de sessie alleen dit bewaren (afgesp
 | `invoice_paid` | eenmalige melding | `admin/klant-detail.php` |
 
 Een nieuwe sleutel nodig? Volg een van deze twee vormen en zet hem in deze tabel.
-- Je eigen pagina's houden voorlopig hun tijdelijke id (`$customerId = 1;`). In ALG6 (#64) wordt die op elke pagina `$_SESSION['user_id']`, samen met de controle van de rol (ALG3). Lees de sessie dus nog niet zelf uit.
+- De id van de aangemelde persoon is `$_SESSION['user_id']`: `$customerId = $_SESSION['user_id'];` na de controle van de rol. Een id uit de URL of een formulier (bv. van een auto) zoek je altijd op bij die persoon, bv. `Vehicle::getForCustomer($vehicleId, $customerId)`, zodat niemand bij de gegevens van een ander kan.
 
 ### Namespaces en Composer
 - Elke klasse heeft bovenaan een namespace: `namespace Roadly;` in `classes/`, `namespace Roadly\Models;` in `classes/Models/`. De namespace volgt de map: `Roadly\Models\Vehicle` staat in `classes/Models/Vehicle.php`.
@@ -266,7 +270,7 @@ Daarbij geldt altijd:
 - Queries staan in een klasse, nooit in een bestand dat HTML toont.
 - Paginatoestanden zoals `$dashboardState` zijn geen kolommen. Een methode van de klasse berekent ze uit de echte gegevens.
 - Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
-- Tot ALG6 (#64) staat bovenaan de pagina tijdelijk een vaste id uit `seed.sql`, bv. `$customerId = 1;` met het commentaar `// Tijdelijk: later uit de sessie na het aanmelden`. In ALG6 wordt die `$_SESSION['user_id']` (zie "Aanmelden en de sessie").
+- De id van de aangemelde persoon komt uit de sessie (`$customerId = $_SESSION['user_id'];`), nooit een vaste id (zie "Aanmelden en de sessie").
 
 Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pechverhelper/profiel.php` (Helper) en `klant/voertuig-wijzigen.php` (Vehicle).
 
@@ -279,7 +283,7 @@ Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pe
 - Bescherm tegen XSS door elke waarde die je toont door `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` te halen, bij elke `echo`. Dat geldt ook voor foutmeldingen, waarden uit de database en waarden uit een klasse.
 - Maak wachtwoordhashes met `password_hash()` en controleer ze met `password_verify()`. Wachtwoorden in platte tekst, MD5 en SHA1 zijn niet toegestaan.
 - Controleer elk formulier ook op de server. `required` in de HTML is niet genoeg.
-- Elke pagina controleert op de server of de aangemelde persoon de juiste rol heeft (klant, pechverhelper of admin). Zo niet, dan stuurt ze hem weg. Die controle komt in ALG3, en in ALG6 (#64) op elke pagina.
+- Elke pagina controleert op de server of de aangemelde persoon de juiste rol heeft (klant, pechverhelper of admin). Zo niet, dan stuurt `includes/check-role.php` hem weg (zie "Aanmelden en de sessie").
 
 ## Red flags
 Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveiliging". Schrijf zelf nooit code met een red flag. Zie je er een in bestaande code, waarschuw dan de student, leg uit waarom het een probleem is en stel een oplossing voor. Pas code buiten het issue niet aan zonder toestemming.
