@@ -3,14 +3,13 @@ require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Call;
 use Roadly\Format;
 use Roadly\Price;
-include __DIR__ . '/../includes/csrf.php';
-
-// Toewijzen (AD2): de dialoog openen (?toewijzen=id) en het formulier verwerken
-$assignPage = 'oproepen.php';
-include __DIR__ . '/../includes/admin-assign.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
+// Alleen een aangemelde admin, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
@@ -31,6 +30,11 @@ $lastPage = max(1, (int)ceil($totalCalls / $pageSize));
 if ($page > $lastPage) {
     $page = $lastPage;
 }
+
+// Toewijzen (AD2): de dialoog openen (&toewijzen=id) en het formulier verwerken.
+// Het adres houdt de filter en de pagina vast: na Annuleren of Toewijzen sta je weer op dezelfde lijst.
+$assignPage = 'oproepen.php?status=' . $status . '&pagina=' . $page;
+include __DIR__ . '/../includes/admin-assign.php';
 
 // De filters bovenaan: "Alle" en één per status. De link houdt de filter vast, de paginering begint opnieuw.
 $statusFilters = [
@@ -163,7 +167,7 @@ $pagination = [
                                 <?php if ($canAssign): ?>
                                     <td class="admin-table__cell admin-table__cell--action">
                                         <!-- Opent de dialoog Toewijzen voor deze oproep (AD2) -->
-                                        <a class="button button--secondary" href="oproepen.php?toewijzen=<?php echo htmlspecialchars($call['callId'], ENT_QUOTES, 'UTF-8'); ?>">Toewijzen</a>
+                                        <a class="button button--secondary" href="<?php echo htmlspecialchars($assignPage . '&toewijzen=' . $call['callId'], ENT_QUOTES, 'UTF-8'); ?>">Toewijzen</a>
                                     </td>
                                 <?php else: ?>
                                     <!-- Lege cel: verborgen op mobiel, zodat de kaart geen lege regel krijgt -->

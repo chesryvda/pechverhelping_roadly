@@ -89,6 +89,16 @@
     line-height: var(--lh-label);
 }
 
+/* Een klikbare rij (Winst per klant): de onzichtbare laag van .admin-table__link blijft binnen deze rij.
+   Zonder position: relative ligt ze over de hele pagina, ook over de filter en het menu. */
+.admin-dashboard__active-call--link {
+    position: relative;
+}
+
+.admin-dashboard__active-call--link:hover .admin-table__link {
+    text-decoration: underline;
+}
+
 /* Label en knop Toewijzen */
 .admin-dashboard__active-side {
     display: flex;

@@ -5,17 +5,20 @@ use Roadly\Models\Subscription;
 use Roadly\Models\Vehicle;
 use Roadly\Format;
 use Roadly\Price;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Voertuig toevoegen';
 $headerBackPage = 'abonnement.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 $vehicleTypes = Vehicle::getVehicleTypes();
 $paymentMethods = [
@@ -40,7 +43,7 @@ try {
 } catch (PDOException $e) {
     // Databasefout: toon de technische melding niet aan de klant
     error_log('voertuig-toevoegen.php: ' . $e->getMessage());
-    header('Location: fout.php');
+    header('Location: fout.php?fout=500');
     exit;
 }
 
@@ -57,9 +60,7 @@ if (isset($_GET['betaling']) && $_GET['betaling'] === 'geannuleerd') {
 
 if (!empty($_POST) && $canAddVehicle) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // "action" komt alleen van de knop Betalen op betalen.php
         $isPaid = isset($_POST['action']) && $_POST['action'] === 'pay';
@@ -191,7 +192,7 @@ $order = [
                     <div class="input">
                         <label class="input__label" for="license-plate">Nummerplaat</label>
                         <div class="input__box">
-                            <input class="input__control" id="license-plate" name="license_plate" type="text" autocapitalize="characters" placeholder="1-ABC-234" value="<?php echo htmlspecialchars($formValues['license_plate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
+                            <input class="input__control" id="license-plate" name="license_plate" maxlength="9" type="text" autocapitalize="characters" placeholder="1-ABC-234" value="<?php echo htmlspecialchars($formValues['license_plate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
                         </div>
                         <p class="input__hint" id="license-plate-hint">Typ cijfers en letters, de streepjes komen er vanzelf bij. Je kunt ze 1 keer per periode wijzigen.</p>
                     </div>
@@ -210,7 +211,7 @@ $order = [
                     <div class="input">
                         <label class="input__label" for="build-year">Bouwjaar</label>
                         <div class="input__box">
-                            <input class="input__control" id="build-year" name="build_year" type="text" inputmode="numeric" pattern="[0-9]{4}" value="<?php echo htmlspecialchars($formValues['build_year'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="build-year-hint" required>
+                            <input class="input__control" id="build-year" name="build_year" maxlength="4" placeholder="2021" type="text" inputmode="numeric" pattern="[0-9]{4}" value="<?php echo htmlspecialchars($formValues['build_year'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="build-year-hint" required>
                         </div>
                         <p class="input__hint" id="build-year-hint">4 cijfers, bijvoorbeeld 2021.</p>
                     </div>

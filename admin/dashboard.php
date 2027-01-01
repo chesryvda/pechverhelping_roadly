@@ -4,14 +4,13 @@ use Roadly\Models\Call;
 use Roadly\Models\Report;
 use Roadly\Format;
 use Roadly\Price;
-include __DIR__ . '/../includes/csrf.php';
-
-// Toewijzen (AD2): de dialoog openen (?toewijzen=id) en het formulier verwerken
-$assignPage = 'dashboard.php';
-include __DIR__ . '/../includes/admin-assign.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
+// Alleen een aangemelde admin, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
@@ -21,6 +20,11 @@ $period = 'jaar';
 if (isset($_GET['periode']) && array_key_exists($_GET['periode'], $periods)) {
     $period = $_GET['periode'];
 }
+
+// Toewijzen (AD2): de dialoog openen (&toewijzen=id) en het formulier verwerken.
+// Het adres houdt de periode vast: na Annuleren of Toewijzen blijft dezelfde periode gekozen.
+$assignPage = 'dashboard.php?periode=' . $period;
+include __DIR__ . '/../includes/admin-assign.php';
 $periodFilters = [];
 foreach ($periods as $periodCode => $periodLabel) {
     $periodFilters[] = ['label' => $periodLabel, 'url' => 'dashboard.php?periode=' . $periodCode, 'isActive' => $period === $periodCode];
@@ -175,7 +179,7 @@ foreach (Call::getActiveForAdmin() as $row) {
                                 <span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                                 <?php if ($canAssign): ?>
                                     <!-- Opent de dialoog Toewijzen voor deze oproep (AD2) -->
-                                    <a class="button button--secondary" href="dashboard.php?toewijzen=<?php echo htmlspecialchars($call['callId'], ENT_QUOTES, 'UTF-8'); ?>">Toewijzen</a>
+                                    <a class="button button--secondary" href="<?php echo htmlspecialchars($assignPage . '&toewijzen=' . $call['callId'], ENT_QUOTES, 'UTF-8'); ?>">Toewijzen</a>
                                 <?php endif; ?>
                             </div>
                         </li>
@@ -194,7 +198,7 @@ foreach (Call::getActiveForAdmin() as $row) {
 
                 <ul>
                     <?php foreach ($profitCustomers as $customer): ?>
-                        <li class="admin-dashboard__active-call">
+                        <li class="admin-dashboard__active-call admin-dashboard__active-call--link">
                             <div class="admin-dashboard__active-text">
                                 <p class="admin-dashboard__active-title"><a class="admin-table__link" href="klant-detail.php?id=<?php echo htmlspecialchars($customer['customerId'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></a></p>
                                 <p class="note note--small"><?php echo htmlspecialchars($customer['details'], ENT_QUOTES, 'UTF-8'); ?></p>

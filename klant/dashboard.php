@@ -1,29 +1,29 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Format;
-use Roadly\Price;
 use Roadly\Models\Call;
 use Roadly\Models\Customer;
 use Roadly\Models\Invoice;
 use Roadly\Models\Subscription;
 use Roadly\Models\Vehicle;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Tijdelijk: later uit de sessie na het aanmelden (G-01)
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 // "Ja, annuleren" in de dialoog K07b (PRD K3.3). Daarna een redirect, zodat herladen niet opnieuw annuleert.
 $cancelError = '';
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $postedCallId = '';
         if (isset($_POST['call_id'])) {
@@ -65,58 +65,13 @@ try {
     }
 
     // Per voertuig: het lopende abonnement, de oproepen die nog over zijn en de lopende oproep
-    $vehicleTypes = Vehicle::getVehicleTypes();
     $callsIncluded = Call::getFreeCallsPerPeriod();
-    $vehicleCards = [];
+    $vehicleCards = Vehicle::getDashboardCards($vehicles);
     $activeCalls = [];
-
-    foreach ($vehicles as $vehicle) {
-        $vehicleSubscription = Vehicle::getCurrentSubscription($vehicle['vehicle_id']);
-        $vehicleCallsLeft = 0;
-        $subscriptionText = 'Geen lopend abonnement';
-        // Melding voor het einde van het abonnement en de knop Verlengen (KA4)
-        $renewal = Subscription::getRenewalNotice($vehicle['vehicle_id']);
-        if ($vehicleSubscription) {
-            // Na 3 oproepen betaalt de klant een extra oproep: nooit minder dan 0 over
-            $vehicleCallsLeft = max(0, $callsIncluded - Call::countUsedBySubscriptionId($vehicleSubscription['subscription_id']));
-            $subscriptionText = 'Abonnement tot ' . Format::date($vehicleSubscription['end_date']) . ' · ' . $vehicleCallsLeft . ' van ' . $callsIncluded . ' oproepen over';
+    foreach ($vehicleCards as $vehicleCard) {
+        if ($vehicleCard['activeCall']) {
+            $activeCalls[] = $vehicleCard['activeCall'];
         }
-
-        $vehicleActiveCall = Call::getActiveByVehicleId($vehicle['vehicle_id']);
-        $vehicleCall = null;
-        if ($vehicleActiveCall) {
-            $activeCalls[] = $vehicleActiveCall;
-
-            // Zolang niemand aanvaardde, is er geen pechverhelper: dan lege tekst (js/oproep-volgen.js vult ze later in)
-            $vehicleHelperFirstName = '';
-            $vehicleHelperPhone = '';
-            if ($vehicleActiveCall['first_name'] !== null) {
-                $vehicleHelperFirstName = $vehicleActiveCall['first_name'];
-                $vehicleHelperPhone = $vehicleActiveCall['phone'];
-            }
-
-            $vehicleCall = [
-                'callId' => $vehicleActiveCall['call_id'],
-                'phase' => Call::getPhase($vehicleActiveCall['status']),
-                'text' => Call::getStatusText($vehicleActiveCall),
-                'isLongWait' => Call::isLongWait($vehicleActiveCall['status'], $vehicleActiveCall['created_at']),
-                'helperFirstName' => $vehicleHelperFirstName,
-                'helperPhone' => $vehicleHelperPhone,
-            ];
-        }
-
-        $vehicleCards[] = [
-            'vehicleId' => $vehicle['vehicle_id'],
-            'renewal' => $renewal,
-            'isRenewed' => (bool)Vehicle::getNextSubscription($vehicle['vehicle_id']),
-            'licensePlate' => $vehicle['license_plate'],
-            'type' => $vehicleTypes[$vehicle['vehicle_type']],
-            'subscriptionText' => $subscriptionText,
-            'subscription' => $vehicleSubscription,
-            'callsLeft' => $vehicleCallsLeft,
-            'activeCall' => $vehicleActiveCall,
-            'call' => $vehicleCall,
-        ];
     }
 
     $lastClosedCall = Call::getLastClosedByCustomerId($customerId);
@@ -142,10 +97,17 @@ try {
             $cancelledCallsLeft = max(0, $callsIncluded - Call::countUsedBySubscriptionId($cancelledCall['subscription_id']));
         }
     }
+
+    // Net afgesloten (K09): js/oproep-volgen.js laadt het dashboard opnieuw met ?afgesloten=<call_id>.
+    // De oproep uit de URL zoeken we alleen bij deze klant.
+    $justClosedCall = false;
+    if (isset($_GET['afgesloten'])) {
+        $justClosedCall = Call::getByIdForCustomer($_GET['afgesloten'], $customerId);
+    }
 } catch (PDOException $e) {
     // Databasefout: toon de technische melding niet aan de klant
     error_log('dashboard.php: ' . $e->getMessage());
-    header('Location: fout.php');
+    header('Location: fout.php?fout=500');
     exit;
 }
 
@@ -157,7 +119,9 @@ try {
 //   'bezig'            de pechverhelper is bij de klant (±100 m) en werkt aan de auto
 //   'twee-voertuigen'  PRD K3.5: per nummerplaat een eigen blok, niet voor elk voertuig loopt een oproep
 //   'twee-oproepen'    voor elk voertuig loopt een oproep
-// De andere toestanden hieronder zijn nog niet actief: hun blok staat klaar voor het issue dat ze invult.
+// Daarna kan de pagina hieronder nog kiezen voor:
+//   'abonnement-gestopt' K04d geen lopend abonnement en geen lopende oproep
+//   'opgelost', 'garage' K09  de oproep is net afgesloten (alleen met 1 voertuig)
 $firstCallStatus = null;
 if (count($activeCalls) > 0) {
     $firstCallStatus = $activeCalls[0]['status'];
@@ -179,26 +143,15 @@ if (!$hasTwoVehicles && !$subscription && !$activeCall) {
     $dashboardState = 'abonnement-gestopt';
 }
 
-$callsCounter = $callsLeft . '/' . $callsIncluded;
-$daysLeft = 0;
-$daysLeftLabel = 'dagen tot het einde';
-$subscriptionPeriod = '';
-$periodText = '';
-$endDate = '';
-$subscriptionEndText = '';
-
-if ($subscription) {
-    $daysLeft = Subscription::getDaysLeft($subscription['end_date']);
-    $subscriptionPeriod = Format::date($subscription['start_date']) . ' tot ' . Format::date($subscription['end_date']);
-    $endDate = Format::date($subscription['end_date']);
-
-    $periodText = 'Verlengt niet automatisch.';
-    $subscriptionEndText = 'loopt tot ' . $endDate;
-    if ($vehicleCards[0]['isRenewed']) {
-        $periodText = $vehicleCards[0]['renewal']['text'];
-        $daysLeftLabel = 'dagen tot je nieuwe periode';
-    }
-}
+// Tellers en teksten van het abonnement (zie Subscription::getDashboardSummary())
+$subscriptionSummary = Subscription::getDashboardSummary($vehicleCards[0], $callsIncluded);
+$callsCounter = $subscriptionSummary['callsCounter'];
+$daysLeft = $subscriptionSummary['daysLeft'];
+$daysLeftLabel = $subscriptionSummary['daysLeftLabel'];
+$subscriptionPeriod = $subscriptionSummary['period'];
+$periodText = $subscriptionSummary['periodText'];
+$endDate = $subscriptionSummary['endDate'];
+$subscriptionEndText = $subscriptionSummary['endText'];
 
 // Gegevens van de lopende oproep (1 voertuig)
 $reportedAt = '';
@@ -235,7 +188,10 @@ if ($activeCall) {
     $callPhase = Call::getPhase($activeCall['status']);
 }
 
-// Nog niet actief: de afgesloten oproep tonen meteen na het afsluiten (K09, issue voor afsluiten)
+// Net afgesloten (K09): met 1 voertuig en zonder lopende oproep toont het dashboard één keer hoe de oproep afliep
+if (!$hasTwoVehicles && !$activeCall && $justClosedCall && in_array($justClosedCall['status'], ['opgelost', 'garage'])) {
+    $dashboardState = $justClosedCall['status'];
+}
 if (in_array($dashboardState, ['opgelost', 'garage'])) {
     $callPhase = 'afgesloten';
 }
@@ -303,31 +259,11 @@ if ($cancelError !== '') {
     $noticePosition = 'after-counters';
 }
 
-// Nog niet actief (K09, issue voor afsluiten): titel, uitleg en tellers verschillen tussen opgelost en garage
+// Net afgesloten (K09): titel, uitleg en tellers verschillen tussen opgelost en garage
 $closedCall = null;
-
-if ($dashboardState === 'opgelost') {
-    $closedCall = [
-        'title' => 'Je kunt weer verder',
-        'text' => 'Je pech is om ' . Format::time($lastClosedCall['closed_at']) . ' ter plaatse opgelost: ' . $lastClosedCall['problem'],
-        'nextStep' => 'Is er toch nog een probleem? Meld dan opnieuw pech of bel Roadly.',
-    ];
-    $counters = [
-        ['value' => $callsCounter, 'label' => 'oproepen over in deze periode'],
-        ['value' => Format::time($lastClosedCall['closed_at']), 'label' => 'afgesloten om'],
-    ];
-}
-
-if ($dashboardState === 'garage') {
-    $closedCall = [
-        'title' => 'Je auto gaat naar een garage',
-        'text' => 'De auto kon niet ter plaatse hersteld worden: ' . $lastClosedCall['problem'] . ' De auto gaat naar ' . $lastClosedCall['garage'] . '.',
-        'nextStep' => 'De garage neemt contact met je op over de herstelling. De garage stuurt je daarvoor zelf een factuur, los van Roadly.',
-    ];
-    $counters = [
-        ['value' => $callsCounter, 'label' => 'oproepen over'],
-        ['value' => Format::time($lastClosedCall['closed_at']), 'label' => 'afgesloten om'],
-    ];
+if (in_array($dashboardState, ['opgelost', 'garage'])) {
+    $closedCall = Call::getClosedCallSummary($justClosedCall, $callsCounter);
+    $counters = $closedCall['counters'];
 }
 
 // Voor elk voertuig loopt al een oproep, dus een nieuwe oproep kan niet
@@ -337,18 +273,11 @@ if ($dashboardState === 'twee-oproepen') {
 
 // Betaalmelding (PRD Facturen en betaling), los van de andere meldingen.
 // Met 1 voertuig en een lopende oproep niet boven de oproep: die wordt gewoon afgewerkt.
-$paymentNotice = null;
 $hasRunningCall = !$hasTwoVehicles && $activeCall;
+$paymentNotice = Invoice::getPaymentNotice($overdueInvoice, $openInvoice, $hasRunningCall);
+// Een te late factuur blokkeert pech melden
 if ($overdueInvoice) {
     $canReportBreakdown = false;
-    if (!$hasRunningCall) {
-        $amount = Format::money(Price::withVat($overdueInvoice['amount']));
-        $paymentNotice = ['type' => 'warning', 'invoiceId' => $overdueInvoice['invoice_id'], 'text' => 'Je factuur van ' . $amount . ' is niet op tijd betaald. Betaal ze eerst, daarna kun je weer pech melden.'];
-    }
-} elseif ($openInvoice && !$hasRunningCall) {
-    $amount = Format::money(Price::withVat($openInvoice['amount']));
-    $dueDate = Format::date(Invoice::getDueDate($openInvoice['invoice_date']));
-    $paymentNotice = ['type' => 'info', 'invoiceId' => $openInvoice['invoice_id'], 'text' => 'Je factuur van ' . $amount . ' staat nog open. Betaal ze ten laatste op ' . $dueDate . '.'];
 }
 
 // Veilig wachten tonen zodra er voor een voertuig een oproep loopt

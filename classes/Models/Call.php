@@ -178,6 +178,10 @@ class Call
 
     public function setDescription($description)
     {
+        // Een beschrijving is optioneel (K05): leeg of null mag
+        if ($description !== null && mb_strlen($description) > 1000) {
+            throw new Exception('Je beschrijving mag maximaal 1000 tekens hebben.');
+        }
         $this->description = $description;
         return $this;
     }
@@ -250,6 +254,9 @@ class Call
 
     public function setStreet($street)
     {
+        if ($street !== null && mb_strlen($street) > 150) {
+            throw new Exception('De straat van je locatie is te lang. Tik op Opnieuw zoeken.');
+        }
         $this->street = $street;
         return $this;
     }
@@ -300,6 +307,9 @@ class Call
 
     public function setLocationDetail($locationDetail)
     {
+        if ($locationDetail !== null && mb_strlen($locationDetail) > 255) {
+            throw new Exception('De extra uitleg over je locatie mag maximaal 255 tekens hebben.');
+        }
         $this->locationDetail = $locationDetail;
         return $this;
     }
@@ -327,6 +337,9 @@ class Call
 
     public function setProblem($problem)
     {
+        if ($problem !== null && mb_strlen($problem) > 1000) {
+            throw new Exception('Het probleem mag maximaal 1000 tekens hebben.');
+        }
         $this->problem = $problem;
         return $this;
     }
@@ -635,18 +648,18 @@ class Call
 
         if ($call['status'] === 'onderweg') {
             return [
-                ['value' => (string) $minutesSinceCall, 'label' => 'min sinds je oproep'],
+                ['value' => Format::elapsed($minutesSinceCall), 'label' => 'sinds je oproep'],
                 ['value' => Format::time($call['accepted_at']), 'label' => 'aangenomen om'],
             ];
         }
         if ($call['status'] === 'bezig') {
             return [
                 ['value' => Format::time($call['arrived_at']), 'label' => 'aangekomen om'],
-                ['value' => (string) $minutesSinceCall, 'label' => 'min sinds je oproep'],
+                ['value' => Format::elapsed($minutesSinceCall), 'label' => 'sinds je oproep'],
             ];
         }
         return [
-            ['value' => $minutesSinceCall . ' min', 'label' => 'sinds je oproep'],
+            ['value' => Format::elapsed($minutesSinceCall), 'label' => 'sinds je oproep'],
             ['value' => Format::time($call['created_at']), 'label' => 'gemeld om'],
         ];
     }
@@ -840,5 +853,72 @@ class Call
             return $usedCalls . ' van ' . $freeCalls;
         }
         return $freeCalls . ' + ' . ($usedCalls - $freeCalls) . ' extra';
+    }
+
+    // Wat het klantendashboard toont na een afgesloten oproep (K09, ALG6 #64): titel, uitleg, wat nu, en de tellers.
+    // Alleen voor de status opgelost of garage, anders null.
+    public static function getClosedCallSummary($closedCall, $callsCounter)
+    {
+        if (!$closedCall) {
+            return null;
+        }
+
+        $closedAt = Format::time($closedCall['closed_at']);
+
+        if ($closedCall['status'] === 'opgelost') {
+            return [
+                'title' => 'Je kunt weer verder',
+                'text' => 'Je pech is om ' . $closedAt . ' ter plaatse opgelost: ' . $closedCall['problem'],
+                'nextStep' => 'Is er toch nog een probleem? Meld dan opnieuw pech of bel Roadly.',
+                'counters' => [
+                    ['value' => $callsCounter, 'label' => 'oproepen over in deze periode'],
+                    ['value' => $closedAt, 'label' => 'afgesloten om'],
+                ],
+            ];
+        }
+
+        if ($closedCall['status'] === 'garage') {
+            return [
+                'title' => 'Je auto gaat naar een garage',
+                'text' => 'De auto kon niet ter plaatse hersteld worden: ' . $closedCall['problem'] . ' De auto gaat naar ' . $closedCall['garage'] . '.',
+                'nextStep' => 'De garage neemt contact met je op over de herstelling. De garage stuurt je daarvoor zelf een factuur, los van Roadly.',
+                'counters' => [
+                    ['value' => $callsCounter, 'label' => 'oproepen over'],
+                    ['value' => $closedAt, 'label' => 'afgesloten om'],
+                ],
+            ];
+        }
+
+        return null;
+    }
+
+    // De teller op de pagina van de lopende oproep van de pechverhelper (PRD P3, ALG6 #64):
+    // bezig toont het uur van aankomst, anders het uur van aanvaarden
+    public static function getHelperCounter($call)
+    {
+        if ($call['status'] === 'bezig' && $call['arrived_at'] !== null) {
+            return ['label' => 'aangekomen om', 'dateTime' => $call['arrived_at']];
+        }
+        return ['label' => 'geaccepteerd om', 'dateTime' => $call['accepted_at']];
+    }
+
+    // De beschrijving van de klant, of een vaste tekst als hij er geen gaf (K05: een beschrijving is optioneel)
+    public static function getDescriptionText($description)
+    {
+        if ($description === null || trim($description) === '') {
+            return 'De klant gaf geen beschrijving.';
+        }
+        return $description;
+    }
+
+    // De gegevens van de auto bij een oproep, klaar voor de lijst op de pagina van de pechverhelper (ALG6 #64)
+    public static function getVehicleDetails($call)
+    {
+        $vehicleTypeLabels = Helper::getVehicleTypeLabels();
+        return [
+            'Nummerplaat' => $call['license_plate'],
+            'Soort' => $vehicleTypeLabels[$call['vehicle_type']],
+            'Bouwjaar' => $call['build_year'],
+        ];
     }
 }

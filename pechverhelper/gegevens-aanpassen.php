@@ -1,10 +1,13 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
+// Alleen een aangemelde pechverhelper, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Gegevens aanpassen';
@@ -13,8 +16,8 @@ $headerBackPage = 'profiel.php';
 // Staat niet in Figma: zelfde velden als V03 "Over jou", maar vanaf V08 Profiel.
 // Personeelsnummer, bedrijfs-e-mail en bedrijfstelefoon staan er niet in: die beheert de admin.
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$helperId = 1;
+// De aangemelde pechverhelper (ALG2)
+$helperId = $_SESSION['user_id'];
 
 $helper = Helper::getById($helperId);
 
@@ -45,9 +48,7 @@ if (!empty($_POST)) {
     }
 
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $helperToUpdate = new Helper();
         $helperToUpdate->setId($helperId);
@@ -95,14 +96,14 @@ $vehicleTypeLabels = Helper::getVehicleTypeLabels();
                 <div class="input">
                     <label class="input__label" for="first-name">Voornaam</label>
                     <div class="input__box">
-                        <input class="input__control" id="first-name" name="first_name" type="text" autocomplete="given-name" value="<?php echo htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="first-name" name="first_name" maxlength="100" type="text" autocomplete="given-name" value="<?php echo htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="last-name">Familienaam</label>
                     <div class="input__box">
-                        <input class="input__control" id="last-name" name="last_name" type="text" autocomplete="family-name" value="<?php echo htmlspecialchars($lastName, ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="last-name" name="last_name" maxlength="100" type="text" autocomplete="family-name" value="<?php echo htmlspecialchars($lastName, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 

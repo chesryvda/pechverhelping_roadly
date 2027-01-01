@@ -5,17 +5,20 @@ use Roadly\Price;
 use Roadly\Models\Call;
 use Roadly\Models\Invoice;
 use Roadly\Models\Vehicle;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: Terug en een titel, op desktop met de topnavigatie erboven
 $headerType = 'main-sub';
 $headerTitle = 'Pech melden';
 $headerBackPage = 'pech-melden.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 // pech-melden.php zet de gecontroleerde gegevens in de sessie. Zonder die gegevens is er niets te bevestigen.
 if (!isset($_SESSION['pending_call'])) {
@@ -59,9 +62,7 @@ try {
     $extraCallsUsed = Call::getExtraCallsUsed($subscription['subscription_id']);
 
     if (!empty($_POST)) {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // Abonnement, nummerplaat en prijs komen van de server, nooit uit het formulier
         $call = new Call();

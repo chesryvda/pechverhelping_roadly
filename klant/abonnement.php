@@ -9,11 +9,14 @@ use Roadly\Models\Vehicle;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 try {
     $vehicles = Vehicle::getByCustomerId($customerId);
@@ -27,11 +30,8 @@ try {
 
     // Elk voertuig heeft een eigen abonnement, met eigen datums en een eigen factuur (PRD Lidmaatschap)
     $vehicleCards = [];
-    $invoiceStatuses = [
-        'paid' => ['label' => 'Betaald', 'badge' => 'betaald'],
-        'open' => ['label' => 'Openstaand', 'badge' => 'openstaand'],
-        'overdue' => ['label' => 'Te laat', 'badge' => 'te-laat'],
-    ];
+    // Tekst en badge per status: dezelfde woorden als bij de admin (Invoice::getStatusDisplay())
+    $invoiceStatuses = Invoice::getStatusDisplay();
     foreach ($vehicles as $vehicle) {
         $blockReason = Vehicle::getBlockReason($vehicle['vehicle_id']);
         $card = [
@@ -120,7 +120,7 @@ try {
 } catch (PDOException $e) {
     // Databasefout: toon de technische melding niet aan de klant
     error_log('abonnement.php: ' . $e->getMessage());
-    header('Location: fout.php');
+    header('Location: fout.php?fout=500');
     exit;
 }
 

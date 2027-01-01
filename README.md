@@ -57,6 +57,15 @@ Je hebt Git nodig, en MAMP (Mac) of XAMPP (Windows en Linux). Composer is niet n
    - Linux: `sudo /opt/lampp/lampp start`
 4. Surf naar http://localhost/pechverhelping_roadly/
 
+### Databank instellen (MAMP en XAMPP)
+
+1. Maak in phpMyAdmin een databank `roadly` met collation `utf8mb4_unicode_ci`.
+2. Importeer eerst `database/schema.sql` en daarna `database/seed.sql` (de testgegevens).
+3. Kopieer `settings/settings.example.php` naar `settings/settings.php` en vul je eigen gegevens in (MAMP: poort 8889, XAMPP: poort 3306). Dit bestand komt niet op GitHub.
+4. Kopieer `.env.example` naar `.env` en vul de testaccounts in die je van Chesry kreeg. Ook dit bestand komt niet op GitHub.
+
+Verandert `schema.sql` of `seed.sql` na een `git pull`, importeer ze dan allebei opnieuw, in dezelfde volgorde.
+
 ## Online zetten (Railway)
 
 Roadly is klaar om te draaien op [Railway](https://railway.com) met de `Dockerfile` in deze repo: PHP 8.2 met Apache, net als MAMP. Zo werkt `.htaccess` (de eigen 404 en de afgeschermde mappen) ook online.

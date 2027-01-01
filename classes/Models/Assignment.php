@@ -532,4 +532,17 @@ class Assignment
         $callToUpdate->updateStatus();
         return true;
     }
+
+    // Het antwoord van de pechverhelper op een voorstel (PRD P3, ALG6 #64): aanvaard of geweigerd.
+    // acceptOffer() en refuseOffer() controleren of het voorstel van hem is en nog loopt.
+    public static function respondToOffer($offerId, $helperId, $response)
+    {
+        if ($response === 'aanvaard') {
+            Assignment::acceptOffer($offerId, $helperId);
+        } elseif ($response === 'geweigerd') {
+            Assignment::refuseOffer($offerId, $helperId);
+        } else {
+            throw new Exception('Kies aanvaarden of weigeren.');
+        }
+    }
 }

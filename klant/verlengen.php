@@ -5,17 +5,20 @@ use Roadly\Models\Subscription;
 use Roadly\Models\Vehicle;
 use Roadly\Format;
 use Roadly\Price;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Verlengen';
 $headerBackPage = 'abonnement.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 $paymentMethods = [
     ['value' => 'now', 'name' => 'Nu betalen', 'description' => 'Je gaat naar de betaalpagina.'],
@@ -44,7 +47,7 @@ try {
 } catch (PDOException $e) {
     // Databasefout: toon de technische melding niet aan de klant
     error_log('verlengen.php: ' . $e->getMessage());
-    header('Location: fout.php');
+    header('Location: fout.php?fout=500');
     exit;
 }
 
@@ -61,9 +64,7 @@ if (isset($_GET['betaling']) && $_GET['betaling'] === 'geannuleerd') {
 
 if (!empty($_POST) && $blockReason === '') {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // "action" komt alleen van de knop Betalen op betalen.php
         $isPaid = isset($_POST['action']) && $_POST['action'] === 'pay';

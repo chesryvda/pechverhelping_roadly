@@ -5,17 +5,20 @@ use Roadly\Models\Helper;
 use Roadly\Models\Assignment;
 use Roadly\Price;
 use Roadly\Format;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
+// Alleen een aangemelde pechverhelper, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Dossier afsluiten';
 $headerBackPage = 'oproep.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$helperId = 1;
+// De aangemelde pechverhelper (ALG2)
+$helperId = $_SESSION['user_id'];
 
 // Wat in het formulier staat. Na een fout blijft staan wat de pechverhelper had ingevuld.
 $problem = '';
@@ -32,9 +35,7 @@ if (!empty($_POST)) {
     }
 
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $callId = 0;
         if (isset($_POST['call_id'])) {
@@ -114,7 +115,7 @@ if ($call) {
                     <div class="input">
                         <label class="input__label" for="problem">Wat is het probleem?</label>
                         <div class="input__box input__box--textarea">
-                            <textarea class="input__control input__control--textarea" id="problem" name="problem" rows="4" aria-describedby="problem-help" required><?php echo htmlspecialchars($problem, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                            <textarea class="input__control input__control--textarea" id="problem" name="problem" maxlength="1000" rows="4" aria-describedby="problem-help" required><?php echo htmlspecialchars($problem, ENT_QUOTES, 'UTF-8'); ?></textarea>
                         </div>
                         <p class="input__hint" id="problem-help">Kort en concreet. Dit komt in het dossier.</p>
                     </div>

@@ -4,17 +4,20 @@ use Roadly\Models\Call;
 use Roadly\Models\Customer;
 use Roadly\Models\Invoice;
 use Roadly\Models\Vehicle;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: Terug en een titel, op desktop met de topnavigatie erboven
 $headerType = 'main-sub';
 $headerTitle = 'Pech melden';
 $headerBackPage = 'dashboard.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 // K05b (geen verbinding) komt nog niet voor. K05c (geen locatie) toont js/kaart.js in de browser.
 $showOffline = false;
@@ -103,9 +106,7 @@ try {
     }
 
     if (!empty($_POST) && $vehicle && $blockMessage === '') {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // Zonder gekozen tegel stuurt het formulier geen breakdown_type mee
         $breakdownType = '';
@@ -374,7 +375,7 @@ foreach ($vehicleChoices as $choice) {
                     <div class="input">
                         <label class="input__label" for="location-detail">Kilometerpaal of straat (optioneel)</label>
                         <div class="input__box">
-                            <input class="input__control" id="location-detail" name="location_detail" type="text" value="<?php echo htmlspecialchars($formValues['location_detail'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="location-detail-hint">
+                            <input class="input__control" id="location-detail" name="location_detail" maxlength="255" type="text" value="<?php echo htmlspecialchars($formValues['location_detail'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="location-detail-hint">
                         </div>
                         <p class="input__hint" id="location-detail-hint">Staat op de witte paaltjes langs de snelweg.</p>
                     </div>
@@ -396,7 +397,7 @@ foreach ($vehicleChoices as $choice) {
                     <div class="input">
                         <label class="input__label" for="description">Beschrijving (optioneel)</label>
                         <div class="input__box input__box--textarea">
-                            <textarea class="input__control input__control--textarea" id="description" name="description" aria-describedby="description-hint"><?php echo htmlspecialchars($formValues['description'], ENT_QUOTES, 'UTF-8'); ?></textarea>
+                            <textarea class="input__control input__control--textarea" id="description" name="description" maxlength="1000" aria-describedby="description-hint"><?php echo htmlspecialchars($formValues['description'], ENT_QUOTES, 'UTF-8'); ?></textarea>
                         </div>
                         <p class="input__hint" id="description-hint">Hoe meer je vertelt, hoe beter de pechverhelper zich voorbereidt.</p>
                     </div>
@@ -404,7 +405,7 @@ foreach ($vehicleChoices as $choice) {
                     <div class="input">
                         <label class="input__label" for="contact-phone">Telefoonnummer voor deze oproep</label>
                         <div class="input__box">
-                            <input class="input__control" id="contact-phone" name="contact_phone" type="tel" inputmode="tel" autocomplete="tel" value="<?php echo htmlspecialchars($formValues['contact_phone'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="contact-phone-hint" required>
+                            <input class="input__control" id="contact-phone" name="contact_phone" maxlength="30" placeholder="0478 12 34 56" type="tel" inputmode="tel" autocomplete="tel" value="<?php echo htmlspecialchars($formValues['contact_phone'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="contact-phone-hint" required>
                         </div>
                         <p class="input__hint" id="contact-phone-hint">De pechverhelper belt dit nummer. Rijdt iemand anders met de auto? Vul dan het nummer van de bestuurder in.</p>
                     </div>

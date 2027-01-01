@@ -44,9 +44,7 @@ if (isset($_SESSION['registration_vehicle'])) {
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $vehicle = new Vehicle();
         $vehicle->setLicensePlate($_POST['license_plate']);
@@ -117,7 +115,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="license-plate">Nummerplaat</label>
                     <div class="input__box">
-                        <input class="input__control" id="license-plate" name="license_plate" type="text" autocapitalize="characters" placeholder="1-ABC-234" value="<?php echo htmlspecialchars($formValues['license_plate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
+                        <input class="input__control" id="license-plate" name="license_plate" maxlength="9" type="text" autocapitalize="characters" placeholder="1-ABC-234" value="<?php echo htmlspecialchars($formValues['license_plate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
                     </div>
                     <p class="input__hint" id="license-plate-hint">Typ cijfers en letters, de streepjes komen er vanzelf bij. 1 nummerplaat per abonnement. Je kunt ze 1 keer per periode wijzigen.</p>
                 </div>
@@ -136,7 +134,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="build-year">Bouwjaar</label>
                     <div class="input__box">
-                        <input class="input__control" id="build-year" name="build_year" type="text" inputmode="numeric" pattern="[0-9]{4}" value="<?php echo htmlspecialchars($formValues['build_year'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="build-year-hint" required>
+                        <input class="input__control" id="build-year" name="build_year" maxlength="4" placeholder="2021" type="text" inputmode="numeric" pattern="[0-9]{4}" value="<?php echo htmlspecialchars($formValues['build_year'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="build-year-hint" required>
                     </div>
                     <p class="input__hint" id="build-year-hint">4 cijfers, bijvoorbeeld 2021.</p>
                 </div>

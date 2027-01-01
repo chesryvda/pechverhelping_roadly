@@ -32,4 +32,17 @@ class Format
     {
         return date('H:i', strtotime($dateTime));
     }
+
+    // Hoe lang iets geleden is, kort genoeg voor een teller: "45 min", "9 u" of "24 d".
+    // Zo past een oude oproep (bv. uit de testdata) ook nog in een teller op een smal scherm.
+    public static function elapsed($minutes)
+    {
+        if ($minutes < 60) {
+            return $minutes . ' min';
+        }
+        if ($minutes < 24 * 60) {
+            return floor($minutes / 60) . ' u';
+        }
+        return floor($minutes / (24 * 60)) . ' d';
+    }
 }

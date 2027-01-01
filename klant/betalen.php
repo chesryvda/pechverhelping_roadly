@@ -10,16 +10,19 @@ use Roadly\Models\Subscription;
 use Roadly\Models\Vehicle;
 use Roadly\Format;
 use Roadly\Price;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Betalen';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 $isInvoicePayment = isset($_GET['factuur']);
 $isNewVehicle = isset($_GET['voertuig']) && $_GET['voertuig'] === 'nieuw';
@@ -52,9 +55,7 @@ if ($isInvoicePayment) {
         }
 
         if (!empty($_POST)) {
-            if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-                throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-            }
+            include __DIR__ . '/../includes/check-csrf.php';
 
             $paidInvoice = new Invoice();
             $paidInvoice->setId($invoice['invoice_id']);

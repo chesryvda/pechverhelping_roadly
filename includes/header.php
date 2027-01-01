@@ -13,11 +13,32 @@
 //   'sub'      tussenstap: "Terug" en een titel, op elk scherm
 //   'main-sub' pech melden: "Terug" en een titel, op desktop met de topnavigatie erboven
 require_once __DIR__ . '/navigation.php';
+use Roadly\Models\Vehicle;
+use Roadly\Models\Helper;
 
-// Nepdata: later komen deze gegevens uit de sessie van de aangemelde gebruiker
-$headerLicensePlate = '1-ABC-234';
-$headerHelperName = 'Kevin Claes';
-$headerHelperCode = 'V-0142';
+// Wie aangemeld is (ALG2): de klant ziet de nummerplaat van zijn eerste auto, de pechverhelper zijn naam en personeelsnummer.
+// Op een aanmeldpagina of zonder aanmelding blijven ze leeg.
+$headerLicensePlate = '';
+$headerHelperName = '';
+$headerHelperCode = '';
+if ($headerType !== 'public' && $headerType !== 'login' && isset($_SESSION['role'], $_SESSION['user_id']) && $_SESSION['role'] === $role) {
+    if ($role === 'klant') {
+        $headerVehicles = Vehicle::getByCustomerId($_SESSION['user_id']);
+        if (!empty($headerVehicles)) {
+            $headerLicensePlate = $headerVehicles[0]['license_plate'];
+        }
+    }
+    if ($role === 'pechverhelper') {
+        $headerHelper = Helper::getById($_SESSION['user_id']);
+        if ($headerHelper) {
+            $headerHelperName = $headerHelper['first_name'] . ' ' . $headerHelper['last_name'];
+            // Een oude pechverhelper kan nog geen personeelsnummer hebben (NULL)
+            if ($headerHelper['employee_number'] !== null) {
+                $headerHelperCode = $headerHelper['employee_number'];
+            }
+        }
+    }
+}
 
 $headerLogoUrl = $rootUrl . '/assets/logo/roadly-logo-kobalt.svg';
 $headerPhoneIconUrl = $rootUrl . '/assets/icons/phone.svg';
@@ -78,7 +99,7 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
         'url' => $rootUrl . '/' . $role . '/' . $navPage,
         // De SVG komt inline in de HTML, niet via <img>: alleen zo neemt het icoon
         // de tekstkleur van de link over (blauw als actief, grijs als niet actief)
-        'icon' => file_get_contents(__DIR__ . '/../assets/icons/nav-' . $navIcon . '.svg'),
+        'iconFile' => __DIR__ . '/../assets/icons/nav-' . $navIcon . '.svg',
         'isActive' => $navSection === $headerActiveSection,
         'isCurrentPage' => $navPage === $currentPage,
     ];
@@ -115,12 +136,16 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
                             <img src="<?php echo htmlspecialchars($headerPhoneIconUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="" width="20" height="20">
                             Bel Roadly
                         </a>
-                        <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php if ($headerBadge !== ''): ?>
+                            <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php endif; ?>
                     <?php else: ?>
                         <?php if ($headerShowsLogout): ?>
                             <?php include __DIR__ . "/logout-form.php"; ?>
                         <?php endif; ?>
-                        <p class="header-badge"><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php if ($headerBadge !== ''): ?>
+                            <p class="header-badge"><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
             </div>
@@ -159,9 +184,13 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
                             <img src="<?php echo htmlspecialchars($headerPhoneIconUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="" width="20" height="20">
                             Bel Roadly
                         </a>
-                        <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php if ($headerBadge !== ''): ?>
+                            <p class="header-badge"><span class="visually-hidden">Nummerplaat </span><?php echo htmlspecialchars($headerBadge, ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php endif; ?>
                     <?php elseif ($role === 'pechverhelper'): ?>
-                        <p class="top-nav__user"><?php echo htmlspecialchars($headerHelperName . ' · ' . $headerHelperCode, ENT_QUOTES, 'UTF-8'); ?></p>
+                        <?php if ($headerHelperName !== ''): ?>
+                            <p class="top-nav__user"><?php echo htmlspecialchars($headerHelperName, ENT_QUOTES, 'UTF-8'); ?><?php if ($headerHelperCode !== ''): ?> · <?php echo htmlspecialchars($headerHelperCode, ENT_QUOTES, 'UTF-8'); ?><?php endif; ?></p>
+                        <?php endif; ?>
                     <?php elseif ($headerShowsLogout): ?>
                         <?php include __DIR__ . "/logout-form.php"; ?>
                     <?php endif; ?>
@@ -179,7 +208,7 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
                         <a class="tab-bar__link<?php echo htmlspecialchars($navLink['isActive'] ? ' tab-bar__link--active' : '', ENT_QUOTES, 'UTF-8'); ?>"
                            href="<?php echo htmlspecialchars($navLink['url'], ENT_QUOTES, 'UTF-8'); ?>"
                            <?php if ($navLink['isCurrentPage']): ?>aria-current="page"<?php elseif ($navLink['isActive']): ?>aria-current="true"<?php endif; ?>>
-                            <?php echo $navLink['icon']; // Niet escapen: SVG-code uit onze eigen map assets/icons, geen invoer van een gebruiker ?>
+                            <?php include $navLink['iconFile']; ?>
                             <?php if ($navLink['shortLabel'] !== $navLink['label']): ?>
                                 <!-- Kort label op het scherm, het volledige label voor schermlezers -->
                                 <span class="tab-bar__label" aria-hidden="true"><?php echo htmlspecialchars($navLink['shortLabel'], ENT_QUOTES, 'UTF-8'); ?></span>

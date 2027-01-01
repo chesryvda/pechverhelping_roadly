@@ -13,7 +13,7 @@ $headerBackPage = 'index.php';
 // Toestanden (Figma):
 //   'leeg'                 K00b eerste keer op de pagina
 //   'fout'                 K00d e-mail of wachtwoord klopt niet
-//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld (nepdata: extra feature, bespreken in de teammeeting)
+//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld (nog niet gebouwd: extra feature, bespreken in de call)
 //   'wachtwoord-gewijzigd' K00i de klant heeft net een nieuw wachtwoord gekozen (via nieuw-wachtwoord.php)
 $loginState = 'leeg';
 if (isset($_GET['gewijzigd'])) {
@@ -27,9 +27,7 @@ $messageType = '';
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $email = trim($_POST['email']);
         if (empty($email) || empty($_POST['password'])) {
@@ -101,7 +99,7 @@ if ($loginState === 'wachtwoord-gewijzigd') {
                 <div class="input">
                     <label class="input__label" for="email">E-mail</label>
                     <div class="input__box">
-                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
+                        <input class="input__control" id="email" name="email" maxlength="255" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
                     </div>
                     <p class="input__hint" id="email-hint">Het adres waarmee je klant werd.</p>
                 </div>
@@ -109,7 +107,7 @@ if ($loginState === 'wachtwoord-gewijzigd') {
                 <div class="input">
                     <label class="input__label" for="password">Wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-hint" required>
+                        <input class="input__control" id="password" name="password" maxlength="72" type="password" autocomplete="current-password" aria-describedby="password-hint" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>

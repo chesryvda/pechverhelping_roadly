@@ -311,4 +311,61 @@ class Vehicle
         $statement->execute();
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    // De kaarten van het klantendashboard (KB1, ALG6 #64): per voertuig het lopende abonnement,
+    // de oproepen die nog over zijn, de melding om te verlengen en de lopende oproep. $vehicles komt uit getByCustomerId().
+    public static function getDashboardCards($vehicles)
+    {
+        $vehicleTypes = Vehicle::getVehicleTypes();
+        $callsIncluded = Call::getFreeCallsPerPeriod();
+        $cards = [];
+
+        foreach ($vehicles as $vehicle) {
+            $subscription = Vehicle::getCurrentSubscription($vehicle['vehicle_id']);
+            $callsLeft = 0;
+            $subscriptionText = 'Geen lopend abonnement';
+            if ($subscription) {
+                // Na 3 oproepen betaalt de klant een extra oproep: nooit minder dan 0 over
+                $callsLeft = max(0, $callsIncluded - Call::countUsedBySubscriptionId($subscription['subscription_id']));
+                $subscriptionText = 'Abonnement tot ' . Format::date($subscription['end_date']) . ' · ' . $callsLeft . ' van ' . $callsIncluded . ' oproepen over';
+            }
+
+            $activeCall = Call::getActiveByVehicleId($vehicle['vehicle_id']);
+            $call = null;
+            if ($activeCall) {
+                // Zolang niemand aanvaardde, is er geen pechverhelper: dan lege tekst (js/oproep-volgen.js vult ze later in)
+                $helperFirstName = '';
+                $helperPhone = '';
+                if ($activeCall['first_name'] !== null) {
+                    $helperFirstName = $activeCall['first_name'];
+                    $helperPhone = $activeCall['phone'];
+                }
+
+                $call = [
+                    'callId' => $activeCall['call_id'],
+                    'phase' => Call::getPhase($activeCall['status']),
+                    'text' => Call::getStatusText($activeCall),
+                    'isLongWait' => Call::isLongWait($activeCall['status'], $activeCall['created_at']),
+                    'helperFirstName' => $helperFirstName,
+                    'helperPhone' => $helperPhone,
+                ];
+            }
+
+            $cards[] = [
+                'vehicleId' => $vehicle['vehicle_id'],
+                // Melding voor het einde van het abonnement en de knop Verlengen (KA4)
+                'renewal' => Subscription::getRenewalNotice($vehicle['vehicle_id']),
+                'isRenewed' => (bool)Vehicle::getNextSubscription($vehicle['vehicle_id']),
+                'licensePlate' => $vehicle['license_plate'],
+                'type' => $vehicleTypes[$vehicle['vehicle_type']],
+                'subscriptionText' => $subscriptionText,
+                'subscription' => $subscription,
+                'callsLeft' => $callsLeft,
+                'activeCall' => $activeCall,
+                'call' => $call,
+            ];
+        }
+
+        return $cards;
+    }
 }

@@ -7,6 +7,9 @@ use Roadly\Format;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
+// Alleen een aangemelde admin, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
@@ -118,7 +121,7 @@ $pagination = [
             <div class="input">
                 <label class="input__label" for="search">Zoeken</label>
                 <div class="input__box">
-                    <input class="input__control" id="search" name="search" type="search" placeholder="Naam of nummerplaat" autocomplete="off" value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
+                    <input class="input__control" id="search" name="search" maxlength="100" type="search" placeholder="Naam of nummerplaat" autocomplete="off" value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
                 </div>
             </div>
         </form>

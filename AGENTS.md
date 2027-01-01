@@ -26,7 +26,7 @@ We schrijven OOP zoals we het in de les gezien hebben: eenvoudig, en in elke kla
 ### Waar staat wat?
 - `classes/` is de namespace `Roadly` (zie "Namespaces en Composer").
 - `classes/Db.php`: de databaseverbinding `Roadly\Db` (`Db::getConnection()`). Die blijft zoals ze is.
-- `classes/Format.php` en `classes/Price.php`: elke datum en elk bedrag op het scherm via `Format` (`Format::date()`, `Format::dateTime()`, `Format::money()`), elke vaste prijs via `Price` (`Price::withVat(Price::getSubscriptionPrice())`). Typ nooit zelf een prijs of een datumformaat in een pagina.
+- `classes/Format.php` en `classes/Price.php`: elke datum en elk bedrag op het scherm via `Format` (`Format::date()`, `Format::dateTime()`, `Format::money()`, en `Format::elapsed()` voor "45 min" of "9 u" in een teller), elke vaste prijs via `Price` (`Price::withVat(Price::getSubscriptionPrice())`). Typ nooit zelf een prijs of een datumformaat in een pagina.
 - `classes/Models/`: één klasse per ding uit de database, met namespace `Roadly\Models`: `Customer.php`, `Vehicle.php`, `Helper.php`, `Call.php`… Alleen hier staan queries.
 - `includes/`: stukken HTML die op meerdere pagina's terugkomen (header, footer, navigatie). Dat zijn gewone includes zonder klasse. Een pagina zet een paar variabelen (`$role`, `$headerType`…) en de include toont met `if` de juiste versie.
 - De pagina (bv. `klant/voertuig-wijzigen.php`): bovenaan de PHP die de klasse gebruikt, daaronder de HTML.
@@ -115,6 +115,7 @@ class Vehicle
 
 ### De pagina
 - Bovenaan laadt de pagina `bootstrap.php` in (autoloader, sessie, Belgische tijd). Daarna zegt ze met `use` welke klassen ze gebruikt. Een `require_once` van een klasse is niet nodig.
+- Een afgeschermde pagina zet meteen daarna `$role` en laadt `includes/check-role.php` in (zie "Aanmelden en de sessie"). Een formulier laadt ook `includes/csrf.php` in (zie "CSRF").
 - Een formulier verwerk je in `if (!empty($_POST)) { … }`, met daarin een `try`:
   - maak het object met `new`, roep de setters aan en daarna `save()` of `update()`
   - na het opslaan stuur je door met `header('Location: …');` en `exit;`
@@ -125,16 +126,19 @@ class Vehicle
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Vehicle;
+
+$role = 'klant';
+include __DIR__ . '/../includes/check-role.php';
 include __DIR__ . '/../includes/csrf.php';
+
+$customerId = $_SESSION['user_id'];
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $vehicle = new Vehicle();
-        $vehicle->setCustomerId($customerId); // tijdelijk, in ALG6 uit $_SESSION['user_id']
+        $vehicle->setCustomerId($customerId);
         $vehicle->setLicensePlate($_POST['license_plate']);
         $vehicle->setBuildYear($_POST['build_year']);
         $vehicle->save();
@@ -169,7 +173,7 @@ $vehicles = Vehicle::getByCustomerId($customerId);
 `includes/csrf.php` maakt één keer per sessie een geheim token in `$_SESSION['csrf_token']`. Daarvoor moet de sessie gestart zijn (`session_start()` in `bootstrap.php`). Zet bovenaan dat bestand een kort commentaar dat uitlegt wat het doet. Elk formulier met `method="post"`:
 1. laadt `includes/csrf.php` in
 2. heeft een verborgen veld `csrf_token`
-3. controleert vóór het opslaan met `hash_equals()` of het token klopt, zoals in het voorbeeld hierboven
+3. laadt als eerste regel in de `try` `includes/check-csrf.php` in, zoals in het voorbeeld hierboven. Dat controleert het token met `hash_equals()` en gooit anders een `Exception` met de melding voor de gebruiker
 
 ### Aanmelden en de sessie
 Na het aanmelden staan er twee sleutels in de sessie:
@@ -180,7 +184,7 @@ Zo werkt het:
 - Aanmelden: de aanmeldpagina roept `Customer::canLogin($email, $password)` aan (of die van `Helper` of `Admin`), zoals in de les. Klopt het, dan haalt ze de rij op met `getByEmail()`, roept ze `session_regenerate_id(true)` aan, zet ze de twee sleutels en stuurt ze door. Bij een fout toont ze alleen "E-mail of wachtwoord klopt niet", nooit wat er precies fout is.
 - Afmelden: altijd met `includes/logout-form.php`, een POST-formulier met een CSRF-token naar `afmelden.php`. Nooit met een link. Een andere stijl voor de knop? Zet vóór de include `$logoutButtonClass = 'button button--tertiary';`.
 - Gegevens van de aangemelde persoon (naam, e-mail…) zet je nooit in de sessie. Haal ze op met `getById($_SESSION['user_id'])`: zo zijn ze altijd juist.
-- Controle van de rol: zet bovenaan elke afgeschermde pagina, na `bootstrap.php` en `$role`, `include __DIR__ . '/../includes/check-role.php';`. Wie niet aangemeld is of een andere rol heeft, gaat naar de aanmeldpagina van die rol. Een pechverhelper of admin met een tijdelijk wachtwoord kan alleen `nieuw-wachtwoord.php` openen, en een gedeactiveerde pechverhelper wordt afgemeld. In ALG6 (#64) komt de include op elke pagina.
+- Controle van de rol: zet bovenaan elke afgeschermde pagina, na `bootstrap.php` en `$role`, `include __DIR__ . '/../includes/check-role.php';`. Wie niet aangemeld is of een andere rol heeft, gaat naar de aanmeldpagina van die rol. Een pechverhelper of admin met een tijdelijk wachtwoord kan alleen `nieuw-wachtwoord.php` openen, en een gedeactiveerde pechverhelper wordt afgemeld. Zet de include vóór de pagina iets verwerkt. Een pagina die antwoordt op `fetch()` zet vooraf `$isAjaxPage = true;`: die krijgt dan foutcode 401 in plaats van een doorverwijzing.
 
 Naast `role`, `user_id` en `csrf_token` mag de sessie alleen dit bewaren (afgesproken met Arno in #68):
 - Een formulier in stappen: de gegevens wachten in de sessie tot de laatste stap, onder één sleutel per ding, bv. `$_SESSION['registration_customer']` (een object `Customer`). Een wachtwoord staat er alleen als hash in (de setter maakt die). Na het opslaan in de database haal je de sleutel weg met `unset()`.
@@ -195,7 +199,7 @@ Naast `role`, `user_id` en `csrf_token` mag de sessie alleen dit bewaren (afgesp
 | `invoice_paid` | eenmalige melding | `admin/klant-detail.php` |
 
 Een nieuwe sleutel nodig? Volg een van deze twee vormen en zet hem in deze tabel.
-- Je eigen pagina's houden voorlopig hun tijdelijke id (`$customerId = 1;`). In ALG6 (#64) wordt die op elke pagina `$_SESSION['user_id']`, samen met de controle van de rol (ALG3). Lees de sessie dus nog niet zelf uit.
+- De id van de aangemelde persoon is `$_SESSION['user_id']`: `$customerId = $_SESSION['user_id'];` na de controle van de rol. Een id uit de URL of een formulier (bv. van een auto) zoek je altijd op bij die persoon, bv. `Vehicle::getForCustomer($vehicleId, $customerId)`, zodat niemand bij de gegevens van een ander kan.
 
 ### Namespaces en Composer
 - Elke klasse heeft bovenaan een namespace: `namespace Roadly;` in `classes/`, `namespace Roadly\Models;` in `classes/Models/`. De namespace volgt de map: `Roadly\Models\Vehicle` staat in `classes/Models/Vehicle.php`.
@@ -236,7 +240,7 @@ Een nieuwe sleutel nodig? Volg een van deze twee vormen en zet hem in deze tabel
 - Zet bovenaan `date_default_timezone_set('Europe/Brussels');`.
 
 ### Gegevens, geen zinnen
-| In de nepdata | In de database |
+| Als tekst | In de database |
 |---------------|----------------|
 | `'14/03/2026 tot 13/03/2027'` | `start_date` en `end_date` als `DATE` |
 | `"€\u{00A0}242,00"` | `price_cents` als `INT` (24200) of `DECIMAL(10,2)`, nooit `FLOAT` |
@@ -250,14 +254,14 @@ Datums (dd/mm/jjjj) en bedragen (€ met vaste spatie) maak je op met `Format`, 
 - Een status in de database is een korte, vaste code, gelijk aan de badge-klasse: `onderweg`, `opgelost`, `garage`, `geannuleerd`…
 - Het Nederlandse label ("Doorverwezen naar garage") staat op één plek in een klasse: `Call::getStatusLabel()`.
 
-## Van nepdata naar database
-Veel pagina's gebruiken nog nepdata: PHP-arrays en een toestandsvariabele bovenaan de pagina (bv. `$dashboardState`). Zoek in het project op `Nepdata` om alle plaatsen te vinden waar een klasse de gegevens moet leveren. Werk zo, één pagina per keer, en volg daarbij "OOP zoals in de les":
+## Gegevens uit de database op een pagina
+Alle pagina's gebruiken echte gegevens uit de database (sinds ALG6, #64). Bouw je een nieuwe pagina of een extra (EX1–EX3), werk dan zo, één pagina per keer, en volg daarbij "OOP zoals in de les":
 
 1. Kijk in `database/schema.sql` welke tabellen en kolommen je nodig hebt, en in `database/seed.sql` welke testgegevens er zijn.
 2. Zoek de klasse in `classes/Models/` die bij de gegevens hoort (`Customer`, `Vehicle`, `Helper`, `Call`…). Bestaat ze nog niet, maak ze dan.
 3. Schrijf in die klasse een `static` methode die de gegevens ophaalt: `getById($id)` voor één rij, `getAll()` of `getByCustomerId($customerId)` voor een lijst. Bestaat er al een methode die doet wat je nodig hebt, gebruik die dan.
-4. Vervang op de pagina de nepdata door een `use` van de klasse (en `bootstrap.php` bovenaan) en een aanroep van de methode. Geen rij gevonden (`false`)? Toon dan de foutpagina van de rol (`fout.php`).
-5. Pas in de HTML de sleutels één keer aan naar de kolomnamen: `$customer['firstName']` wordt `$customer['first_name']`.
+4. Haal de gegevens op de pagina op met een `use` van de klasse (en `bootstrap.php` bovenaan) en een aanroep van de methode. Geen rij gevonden (`false`)? Toon dan de foutpagina van de rol (`fout.php`). Bij een databasefout stuur je naar `fout.php?fout=500`.
+5. Gebruik in de HTML de kolomnamen als sleutel: `$customer['first_name']`, niet `$customer['firstName']`.
 6. Labels en opmaak komen uit de klasse, niet uit de pagina: `Call::getStatusLabel($call['status'])`, `Helper::getVehicleTypeLabels()`. Een datum uit de database (`1999-07-13`) toon je als `13/07/1999`.
 7. Een formulier verwerk je zoals in "De pagina": de setters controleren de invoer, `save()` of `update()` slaat op.
 8. Test met de gegevens uit `seed.sql`, ook de fouten (lege velden, gegevens van een andere klant). Controleer in phpMyAdmin wat er in de database staat.
@@ -266,9 +270,9 @@ Daarbij geldt altijd:
 - Queries staan in een klasse, nooit in een bestand dat HTML toont.
 - Paginatoestanden zoals `$dashboardState` zijn geen kolommen. Een methode van de klasse berekent ze uit de echte gegevens.
 - Vaste teksten (koppen, uitleg, knoppen, privacyvoorwaarden) blijven in de HTML.
-- Tot ALG6 (#64) staat bovenaan de pagina tijdelijk een vaste id uit `seed.sql`, bv. `$customerId = 1;` met het commentaar `// Tijdelijk: later uit de sessie na het aanmelden`. In ALG6 wordt die `$_SESSION['user_id']` (zie "Aanmelden en de sessie").
+- De id van de aangemelde persoon komt uit de sessie (`$customerId = $_SESSION['user_id'];`), nooit een vaste id (zie "Aanmelden en de sessie").
 
-Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pechverhelper/profiel.php` (Helper) en `klant/voertuig-wijzigen.php` (Vehicle).
+Voorbeelden: `klant/profiel.php` (Customer), `pechverhelper/profiel.php` (Helper) en `klant/voertuig-wijzigen.php` (Vehicle).
 
 ## Beveiliging
 - Hou geheimen en gevoelige gegevens buiten commits, zoals wachtwoorden, API-sleutels, privésleutels en databasegegevens.
@@ -279,7 +283,7 @@ Voorbeelden die al echte gegevens gebruiken: `klant/profiel.php` (Customer), `pe
 - Bescherm tegen XSS door elke waarde die je toont door `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` te halen, bij elke `echo`. Dat geldt ook voor foutmeldingen, waarden uit de database en waarden uit een klasse.
 - Maak wachtwoordhashes met `password_hash()` en controleer ze met `password_verify()`. Wachtwoorden in platte tekst, MD5 en SHA1 zijn niet toegestaan.
 - Controleer elk formulier ook op de server. `required` in de HTML is niet genoeg.
-- Elke pagina controleert op de server of de aangemelde persoon de juiste rol heeft (klant, pechverhelper of admin). Zo niet, dan stuurt ze hem weg. Die controle komt in ALG3, en in ALG6 (#64) op elke pagina.
+- Elke pagina controleert op de server of de aangemelde persoon de juiste rol heeft (klant, pechverhelper of admin). Zo niet, dan stuurt `includes/check-role.php` hem weg (zie "Aanmelden en de sessie").
 
 ## Red flags
 Controleer bij elke wijziging op onderstaande punten en op alles onder "Beveiliging". Schrijf zelf nooit code met een red flag. Zie je er een in bestaande code, waarschuw dan de student, leg uit waarom het een probleem is en stel een oplossing voor. Pas code buiten het issue niet aan zonder toestemming.
@@ -298,7 +302,7 @@ Elk bestand heeft één eigenaar: een groep issues uit de featurelijst. Werk all
 | Aanmelden en wachtwoorden: `afmelden.php`, `*/aanmelden.php`, `*/wachtwoord-vergeten.php`, `*/nieuw-wachtwoord.php`, `klant/wachtwoord-wijzigen.php`, en `*/fout.php`, `*/privacy.php`, `klant/index.php` | Algemeen (ALG1–ALG5) |
 | `admin/` en `css/components/admin/` | Admin (AD1–AD5) |
 | `pechverhelper/` (behalve aanmelden en wachtwoorden), `css/components/pechverhelper/` en `js/pechverhelper/` | Pechverhelper (PV1–PV5) |
-| `klant/registratie-*.php`, `account-aangemaakt.php`, `abonnement.php`, `betalen.php`, `verlengen.php`, `voertuig-toevoegen.php`, `voertuig-wijzigen.php`, `profiel.php`, hun CSS en `js/invoer-opmaak.js` | Klant A (KA1–KA5) |
+| `klant/registratie-*.php`, `account-aangemaakt.php`, `abonnement.php`, `betalen.php`, `verlengen.php`, `voertuig-toevoegen.php`, `voertuig-wijzigen.php`, `profiel.php`, hun CSS, `js/invoer-opmaak.js` en `js/locatie-toestaan.js` | Klant A (KA1–KA5) |
 | `klant/dashboard.php`, `pech-melden.php`, `pech-bevestiging.php`, `oproepen.php`, `oproep-status.php`, hun CSS, `js/kaart.js`, `js/oproep-volgen.js` en `js/leaflet/` | Klant B (KB1–KB5) |
 
 | Klasse | Eigenaar | Wie gebruikt ze ook |

@@ -6,8 +6,9 @@ use Roadly\Price;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
-// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
-$headerType = 'main';
+// Kop van deze pagina: de publieke kop (logo en Aanmelden), zonder menu of tabbalk.
+// Na de registratie is de klant nog niet aangemeld: de links van het menu zouden naar de aanmeldpagina sturen.
+$headerType = 'public';
 
 // Alleen na het registreren: registratie-betalen.php zette de id van de nieuwe factuur in de sessie
 $invoice = false;
@@ -87,8 +88,9 @@ $summaryRows = [
                 <h2 class="card__title" id="location-title">Sta je locatie toe</h2>
                 <p class="card__body">Meld je pech, dan sturen we je locatie naar de pechverhelper. Zonder locatie kan je geen oproep doen.</p>
                 <p class="card__text">We gebruiken je locatie alleen als je pech meldt.</p>
-                <!-- Doet nog niets: later vraagt JS de toestemming via navigator.geolocation -->
-                <button class="button button--secondary" type="button">Locatie toestaan</button>
+                <!-- js/locatie-toestaan.js vraagt de toestemming met navigator.geolocation en toont hieronder of het lukte -->
+                <p class="card__text" id="location-status" role="status" hidden></p>
+                <button class="button button--secondary" id="location-button" type="button">Locatie toestaan</button>
             </section>
 
             <a class="button button--primary form__button" href="aanmelden.php">Aanmelden</a>
@@ -96,5 +98,6 @@ $summaryRows = [
     </main>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+    <script src="../js/locatie-toestaan.js"></script>
 </body>
 </html>

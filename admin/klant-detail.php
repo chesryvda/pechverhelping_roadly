@@ -7,10 +7,13 @@ use Roadly\Models\Invoice;
 use Roadly\Models\Call;
 use Roadly\Format;
 use Roadly\Price;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
+// Alleen een aangemelde admin, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
@@ -39,9 +42,7 @@ foreach ($vehicles as $vehicle) {
 $error = '';
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
         if (!isset($_POST['invoice_id']) || !array_key_exists($_POST['invoice_id'], $customerInvoices)) {
             throw new Exception('Deze factuur hoort niet bij deze klant.');
         }

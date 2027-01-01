@@ -4,24 +4,25 @@ use Roadly\Models\Call;
 use Roadly\Models\Helper;
 use Roadly\Models\Assignment;
 use Roadly\Format;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
+// Alleen een aangemelde pechverhelper, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$helperId = 1;
+// De aangemelde pechverhelper (ALG2)
+$helperId = $_SESSION['user_id'];
 
 // Dossier afsluiten met Opgelost (PRD P3). Doorverwezen naar garage gaat via afsluiten.php.
 $callClosed = false;
 
 if (isset($_POST['close_status'])) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $callId = 0;
         if (isset($_POST['call_id'])) {
@@ -69,39 +70,23 @@ if ($call) {
     $statusLabel = Call::getStatusLabel($call['status']);
 
     $customerName = $call['customer_first_name'] . ' ' . $call['customer_last_name'];
-    $minutesSinceCall = Call::getMinutesSince($call['created_at']);
+    // Hoe lang de oproep al loopt, kort genoeg voor de teller: "45 min", "9 u" of "24 d"
+    $timeSinceCall = Format::elapsed(Call::getMinutesSince($call['created_at']));
     $locationText = Call::getLocationText($call);
 
-    // Bezig: het uur van aankomst, anders het uur van aanvaarden (via Format, nooit zelf een formaat typen)
-    if ($isAtCustomer && $call['arrived_at'] !== null) {
-        $counterDateTime = $call['arrived_at'];
-        $counterLabel = 'aangekomen om';
-    } else {
-        $counterDateTime = $call['accepted_at'];
-        $counterLabel = 'geaccepteerd om';
-    }
+    // Bezig: het uur van aankomst, anders het uur van aanvaarden
+    $counter = Call::getHelperCounter($call);
+    $counterDateTime = $counter['dateTime'];
+    $counterLabel = $counter['label'];
 
     // Een beschrijving is optioneel (K05)
-    $description = $call['description'];
-    if ($description === null || trim($description) === '') {
-        $description = 'De klant gaf geen beschrijving.';
-    }
-
-    // Codes zoals vehicle_types.vehicle_type in database/schema.sql
-    $vehicleTypeLabels = Helper::getVehicleTypeLabels();
-    $vehicleDetails = [
-        'Nummerplaat' => $call['license_plate'],
-        'Soort' => $vehicleTypeLabels[$call['vehicle_type']],
-        'Bouwjaar' => $call['build_year'],
-    ];
+    $description = Call::getDescriptionText($call['description']);
+    $vehicleDetails = Call::getVehicleDetails($call);
 
     // Jouw laatste locatie voor de kaart, of leeg als die er (nog) niet is
-    $helperLat = '';
-    $helperLng = '';
-    if ($helper['current_lat'] !== null && $helper['current_lng'] !== null) {
-        $helperLat = $helper['current_lat'];
-        $helperLng = $helper['current_lng'];
-    }
+    $helperLocation = Helper::getMapLocation($helper);
+    $helperLat = $helperLocation['lat'];
+    $helperLng = $helperLocation['lng'];
 }
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -130,7 +115,7 @@ if ($call) {
                             <p class="counter-tile__label"><?php echo htmlspecialchars($counterLabel, ENT_QUOTES, 'UTF-8'); ?></p>
                         </div>
                         <div class="counter-tile">
-                            <p class="counter-tile__value"><?php echo htmlspecialchars($minutesSinceCall, ENT_QUOTES, 'UTF-8'); ?> min</p>
+                            <p class="counter-tile__value"><?php echo htmlspecialchars($timeSinceCall, ENT_QUOTES, 'UTF-8'); ?></p>
                             <p class="counter-tile__label">sinds de oproep</p>
                         </div>
                     </div>

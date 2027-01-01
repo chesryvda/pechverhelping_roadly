@@ -1,6 +1,6 @@
 // Kaart en locatie voor Roadly, met Leaflet en de kaart van OpenStreetMap.
 // Laad op de pagina eerst js/leaflet/leaflet.css en js/leaflet/leaflet.js, daarna dit bestand.
-// showMap, addPin, findCity en askLocation zijn herbruikbaar (later ook voor PV en het dashboard).
+// showMap, addPin, findCity en askLocation zijn herbruikbaar: ook klant/dashboard.php en js/pechverhelper/oproep-kaart.js gebruiken ze.
 // startReportLocation hoort bij klant/pech-melden.php.
 
 const mapZoom = 16;

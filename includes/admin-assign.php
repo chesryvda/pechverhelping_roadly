@@ -1,10 +1,11 @@
 <?php
 // Toewijzen (AD2, A-04): de admin wijst een wachtende oproep zelf toe aan een pechverhelper.
 // Gedeeld door admin/oproepen.php en admin/dashboard.php. Gebruik bovenaan de pagina, na csrf.php:
-//   $assignPage = 'oproepen.php';   // de pagina zelf: daar gaat het formulier en "Annuleren" naartoe
+//   $assignPage = 'oproepen.php?status=wachten&pagina=1';   // de pagina zelf, met de filter: daar gaan het formulier,
+//                                                           // "Annuleren" en de doorverwijzing na het toewijzen naartoe
 //   include __DIR__ . '/../includes/admin-assign.php';
 // Daarna zijn er: $assignCall (de oproep voor de dialoog, of null), $availableHelpers en $assignError.
-// De dialoog opent met een link: <pagina>?toewijzen=<call_id>. De HTML staat in includes/admin-assign-dialog.php.
+// De dialoog opent met een link: $assignPage . '&toewijzen=' . <call_id>. De HTML staat in includes/admin-assign-dialog.php.
 use Roadly\Models\Call;
 use Roadly\Models\Assignment;
 
@@ -17,9 +18,7 @@ if (isset($_GET['toewijzen']) && ctype_digit($_GET['toewijzen'])) {
 // "Toewijzen" in de dialoog: de gekozen pechverhelper krijgt een voorstel, de oproep gaat op Toegewezen
 if (!empty($_POST) && isset($_POST['action']) && $_POST['action'] === 'assign-call') {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/check-csrf.php';
         if (empty($_POST['call_id']) || empty($_POST['helper_id'])) {
             throw new Exception('Kies een pechverhelper.');
         }

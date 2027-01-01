@@ -58,11 +58,12 @@ function showCalls(calls) {
         });
 
         // Niet meer bij de lopende oproepen: opgelost, garage of geannuleerd.
-        // Eén keer opnieuw laden. Daarna staat deze oproep niet meer op de pagina, dus dit gebeurt niet opnieuw.
+        // Eén keer opnieuw laden, met de oproep erbij: het dashboard toont dan hoe ze afliep (K09).
+        // Daarna staat deze oproep niet meer op de pagina, dus dit gebeurt niet opnieuw.
         if (call === undefined) {
             if (!isReloading) {
                 isReloading = true;
-                window.location.href = 'dashboard.php';
+                window.location.href = 'dashboard.php?afgesloten=' + encodeURIComponent(callId);
             }
             return;
         }

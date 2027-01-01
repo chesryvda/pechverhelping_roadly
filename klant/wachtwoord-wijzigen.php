@@ -20,9 +20,7 @@ $customer = Customer::getById($_SESSION['user_id']);
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // Eerst het huidige wachtwoord: zo kan iemand aan een computer die openstaat het wachtwoord niet zomaar veranderen
         if (!Customer::canLogin($customer['email'], $_POST['current_password'])) {
@@ -74,7 +72,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="current-password">Huidig wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="current-password" name="current_password" type="password" autocomplete="current-password" required>
+                        <input class="input__control" id="current-password" name="current_password" maxlength="72" type="password" autocomplete="current-password" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
@@ -84,7 +82,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="new-password">Nieuw wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="8" aria-describedby="new-password-hint" required>
+                        <input class="input__control" id="new-password" name="new_password" maxlength="72" type="password" autocomplete="new-password" minlength="8" aria-describedby="new-password-hint" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>

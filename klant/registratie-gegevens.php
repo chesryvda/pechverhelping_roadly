@@ -38,9 +38,7 @@ if (isset($_SESSION['registration_customer'])) {
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $customer = new Customer();
         $customer->setFirstName($_POST['first_name']);
@@ -109,14 +107,14 @@ if (!empty($_POST)) {
                     <div class="input">
                         <label class="input__label" for="first-name">Voornaam</label>
                         <div class="input__box">
-                            <input class="input__control" id="first-name" name="first_name" type="text" autocomplete="given-name" value="<?php echo htmlspecialchars($formValues['first_name'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            <input class="input__control" id="first-name" name="first_name" maxlength="100" type="text" autocomplete="given-name" value="<?php echo htmlspecialchars($formValues['first_name'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
                     </div>
 
                     <div class="input">
                         <label class="input__label" for="last-name">Familienaam</label>
                         <div class="input__box">
-                            <input class="input__control" id="last-name" name="last_name" type="text" autocomplete="family-name" value="<?php echo htmlspecialchars($formValues['last_name'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            <input class="input__control" id="last-name" name="last_name" maxlength="100" type="text" autocomplete="family-name" value="<?php echo htmlspecialchars($formValues['last_name'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
                     </div>
                 </div>
@@ -124,7 +122,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="email">E-mail</label>
                     <div class="input__box">
-                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
+                        <input class="input__control" id="email" name="email" maxlength="255" type="email" autocomplete="email" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
                     </div>
                     <p class="input__hint" id="email-hint">Hiermee meld je aan. Je facturen vind je in de app.</p>
                 </div>
@@ -132,7 +130,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="phone">Telefoonnummer</label>
                     <div class="input__box">
-                        <input class="input__control" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0478 12 34 56" aria-describedby="phone-hint" value="<?php echo htmlspecialchars($formValues['phone'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="phone" name="phone" maxlength="30" type="tel" inputmode="tel" autocomplete="tel" placeholder="0478 12 34 56" aria-describedby="phone-hint" value="<?php echo htmlspecialchars($formValues['phone'], ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                     <p class="input__hint" id="phone-hint">De pechverhelper belt je op dit nummer.</p>
                 </div>
@@ -140,7 +138,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="birth-date">Geboortedatum</label>
                     <div class="input__box">
-                        <input class="input__control" id="birth-date" name="birth_date" type="text" inputmode="numeric" autocomplete="bday" placeholder="13/07/1999" value="<?php echo htmlspecialchars($formValues['birth_date'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="birth-date-hint" required>
+                        <input class="input__control" id="birth-date" name="birth_date" maxlength="10" type="text" inputmode="numeric" autocomplete="bday" placeholder="13/07/1999" value="<?php echo htmlspecialchars($formValues['birth_date'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="birth-date-hint" required>
                     </div>
                     <p class="input__hint" id="birth-date-hint">dd/mm/jjjj. Typ alleen de cijfers, de schuine strepen komen er vanzelf bij.</p>
                 </div>
@@ -148,7 +146,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="password">Wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-hint" required>
+                        <input class="input__control" id="password" name="password" maxlength="72" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-hint" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
@@ -162,14 +160,14 @@ if (!empty($_POST)) {
                     <div class="input">
                         <label class="input__label" for="street">Straat</label>
                         <div class="input__box">
-                            <input class="input__control" id="street" name="street" type="text" autocomplete="address-line1" value="<?php echo htmlspecialchars($formValues['street'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            <input class="input__control" id="street" name="street" maxlength="150" type="text" autocomplete="address-line1" value="<?php echo htmlspecialchars($formValues['street'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
                     </div>
 
                     <div class="input form__field-small">
                         <label class="input__label" for="house-number">Huisnummer</label>
                         <div class="input__box">
-                            <input class="input__control" id="house-number" name="house_number" type="text" value="<?php echo htmlspecialchars($formValues['house_number'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            <input class="input__control" id="house-number" name="house_number" maxlength="20" type="text" value="<?php echo htmlspecialchars($formValues['house_number'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
                     </div>
                 </div>
@@ -178,14 +176,14 @@ if (!empty($_POST)) {
                     <div class="input">
                         <label class="input__label" for="postal-code">Postcode</label>
                         <div class="input__box">
-                            <input class="input__control" id="postal-code" name="postal_code" type="text" inputmode="numeric" pattern="[1-9][0-9]{3}" autocomplete="postal-code" value="<?php echo htmlspecialchars($formValues['postal_code'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            <input class="input__control" id="postal-code" name="postal_code" maxlength="4" placeholder="2000" type="text" inputmode="numeric" pattern="[1-9][0-9]{3}" autocomplete="postal-code" value="<?php echo htmlspecialchars($formValues['postal_code'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
                     </div>
 
                     <div class="input">
                         <label class="input__label" for="city">Gemeente</label>
                         <div class="input__box">
-                            <input class="input__control" id="city" name="city" type="text" autocomplete="address-level2" value="<?php echo htmlspecialchars($formValues['city'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            <input class="input__control" id="city" name="city" maxlength="100" type="text" autocomplete="address-level2" value="<?php echo htmlspecialchars($formValues['city'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
                     </div>
                 </div>
@@ -193,7 +191,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="country">Land</label>
                     <div class="input__box">
-                        <input class="input__control" id="country" name="country" type="text" autocomplete="country-name" value="<?php echo htmlspecialchars($formValues['country'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="country" name="country" maxlength="100" type="text" autocomplete="country-name" value="<?php echo htmlspecialchars($formValues['country'], ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 

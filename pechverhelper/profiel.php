@@ -1,14 +1,17 @@
 <?php
-// Rol van deze pagina: de header en de footer tonen de juiste variant
-$role = 'pechverhelper';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
 
-// Tijdelijk: later uit de sessie na het aanmelden (G-01)
-$helperId = 1;
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'pechverhelper';
+// Alleen een aangemelde pechverhelper, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+
+// De aangemelde pechverhelper (ALG2)
+$helperId = $_SESSION['user_id'];
 
 $helper = Helper::getById($helperId);
 

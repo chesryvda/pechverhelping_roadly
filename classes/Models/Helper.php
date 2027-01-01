@@ -180,6 +180,9 @@ class Helper
         if (empty($firstName)) {
             throw new Exception('Vul je voornaam in.');
         }
+        if (mb_strlen($firstName) > 100) {
+            throw new Exception('Je voornaam mag maximaal 100 tekens hebben.');
+        }
         $this->firstName = $firstName;
         return $this;
     }
@@ -194,6 +197,9 @@ class Helper
         $lastName = trim($lastName);
         if (empty($lastName)) {
             throw new Exception('Vul je familienaam in.');
+        }
+        if (mb_strlen($lastName) > 100) {
+            throw new Exception('Je familienaam mag maximaal 100 tekens hebben.');
         }
         $this->lastName = $lastName;
         return $this;
@@ -360,6 +366,9 @@ class Helper
         $options = [
             'cost' => 12,
         ];
+        if (strlen($password) > 72) {
+            throw new Exception('Kies een wachtwoord van maximaal 72 tekens.');
+        }
         $this->passwordHash = password_hash($password, PASSWORD_DEFAULT, $options);
         return $this;
     }
@@ -428,6 +437,9 @@ class Helper
         }
         if (Helper::getByEmail($email)) {
             throw new Exception('Dit e-mailadres is al in gebruik. Kies een ander bedrijfs-e-mailadres.');
+        }
+        if (mb_strlen($email) > 255) {
+            throw new Exception('Het e-mailadres mag maximaal 255 tekens hebben.');
         }
         $this->email = $email;
         return $this;
@@ -524,5 +536,15 @@ class Helper
         }
         $statement->bindValue(':helper_id', $this->getId());
         return $statement->execute();
+    }
+
+    // De laatste locatie van de pechverhelper voor de kaart, of lege tekst als die er (nog) niet is (ALG6 #64).
+    // $helper is een rij uit getById().
+    public static function getMapLocation($helper)
+    {
+        if ($helper['current_lat'] !== null && $helper['current_lng'] !== null) {
+            return ['lat' => $helper['current_lat'], 'lng' => $helper['current_lng']];
+        }
+        return ['lat' => '', 'lng' => ''];
     }
 }

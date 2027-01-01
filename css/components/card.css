@@ -40,20 +40,6 @@
     gap: var(--space-2);
 }
 
-.card__header--control {
-    gap: var(--space-3);
-    min-height: var(--space-12);
-}
-
-/* Titel en uitleg onder elkaar, naast een schakelaar in de header */
-.card__content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 0;
-}
-
 /* Klein grijs label boven de inhoud, bv. "Klant" of "Locatie" */
 .card__label {
     color: var(--color-grey-dark);

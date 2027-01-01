@@ -1,17 +1,20 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Vehicle;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Voertuig wijzigen';
 $headerBackPage = 'abonnement.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden (G-01)
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 $vehicleTypes = Vehicle::getVehicleTypes();
 $vehicle = false;
@@ -45,9 +48,7 @@ try {
     }
 
     if (!empty($_POST) && $blockMessage === '') {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $updatedVehicle = new Vehicle();
         $updatedVehicle->setId($vehicle['vehicle_id']);
@@ -146,7 +147,7 @@ $showForm = $vehicle && $blockMessage === '' && $successMessage === '';
                     <div class="input">
                         <label class="input__label" for="license-plate">Nieuwe nummerplaat</label>
                         <div class="input__box">
-                            <input class="input__control" id="license-plate" name="license_plate" type="text" autocapitalize="characters" placeholder="1-ABC-234" value="<?php echo htmlspecialchars($formValues['license_plate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
+                            <input class="input__control" id="license-plate" name="license_plate" maxlength="9" type="text" autocapitalize="characters" placeholder="1-ABC-234" value="<?php echo htmlspecialchars($formValues['license_plate'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="license-plate-hint" required>
                         </div>
                         <p class="input__hint" id="license-plate-hint">Zoals op je inschrijvingsbewijs. De streepjes komen er vanzelf bij.</p>
                     </div>
@@ -165,7 +166,7 @@ $showForm = $vehicle && $blockMessage === '' && $successMessage === '';
                     <div class="input">
                         <label class="input__label" for="build-year">Bouwjaar</label>
                         <div class="input__box">
-                            <input class="input__control" id="build-year" name="build_year" type="text" inputmode="numeric" pattern="[0-9]{4}" value="<?php echo htmlspecialchars($formValues['build_year'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="build-year-hint" required>
+                            <input class="input__control" id="build-year" name="build_year" maxlength="4" placeholder="2021" type="text" inputmode="numeric" pattern="[0-9]{4}" value="<?php echo htmlspecialchars($formValues['build_year'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="build-year-hint" required>
                         </div>
                         <p class="input__hint" id="build-year-hint">4 cijfers, bijvoorbeeld 2021.</p>
                     </div>

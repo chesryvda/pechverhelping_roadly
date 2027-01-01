@@ -30,9 +30,7 @@ $successMessage = '';
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $email = trim($_POST['email']);
         if (empty($email) || empty($_POST['password'])) {
@@ -114,14 +112,14 @@ if ($loginState === 'wachtwoord-gewijzigd') {
                 <div class="input">
                     <label class="input__label" for="email">Bedrijfs-e-mail</label>
                     <div class="input__box">
-                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="email" name="email" maxlength="255" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="password">Wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-help" required>
+                        <input class="input__control" id="password" name="password" maxlength="72" type="password" autocomplete="current-password" aria-describedby="password-help" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>

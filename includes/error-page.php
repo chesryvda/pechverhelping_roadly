@@ -12,9 +12,6 @@
 // Alleen de klant krijgt de belknop: wie in panne staat, moet Roadly altijd kunnen bellen (zoals in de footer)
 $showPhoneButton = $role === 'klant';
 
-// Telefoonnummer van Roadly: nepdata, het echte nummer komt later uit de instellingen
-$roadlyPhoneLink = '+3290000000';
-
 $serverErrorText = 'Je gegevens zijn niet verloren. Probeer het opnieuw.';
 if ($showPhoneButton) {
     $serverErrorText .= ' Bij pech kun je altijd Roadly bellen.';
@@ -62,7 +59,7 @@ http_response_code((int) $errorType);
             <p><?php echo htmlspecialchars($error['text'], ENT_QUOTES, 'UTF-8'); ?></p>
             <a class="button button--primary form__button" href="<?php echo htmlspecialchars($error['buttonLink'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($error['buttonText'], ENT_QUOTES, 'UTF-8'); ?></a>
             <?php if ($showPhoneButton): ?>
-            <a class="button button--tertiary" href="tel:<?php echo htmlspecialchars($roadlyPhoneLink, ENT_QUOTES, 'UTF-8'); ?>">
+            <a class="button button--tertiary" href="<?php echo htmlspecialchars($roadlyTelLink, ENT_QUOTES, 'UTF-8'); ?>">
                 <img src="../assets/icons/phone.svg" alt="" width="20" height="20">
                 Bel Roadly
             </a>
