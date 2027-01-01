@@ -29,6 +29,10 @@ use PDO;
                     DATABASE_SETTINGS["db"]["password"],
                     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
                 );
+                // Dezelfde tijd in MySQL als in PHP (Europe/Brussels, zie bootstrap.php).
+                // Online (Railway) draait MySQL in UTC: zonder deze regel zouden NOW() en CURDATE() een uur verschillen
+                // van de uren die PHP toont. date('P') geeft het verschil met UTC, bv. +01:00 in de winter en +02:00 in de zomer.
+                self::$conn->exec("SET time_zone = '" . date('P') . "'");
             }
             return self::$conn;
         }
