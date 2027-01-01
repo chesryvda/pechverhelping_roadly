@@ -13,7 +13,7 @@ $headerBackPage = 'index.php';
 // Toestanden (Figma):
 //   'leeg'                 K00b eerste keer op de pagina
 //   'fout'                 K00d e-mail of wachtwoord klopt niet
-//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld (nepdata: extra feature, bespreken in de teammeeting)
+//   'sessie-verlopen'      K00e de klant was te lang niet actief en is afgemeld (nog niet gebouwd: extra feature, bespreken in de call)
 //   'wachtwoord-gewijzigd' K00i de klant heeft net een nieuw wachtwoord gekozen (via nieuw-wachtwoord.php)
 $loginState = 'leeg';
 if (isset($_GET['gewijzigd'])) {

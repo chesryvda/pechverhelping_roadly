@@ -47,7 +47,7 @@ try {
 } catch (PDOException $e) {
     // Databasefout: toon de technische melding niet aan de klant
     error_log('verlengen.php: ' . $e->getMessage());
-    header('Location: fout.php');
+    header('Location: fout.php?fout=500');
     exit;
 }
 
