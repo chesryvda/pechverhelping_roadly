@@ -4,7 +4,7 @@ Pechverhelping-applicatie in PHP + MySQL (OOP). Klanten worden lid voor een jaar
 
 Functionaliteit, prijzen en regels staan in [PRD.md](PRD.md). Afspraken voor ontwikkelaars en AI staan in [AGENTS.md](AGENTS.md).
 
-**Online:** nog niet, volgt later op Railway (zie [Online zetten](#online-zetten-railway)).
+**Online:** https://pechverhelpingroadly-production.up.railway.app (op Railway, zie [Online zetten](#online-zetten-railway)). De testaccounts krijg je privé van Chesry.
 
 ## Team
 
