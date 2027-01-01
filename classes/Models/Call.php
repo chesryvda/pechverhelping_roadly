@@ -648,18 +648,18 @@ class Call
 
         if ($call['status'] === 'onderweg') {
             return [
-                ['value' => (string) $minutesSinceCall, 'label' => 'min sinds je oproep'],
+                ['value' => Format::elapsed($minutesSinceCall), 'label' => 'sinds je oproep'],
                 ['value' => Format::time($call['accepted_at']), 'label' => 'aangenomen om'],
             ];
         }
         if ($call['status'] === 'bezig') {
             return [
                 ['value' => Format::time($call['arrived_at']), 'label' => 'aangekomen om'],
-                ['value' => (string) $minutesSinceCall, 'label' => 'min sinds je oproep'],
+                ['value' => Format::elapsed($minutesSinceCall), 'label' => 'sinds je oproep'],
             ];
         }
         return [
-            ['value' => $minutesSinceCall . ' min', 'label' => 'sinds je oproep'],
+            ['value' => Format::elapsed($minutesSinceCall), 'label' => 'sinds je oproep'],
             ['value' => Format::time($call['created_at']), 'label' => 'gemeld om'],
         ];
     }

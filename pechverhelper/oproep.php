@@ -70,7 +70,8 @@ if ($call) {
     $statusLabel = Call::getStatusLabel($call['status']);
 
     $customerName = $call['customer_first_name'] . ' ' . $call['customer_last_name'];
-    $minutesSinceCall = Call::getMinutesSince($call['created_at']);
+    // Hoe lang de oproep al loopt, kort genoeg voor de teller: "45 min", "9 u" of "24 d"
+    $timeSinceCall = Format::elapsed(Call::getMinutesSince($call['created_at']));
     $locationText = Call::getLocationText($call);
 
     // Bezig: het uur van aankomst, anders het uur van aanvaarden
@@ -114,7 +115,7 @@ if ($call) {
                             <p class="counter-tile__label"><?php echo htmlspecialchars($counterLabel, ENT_QUOTES, 'UTF-8'); ?></p>
                         </div>
                         <div class="counter-tile">
-                            <p class="counter-tile__value"><?php echo htmlspecialchars($minutesSinceCall, ENT_QUOTES, 'UTF-8'); ?> min</p>
+                            <p class="counter-tile__value"><?php echo htmlspecialchars($timeSinceCall, ENT_QUOTES, 'UTF-8'); ?></p>
                             <p class="counter-tile__label">sinds de oproep</p>
                         </div>
                     </div>
