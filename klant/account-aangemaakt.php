@@ -6,8 +6,9 @@ use Roadly\Price;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
-// Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
-$headerType = 'main';
+// Kop van deze pagina: de publieke kop (logo en Aanmelden), zonder menu of tabbalk.
+// Na de registratie is de klant nog niet aangemeld: de links van het menu zouden naar de aanmeldpagina sturen.
+$headerType = 'public';
 
 // Alleen na het registreren: registratie-betalen.php zette de id van de nieuwe factuur in de sessie
 $invoice = false;
