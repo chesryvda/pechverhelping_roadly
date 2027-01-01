@@ -178,6 +178,10 @@ class Call
 
     public function setDescription($description)
     {
+        // Een beschrijving is optioneel (K05): leeg of null mag
+        if ($description !== null && mb_strlen($description) > 1000) {
+            throw new Exception('Je beschrijving mag maximaal 1000 tekens hebben.');
+        }
         $this->description = $description;
         return $this;
     }
@@ -250,6 +254,9 @@ class Call
 
     public function setStreet($street)
     {
+        if ($street !== null && mb_strlen($street) > 150) {
+            throw new Exception('De straat van je locatie is te lang. Tik op Opnieuw zoeken.');
+        }
         $this->street = $street;
         return $this;
     }
@@ -300,6 +307,9 @@ class Call
 
     public function setLocationDetail($locationDetail)
     {
+        if ($locationDetail !== null && mb_strlen($locationDetail) > 255) {
+            throw new Exception('De extra uitleg over je locatie mag maximaal 255 tekens hebben.');
+        }
         $this->locationDetail = $locationDetail;
         return $this;
     }
@@ -327,6 +337,9 @@ class Call
 
     public function setProblem($problem)
     {
+        if ($problem !== null && mb_strlen($problem) > 1000) {
+            throw new Exception('Het probleem mag maximaal 1000 tekens hebben.');
+        }
         $this->problem = $problem;
         return $this;
     }

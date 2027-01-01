@@ -53,6 +53,9 @@ class Customer
         if (empty($firstName)) {
             throw new Exception('Vul je voornaam in.');
         }
+        if (mb_strlen($firstName) > 100) {
+            throw new Exception('Je voornaam mag maximaal 100 tekens hebben.');
+        }
         $this->firstName = $firstName;
         return $this;
     }
@@ -67,6 +70,9 @@ class Customer
         $lastName = trim($lastName);
         if (empty($lastName)) {
             throw new Exception('Vul je familienaam in.');
+        }
+        if (mb_strlen($lastName) > 100) {
+            throw new Exception('Je familienaam mag maximaal 100 tekens hebben.');
         }
         $this->lastName = $lastName;
         return $this;
@@ -98,6 +104,9 @@ class Customer
             throw new Exception('Dit e-mailadres hoort al bij een ander account.');
         }
 
+        if (mb_strlen($email) > 255) {
+            throw new Exception('Je e-mailadres mag maximaal 255 tekens hebben.');
+        }
         $this->email = $email;
         return $this;
     }
@@ -180,6 +189,9 @@ class Customer
         if (empty($street)) {
             throw new Exception('Vul je straat in.');
         }
+        if (mb_strlen($street) > 150) {
+            throw new Exception('Je straat mag maximaal 150 tekens hebben.');
+        }
         $this->street = $street;
         return $this;
     }
@@ -194,6 +206,9 @@ class Customer
         $houseNumber = trim($houseNumber);
         if (empty($houseNumber)) {
             throw new Exception('Vul je huisnummer in.');
+        }
+        if (mb_strlen($houseNumber) > 20) {
+            throw new Exception('Je huisnummer mag maximaal 20 tekens hebben.');
         }
         $this->houseNumber = $houseNumber;
         return $this;
@@ -226,6 +241,9 @@ class Customer
         if (empty($city)) {
             throw new Exception('Vul je gemeente in.');
         }
+        if (mb_strlen($city) > 100) {
+            throw new Exception('Je gemeente mag maximaal 100 tekens hebben.');
+        }
         $this->city = $city;
         return $this;
     }
@@ -241,6 +259,9 @@ class Customer
         if (empty($country)) {
             throw new Exception('Vul je land in.');
         }
+        if (mb_strlen($country) > 100) {
+            throw new Exception('Je land mag maximaal 100 tekens hebben.');
+        }
         $this->country = $country;
         return $this;
     }
@@ -250,6 +271,9 @@ class Customer
     {
         if (strlen($password) < 8) {
             throw new Exception('Kies een wachtwoord van minstens 8 tekens.');
+        }
+        if (strlen($password) > 72) {
+            throw new Exception('Kies een wachtwoord van maximaal 72 tekens.');
         }
         $this->passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
         return $this;

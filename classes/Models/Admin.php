@@ -55,6 +55,9 @@ class Admin
         if (empty($firstName)) {
             throw new Exception('Vul de voornaam in.');
         }
+        if (mb_strlen($firstName) > 100) {
+            throw new Exception('De voornaam mag maximaal 100 tekens hebben.');
+        }
         $this->firstName = $firstName;
         return $this;
     }
@@ -69,6 +72,9 @@ class Admin
         $lastName = trim($lastName);
         if (empty($lastName)) {
             throw new Exception('Vul de familienaam in.');
+        }
+        if (mb_strlen($lastName) > 100) {
+            throw new Exception('De familienaam mag maximaal 100 tekens hebben.');
         }
         $this->lastName = $lastName;
         return $this;
@@ -91,6 +97,9 @@ class Admin
         if (Admin::getByEmail($email)) {
             throw new Exception('Dit e-mailadres is al in gebruik. Kies een ander e-mailadres.');
         }
+        if (mb_strlen($email) > 255) {
+            throw new Exception('Het e-mailadres mag maximaal 255 tekens hebben.');
+        }
         $this->email = $email;
         return $this;
     }
@@ -104,6 +113,9 @@ class Admin
         $options = [
             'cost' => 12,
         ];
+        if (strlen($password) > 72) {
+            throw new Exception('Kies een wachtwoord van maximaal 72 tekens.');
+        }
         $this->passwordHash = password_hash($password, PASSWORD_DEFAULT, $options);
         return $this;
     }
