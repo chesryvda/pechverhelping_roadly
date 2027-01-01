@@ -73,36 +73,19 @@ if ($call) {
     $minutesSinceCall = Call::getMinutesSince($call['created_at']);
     $locationText = Call::getLocationText($call);
 
-    // Bezig: het uur van aankomst, anders het uur van aanvaarden (via Format, nooit zelf een formaat typen)
-    if ($isAtCustomer && $call['arrived_at'] !== null) {
-        $counterDateTime = $call['arrived_at'];
-        $counterLabel = 'aangekomen om';
-    } else {
-        $counterDateTime = $call['accepted_at'];
-        $counterLabel = 'geaccepteerd om';
-    }
+    // Bezig: het uur van aankomst, anders het uur van aanvaarden
+    $counter = Call::getHelperCounter($call);
+    $counterDateTime = $counter['dateTime'];
+    $counterLabel = $counter['label'];
 
     // Een beschrijving is optioneel (K05)
-    $description = $call['description'];
-    if ($description === null || trim($description) === '') {
-        $description = 'De klant gaf geen beschrijving.';
-    }
-
-    // Codes zoals vehicle_types.vehicle_type in database/schema.sql
-    $vehicleTypeLabels = Helper::getVehicleTypeLabels();
-    $vehicleDetails = [
-        'Nummerplaat' => $call['license_plate'],
-        'Soort' => $vehicleTypeLabels[$call['vehicle_type']],
-        'Bouwjaar' => $call['build_year'],
-    ];
+    $description = Call::getDescriptionText($call['description']);
+    $vehicleDetails = Call::getVehicleDetails($call);
 
     // Jouw laatste locatie voor de kaart, of leeg als die er (nog) niet is
-    $helperLat = '';
-    $helperLng = '';
-    if ($helper['current_lat'] !== null && $helper['current_lng'] !== null) {
-        $helperLat = $helper['current_lat'];
-        $helperLng = $helper['current_lng'];
-    }
+    $helperLocation = Helper::getMapLocation($helper);
+    $helperLat = $helperLocation['lat'];
+    $helperLng = $helperLocation['lng'];
 }
 ?><!DOCTYPE html>
 <html lang="nl">

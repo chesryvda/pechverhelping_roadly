@@ -525,4 +525,14 @@ class Helper
         $statement->bindValue(':helper_id', $this->getId());
         return $statement->execute();
     }
+
+    // De laatste locatie van de pechverhelper voor de kaart, of lege tekst als die er (nog) niet is (ALG6 #64).
+    // $helper is een rij uit getById().
+    public static function getMapLocation($helper)
+    {
+        if ($helper['current_lat'] !== null && $helper['current_lng'] !== null) {
+            return ['lat' => $helper['current_lat'], 'lng' => $helper['current_lng']];
+        }
+        return ['lat' => '', 'lng' => ''];
+    }
 }

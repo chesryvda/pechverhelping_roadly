@@ -878,4 +878,34 @@ class Call
 
         return null;
     }
+
+    // De teller op de pagina van de lopende oproep van de pechverhelper (PRD P3, ALG6 #64):
+    // bezig toont het uur van aankomst, anders het uur van aanvaarden
+    public static function getHelperCounter($call)
+    {
+        if ($call['status'] === 'bezig' && $call['arrived_at'] !== null) {
+            return ['label' => 'aangekomen om', 'dateTime' => $call['arrived_at']];
+        }
+        return ['label' => 'geaccepteerd om', 'dateTime' => $call['accepted_at']];
+    }
+
+    // De beschrijving van de klant, of een vaste tekst als hij er geen gaf (K05: een beschrijving is optioneel)
+    public static function getDescriptionText($description)
+    {
+        if ($description === null || trim($description) === '') {
+            return 'De klant gaf geen beschrijving.';
+        }
+        return $description;
+    }
+
+    // De gegevens van de auto bij een oproep, klaar voor de lijst op de pagina van de pechverhelper (ALG6 #64)
+    public static function getVehicleDetails($call)
+    {
+        $vehicleTypeLabels = Helper::getVehicleTypeLabels();
+        return [
+            'Nummerplaat' => $call['license_plate'],
+            'Soort' => $vehicleTypeLabels[$call['vehicle_type']],
+            'Bouwjaar' => $call['build_year'],
+        ];
+    }
 }

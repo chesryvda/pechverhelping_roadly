@@ -46,13 +46,7 @@ if (isset($_POST['offer_response'])) {
             $offerId = $_POST['offer_id'];
         }
 
-        if ($_POST['offer_response'] === 'aanvaard') {
-            Assignment::acceptOffer($offerId, $helperId);
-        } elseif ($_POST['offer_response'] === 'geweigerd') {
-            Assignment::refuseOffer($offerId, $helperId);
-        } else {
-            throw new Exception('Kies aanvaarden of weigeren.');
-        }
+        Assignment::respondToOffer($offerId, $helperId, $_POST['offer_response']);
 
         header('Location: inbox.php');
         exit;
