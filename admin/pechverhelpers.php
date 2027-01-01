@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
 use Roadly\Models\Assignment;
+use Roadly\Format;
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
@@ -56,11 +57,12 @@ if (isset($_GET['deactiveren']) && ctype_digit($_GET['deactiveren'])) {
 }
 
 // De lijst van de pechverhelpers uit de database (AD1, A-03), met hun status.
-// availabilityBadge: beschikbaar, pauze of offline (helpers.shift_status), of op-oproep (berekend: lopende oproep).
+// statusBadge: beschikbaar, pauze of offline (helpers.shift_status), op-oproep (berekend: lopende oproep) of gedeactiveerd.
 // refusalsThisWeek: weigeringen van maandag tot zondag (Assignment, van Aarn).
 $helpers = [];
 foreach (Helper::getAllForAdmin() as $row) {
-    $availability = Helper::getAvailability($row['shift_status'], $row['active_calls']);
+    // Beschikbaar, pauze, op oproep of offline, of Gedeactiveerd (js/admin/nu-actief.js vernieuwt die live, #96)
+    $status = Helper::getAdminStatus($row);
 
     $employeeNumber = $row['employee_number'];
     if ($employeeNumber === null) {
@@ -71,10 +73,8 @@ foreach (Helper::getAllForAdmin() as $row) {
         'helperId' => $row['helper_id'],
         'name' => $row['first_name'] . ' ' . $row['last_name'],
         'employeeNumber' => $employeeNumber,
-        'account' => Helper::getAccountLabel($row['is_active']),
-        'accountBadge' => Helper::getAccountBadge($row['is_active']),
-        'availability' => Helper::getAvailabilityLabel($availability),
-        'availabilityBadge' => $availability,
+        'status' => $status['label'],
+        'statusBadge' => $status['badge'],
         'vehicleTypes' => Helper::getVehicleTypes($row['helper_id']),
         'handledCalls' => $row['handled_calls'],
         'refusalsThisWeek' => Assignment::countRefusalsThisWeek($row['helper_id']),
@@ -83,6 +83,9 @@ foreach (Helper::getAllForAdmin() as $row) {
 }
 
 $vehicleTypeLabels = Helper::getVehicleTypeLabels();
+
+// Live vernieuwen: het uur van deze gegevens, voor de melding als vernieuwen niet lukt
+$lastUpdate = Format::time(date('Y-m-d H:i:s'));
 $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
 ?><!DOCTYPE html>
 <html lang="nl">
@@ -109,6 +112,12 @@ $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
             </div>
         <?php endif; ?>
 
+        <!-- js/admin/nu-actief.js toont dit als de status niet vernieuwd kan worden -->
+        <div class="alert alert--warning" id="refresh-error" role="alert" hidden>
+            <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
+            <p class="alert__text">We kunnen de status nu niet vernieuwen. Laatste update om <span id="last-update"><?php echo htmlspecialchars($lastUpdate, ENT_QUOTES, 'UTF-8'); ?></span>.</p>
+        </div>
+
         <div class="admin-table">
             <table class="admin-table__table">
                 <thead class="admin-table__head">
@@ -125,10 +134,6 @@ $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
                 <tbody class="admin-table__body">
                     <?php foreach ($helpers as $helper): ?>
                         <?php
-                        // Een gedeactiveerd account toont "Gedeactiveerd" in plaats van de status
-                        $statusLabel = $helper['isActive'] ? $helper['availability'] : $helper['account'];
-                        $statusBadge = $helper['isActive'] ? $helper['availabilityBadge'] : $helper['accountBadge'];
-
                         $vehicleTypeNames = [];
                         foreach ($helper['vehicleTypes'] as $vehicleType) {
                             $vehicleTypeNames[] = $vehicleTypeLabels[$vehicleType];
@@ -136,11 +141,11 @@ $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
                         ?>
                         <!-- De naam is de link; met CSS wordt de hele rij klikbaar -->
                         <?php $detailUrl = 'pechverhelper-detail.php?id=' . $helper['helperId']; ?>
-                        <tr class="admin-table__row admin-table__row--link">
+                        <tr class="admin-table__row admin-table__row--link" data-helper-id="<?php echo htmlspecialchars($helper['helperId'], ENT_QUOTES, 'UTF-8'); ?>">
                             <th class="admin-table__cell admin-table__cell--title" scope="row"><a href="<?php echo htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8'); ?>" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></a></th>
                             <td class="admin-table__cell admin-table__cell--hide-mobile" data-label="Naam"><a href="<?php echo htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8'); ?>" class="admin-table__link"><?php echo htmlspecialchars($helper['name'], ENT_QUOTES, 'UTF-8'); ?></a></td>
                             <td class="admin-table__cell admin-table__cell--wide-only" data-label="Personeelsnr."><?php echo htmlspecialchars($helper['employeeNumber'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td class="admin-table__cell" data-label="Status"><span class="badge badge--<?php echo htmlspecialchars($statusBadge, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8'); ?></span></td>
+                            <td class="admin-table__cell" data-label="Status"><span class="badge badge--<?php echo htmlspecialchars($helper['statusBadge'], ENT_QUOTES, 'UTF-8'); ?> js-helper-status"><?php echo htmlspecialchars($helper['status'], ENT_QUOTES, 'UTF-8'); ?></span></td>
                             <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Voertuigtypes"><?php echo htmlspecialchars(implode(', ', $vehicleTypeNames), ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Afgehandeld"><?php echo htmlspecialchars($helper['handledCalls'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td class="admin-table__cell admin-table__cell--hide-tablet" data-label="Weigeringen deze week"><?php echo htmlspecialchars($helper['refusalsThisWeek'] . ' van ' . $maxRefusalsPerWeek, ENT_QUOTES, 'UTF-8'); ?></td>
@@ -174,5 +179,6 @@ $maxRefusalsPerWeek = Helper::getMaxRefusalsPerWeek();
     <?php endif; ?>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+    <script src="../js/admin/nu-actief.js"></script>
 </body>
 </html>

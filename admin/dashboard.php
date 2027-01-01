@@ -82,25 +82,11 @@ foreach (Report::getProfitPerCustomer($period, 10) as $row) {
 $highestStatusCount = max(1, max(array_column($callsPerStatus, 'count')));
 
 // "Nu actief" (AD1): de lopende oproepen uit de database, de oudste eerst.
-// callId is de kolom calls.call_id: het formulier Toewijzen stuurt die mee.
-$activeCalls = [];
-foreach (Call::getActiveForAdmin() as $row) {
-    $helperName = 'nog niemand';
-    if ($row['helper_first_name'] !== null) {
-        $helperName = $row['helper_first_name'] . ' ' . $row['helper_last_name'];
-    }
+// js/admin/nu-actief.js vernieuwt de lijst elke 10 seconden via admin/nu-actief.php (#96).
+$activeCalls = Call::getActiveListForAdmin();
 
-    $activeCalls[] = [
-        'callId' => $row['call_id'],
-        'customer' => $row['customer_first_name'] . ' ' . $row['customer_last_name'],
-        'licensePlate' => $row['license_plate'],
-        'region' => $row['postal_code'],
-        'location' => $row['postal_code'] . ' ' . $row['city'],
-        'helper' => $helperName,
-        'status' => Call::getStatusLabel($row['status']),
-        'badge' => $row['status'],
-    ];
-}
+// Live vernieuwen: het uur van deze gegevens, voor de melding als vernieuwen niet lukt
+$lastUpdate = Format::time(date('Y-m-d H:i:s'));
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -163,28 +149,46 @@ foreach (Call::getActiveForAdmin() as $row) {
                 <h2>Nu actief</h2>
                 <p class="card__text">Oproepen die nog niet afgesloten zijn.</p>
 
-                <?php if (empty($activeCalls)): ?>
-                    <p class="note note--small">Er lopen nu geen oproepen.</p>
-                <?php endif; ?>
+                <!-- js/admin/nu-actief.js toont dit als de lijst niet vernieuwd kan worden -->
+                <div class="alert alert--warning" id="refresh-error" role="alert" hidden>
+                    <img class="alert__icon" src="../assets/icons/alert-warning.svg" alt="" width="20" height="20">
+                    <p class="alert__text">We kunnen de lijst nu niet vernieuwen. Laatste update om <span id="last-update"><?php echo htmlspecialchars($lastUpdate, ENT_QUOTES, 'UTF-8'); ?></span>.</p>
+                </div>
 
-                <ul>
+                <p class="note note--small" id="no-active-calls"<?php if (!empty($activeCalls)) echo ' hidden'; ?>>Er lopen nu geen oproepen.</p>
+
+                <!-- data-assign-page: de link Toewijzen houdt de periode vast. js/admin/nu-actief.js zet er &toewijzen= en de id van de oproep achter. -->
+                <ul id="active-calls" data-assign-page="<?php echo htmlspecialchars($assignPage, ENT_QUOTES, 'UTF-8'); ?>">
                     <?php foreach ($activeCalls as $call): ?>
-                        <?php $canAssign = $call['badge'] === 'wachten' && $call['helper'] === 'nog niemand'; ?>
                         <li class="admin-dashboard__active-call">
                             <div class="admin-dashboard__active-text">
-                                <p class="admin-dashboard__active-title"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <p class="note note--small"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?> · pechverhelper: <?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                <p class="admin-dashboard__active-title js-call-title"><?php echo htmlspecialchars($call['customer'], ENT_QUOTES, 'UTF-8'); ?> · <?php echo htmlspecialchars($call['licensePlate'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                <p class="note note--small js-call-details"><?php echo htmlspecialchars($call['location'], ENT_QUOTES, 'UTF-8'); ?> · pechverhelper: <?php echo htmlspecialchars($call['helper'], ENT_QUOTES, 'UTF-8'); ?></p>
                             </div>
                             <div class="admin-dashboard__active-side">
-                                <span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
-                                <?php if ($canAssign): ?>
+                                <span class="badge badge--<?php echo htmlspecialchars($call['badge'], ENT_QUOTES, 'UTF-8'); ?> js-call-badge"><?php echo htmlspecialchars($call['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <?php if ($call['canAssign']): ?>
                                     <!-- Opent de dialoog Toewijzen voor deze oproep (AD2) -->
-                                    <a class="button button--secondary" href="<?php echo htmlspecialchars($assignPage . '&toewijzen=' . $call['callId'], ENT_QUOTES, 'UTF-8'); ?>">Toewijzen</a>
+                                    <a class="button button--secondary js-call-assign" href="<?php echo htmlspecialchars($assignPage . '&toewijzen=' . $call['callId'], ENT_QUOTES, 'UTF-8'); ?>">Toewijzen</a>
                                 <?php endif; ?>
                             </div>
                         </li>
                     <?php endforeach; ?>
                 </ul>
+
+                <!-- Een lege rij: js/admin/nu-actief.js kopieert ze per oproep en vult ze in met textContent -->
+                <template id="active-call-template">
+                    <li class="admin-dashboard__active-call">
+                        <div class="admin-dashboard__active-text">
+                            <p class="admin-dashboard__active-title js-call-title"></p>
+                            <p class="note note--small js-call-details"></p>
+                        </div>
+                        <div class="admin-dashboard__active-side">
+                            <span class="badge js-call-badge"></span>
+                            <a class="button button--secondary js-call-assign" href="">Toewijzen</a>
+                        </div>
+                    </li>
+                </template>
             </section>
 
             <!-- Winst per klant (A-07): staat niet in Figma, zelfde opmaak als "Nu actief" -->
@@ -223,5 +227,6 @@ foreach (Call::getActiveForAdmin() as $row) {
     <?php endif; ?>
 
     <?php include __DIR__ . "/../includes/footer.php"; ?>
+    <script src="../js/admin/nu-actief.js"></script>
 </body>
 </html>
