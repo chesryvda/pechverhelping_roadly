@@ -1,4 +1,4 @@
-/* Kaart met locaties: voorlopig een vlak waar de kaart later komt */
+/* Kaart met locaties (Leaflet, js/kaart.js). Zolang de kaart laadt, staat hier een grijs vlak. */
 .map {
     display: flex;
     align-items: center;
