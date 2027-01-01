@@ -5,12 +5,18 @@
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Call;
 
+$role = 'klant';
+// Deze pagina antwoordt op fetch(): niet aangemeld geeft foutcode 401 in plaats van een doorverwijzing
+$isAjaxPage = true;
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+
 // JSON is tekst die gegevens bevat, bv. {"updatedAt":"14:32","calls":[...]}.
 // JavaScript zet die tekst met response.json() terug om naar een object.
 header('Content-Type: application/json; charset=UTF-8');
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 try {
     // Alleen de oproepen van deze klant, en alleen wat het dashboard nodig heeft (zie Call::getLiveStatus())

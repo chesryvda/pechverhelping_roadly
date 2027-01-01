@@ -7,10 +7,13 @@ use Roadly\Models\Invoice;
 use Roadly\Models\Call;
 use Roadly\Format;
 use Roadly\Price;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'admin';
+// Alleen een aangemelde admin, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 

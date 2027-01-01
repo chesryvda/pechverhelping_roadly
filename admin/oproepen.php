@@ -3,14 +3,17 @@ require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Call;
 use Roadly\Format;
 use Roadly\Price;
+
+// Rol van deze pagina: de header en de footer tonen de juiste variant
+$role = 'admin';
+// Alleen een aangemelde admin, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
 include __DIR__ . '/../includes/csrf.php';
 
 // Toewijzen (AD2): de dialoog openen (?toewijzen=id) en het formulier verwerken
 $assignPage = 'oproepen.php';
 include __DIR__ . '/../includes/admin-assign.php';
 
-// Rol van deze pagina: de header en de footer tonen de juiste variant
-$role = 'admin';
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 

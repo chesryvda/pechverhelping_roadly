@@ -4,14 +4,20 @@
 // Deze pagina toont geen HTML: ze antwoordt met JSON.
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Assignment;
+
+$role = 'pechverhelper';
+// Deze pagina antwoordt op fetch(): niet aangemeld geeft foutcode 401 in plaats van een doorverwijzing
+$isAjaxPage = true;
+// Alleen een aangemelde pechverhelper, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
 include __DIR__ . '/../includes/csrf.php';
 
 // JSON is tekst die gegevens bevat, bv. {"state":"voorstel","secondsLeft":48}.
 // JavaScript zet die tekst met response.json() terug om naar een object.
 header('Content-Type: application/json; charset=UTF-8');
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$helperId = 1;
+// De aangemelde pechverhelper (ALG2)
+$helperId = $_SESSION['user_id'];
 
 try {
     // De controle hieronder wijzigt gegevens: dat kan alleen met POST, nooit via een GET-link

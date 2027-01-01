@@ -7,15 +7,18 @@ use Roadly\Models\Customer;
 use Roadly\Models\Invoice;
 use Roadly\Models\Subscription;
 use Roadly\Models\Vehicle;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
-// Tijdelijk: later uit de sessie na het aanmelden (G-01)
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 // "Ja, annuleren" in de dialoog K07b (PRD K3.3). Daarna een redirect, zodat herladen niet opnieuw annuleert.
 $cancelError = '';

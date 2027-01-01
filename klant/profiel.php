@@ -3,6 +3,9 @@ require_once __DIR__ . '/../bootstrap.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+
 // Kop van deze pagina: appbalk op mobiel, topnavigatie op desktop
 $headerType = 'main';
 
@@ -10,8 +13,8 @@ use Roadly\Models\Customer;
 use Roadly\Format;
 include __DIR__ . '/../includes/csrf.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden (G-01)
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 $isSaved = false;
 $error = '';

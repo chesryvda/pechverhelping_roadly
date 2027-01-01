@@ -4,17 +4,20 @@ use Roadly\Models\Call;
 use Roadly\Models\Customer;
 use Roadly\Models\Invoice;
 use Roadly\Models\Vehicle;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'klant';
+// Alleen een aangemelde klant, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: Terug en een titel, op desktop met de topnavigatie erboven
 $headerType = 'main-sub';
 $headerTitle = 'Pech melden';
 $headerBackPage = 'dashboard.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$customerId = 1;
+// De aangemelde klant (ALG2)
+$customerId = $_SESSION['user_id'];
 
 // K05b (geen verbinding) komt nog niet voor. K05c (geen locatie) toont js/kaart.js in de browser.
 $showOffline = false;

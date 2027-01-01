@@ -1,17 +1,20 @@
 <?php
 require_once __DIR__ . '/../bootstrap.php';
 use Roadly\Models\Helper;
-include __DIR__ . '/../includes/csrf.php';
 
 // Rol van deze pagina: de header en de footer tonen de juiste variant
 $role = 'pechverhelper';
+// Alleen een aangemelde pechverhelper, vóór de pagina iets verwerkt (G-03)
+include __DIR__ . '/../includes/check-role.php';
+include __DIR__ . '/../includes/csrf.php';
+
 // Kop van deze pagina: tussenstap: Terug en een titel
 $headerType = 'sub';
 $headerTitle = 'Eerste aanmelding';
 $headerBackPage = 'nieuw-wachtwoord.php';
 
-// Tijdelijk: later uit de sessie na het aanmelden
-$helperId = 1;
+// De aangemelde pechverhelper (ALG2)
+$helperId = $_SESSION['user_id'];
 
 $helper = Helper::getById($helperId);
 
