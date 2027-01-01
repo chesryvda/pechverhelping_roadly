@@ -197,7 +197,7 @@ foreach (Call::getActiveForAdmin() as $row) {
 
                 <ul>
                     <?php foreach ($profitCustomers as $customer): ?>
-                        <li class="admin-dashboard__active-call">
+                        <li class="admin-dashboard__active-call admin-dashboard__active-call--link">
                             <div class="admin-dashboard__active-text">
                                 <p class="admin-dashboard__active-title"><a class="admin-table__link" href="klant-detail.php?id=<?php echo htmlspecialchars($customer['customerId'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($customer['name'], ENT_QUOTES, 'UTF-8'); ?></a></p>
                                 <p class="note note--small"><?php echo htmlspecialchars($customer['details'], ENT_QUOTES, 'UTF-8'); ?></p>
