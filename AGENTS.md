@@ -302,7 +302,7 @@ Elk bestand heeft één eigenaar: een groep issues uit de featurelijst. Werk all
 | Aanmelden en wachtwoorden: `afmelden.php`, `*/aanmelden.php`, `*/wachtwoord-vergeten.php`, `*/nieuw-wachtwoord.php`, `klant/wachtwoord-wijzigen.php`, en `*/fout.php`, `*/privacy.php`, `klant/index.php` | Algemeen (ALG1–ALG5) |
 | `admin/` en `css/components/admin/` | Admin (AD1–AD5) |
 | `pechverhelper/` (behalve aanmelden en wachtwoorden), `css/components/pechverhelper/` en `js/pechverhelper/` | Pechverhelper (PV1–PV5) |
-| `klant/registratie-*.php`, `account-aangemaakt.php`, `abonnement.php`, `betalen.php`, `verlengen.php`, `voertuig-toevoegen.php`, `voertuig-wijzigen.php`, `profiel.php`, hun CSS en `js/invoer-opmaak.js` | Klant A (KA1–KA5) |
+| `klant/registratie-*.php`, `account-aangemaakt.php`, `abonnement.php`, `betalen.php`, `verlengen.php`, `voertuig-toevoegen.php`, `voertuig-wijzigen.php`, `profiel.php`, hun CSS, `js/invoer-opmaak.js` en `js/locatie-toestaan.js` | Klant A (KA1–KA5) |
 | `klant/dashboard.php`, `pech-melden.php`, `pech-bevestiging.php`, `oproepen.php`, `oproep-status.php`, hun CSS, `js/kaart.js`, `js/oproep-volgen.js` en `js/leaflet/` | Klant B (KB1–KB5) |
 
 | Klasse | Eigenaar | Wie gebruikt ze ook |
