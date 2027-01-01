@@ -841,4 +841,41 @@ class Call
         }
         return $freeCalls . ' + ' . ($usedCalls - $freeCalls) . ' extra';
     }
+
+    // Wat het klantendashboard toont na een afgesloten oproep (K09, ALG6 #64): titel, uitleg, wat nu, en de tellers.
+    // Alleen voor de status opgelost of garage, anders null.
+    public static function getClosedCallSummary($closedCall, $callsCounter)
+    {
+        if (!$closedCall) {
+            return null;
+        }
+
+        $closedAt = Format::time($closedCall['closed_at']);
+
+        if ($closedCall['status'] === 'opgelost') {
+            return [
+                'title' => 'Je kunt weer verder',
+                'text' => 'Je pech is om ' . $closedAt . ' ter plaatse opgelost: ' . $closedCall['problem'],
+                'nextStep' => 'Is er toch nog een probleem? Meld dan opnieuw pech of bel Roadly.',
+                'counters' => [
+                    ['value' => $callsCounter, 'label' => 'oproepen over in deze periode'],
+                    ['value' => $closedAt, 'label' => 'afgesloten om'],
+                ],
+            ];
+        }
+
+        if ($closedCall['status'] === 'garage') {
+            return [
+                'title' => 'Je auto gaat naar een garage',
+                'text' => 'De auto kon niet ter plaatse hersteld worden: ' . $closedCall['problem'] . ' De auto gaat naar ' . $closedCall['garage'] . '.',
+                'nextStep' => 'De garage neemt contact met je op over de herstelling. De garage stuurt je daarvoor zelf een factuur, los van Roadly.',
+                'counters' => [
+                    ['value' => $callsCounter, 'label' => 'oproepen over'],
+                    ['value' => $closedAt, 'label' => 'afgesloten om'],
+                ],
+            ];
+        }
+
+        return null;
+    }
 }

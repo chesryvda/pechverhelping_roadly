@@ -332,4 +332,36 @@ class Subscription
         $invoice->save();
         return $invoice->getId();
     }
+
+    // De tellers en teksten van het abonnement op het klantendashboard met 1 voertuig (KB1, ALG6 #64).
+    // $vehicleCard is een kaart uit Vehicle::getDashboardCards().
+    public static function getDashboardSummary($vehicleCard, $callsIncluded)
+    {
+        $summary = [
+            'callsCounter' => $vehicleCard['callsLeft'] . '/' . $callsIncluded,
+            'daysLeft' => 0,
+            'daysLeftLabel' => 'dagen tot het einde',
+            'period' => '',
+            'periodText' => '',
+            'endDate' => '',
+            'endText' => '',
+        ];
+
+        $subscription = $vehicleCard['subscription'];
+        if ($subscription) {
+            $summary['daysLeft'] = Subscription::getDaysLeft($subscription['end_date']);
+            $summary['period'] = Format::date($subscription['start_date']) . ' tot ' . Format::date($subscription['end_date']);
+            $summary['endDate'] = Format::date($subscription['end_date']);
+            $summary['periodText'] = 'Verlengt niet automatisch.';
+            $summary['endText'] = 'loopt tot ' . $summary['endDate'];
+
+            // Al verlengd: de tekst van de nieuwe periode
+            if ($vehicleCard['isRenewed']) {
+                $summary['periodText'] = $vehicleCard['renewal']['text'];
+                $summary['daysLeftLabel'] = 'dagen tot je nieuwe periode';
+            }
+        }
+
+        return $summary;
+    }
 }

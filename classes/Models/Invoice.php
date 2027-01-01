@@ -2,6 +2,8 @@
 namespace Roadly\Models;
 
 use Roadly\Db;
+use Roadly\Price;
+use Roadly\Format;
 use PDO;
 use Exception;
 
@@ -310,5 +312,27 @@ class Invoice
             }
         }
         return $worstStatus;
+    }
+
+    // De betaalmelding op het klantendashboard (PRD Facturen en betaling, ALG6 #64), of null.
+    // Een te late factuur gaat voor een open factuur. Met een lopende oproep (1 voertuig) geen melding boven de oproep.
+    public static function getPaymentNotice($overdueInvoice, $openInvoice, $hasRunningCall)
+    {
+        if ($hasRunningCall) {
+            return null;
+        }
+
+        if ($overdueInvoice) {
+            $amount = Format::money(Price::withVat($overdueInvoice['amount']));
+            return ['type' => 'warning', 'invoiceId' => $overdueInvoice['invoice_id'], 'text' => 'Je factuur van ' . $amount . ' is niet op tijd betaald. Betaal ze eerst, daarna kun je weer pech melden.'];
+        }
+
+        if ($openInvoice) {
+            $amount = Format::money(Price::withVat($openInvoice['amount']));
+            $dueDate = Format::date(Invoice::getDueDate($openInvoice['invoice_date']));
+            return ['type' => 'info', 'invoiceId' => $openInvoice['invoice_id'], 'text' => 'Je factuur van ' . $amount . ' staat nog open. Betaal ze ten laatste op ' . $dueDate . '.'];
+        }
+
+        return null;
     }
 }
