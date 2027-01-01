@@ -1,10 +1,11 @@
 <?php
 // Toewijzen (AD2, A-04): de admin wijst een wachtende oproep zelf toe aan een pechverhelper.
 // Gedeeld door admin/oproepen.php en admin/dashboard.php. Gebruik bovenaan de pagina, na csrf.php:
-//   $assignPage = 'oproepen.php';   // de pagina zelf: daar gaat het formulier en "Annuleren" naartoe
+//   $assignPage = 'oproepen.php?status=wachten&pagina=1';   // de pagina zelf, met de filter: daar gaan het formulier,
+//                                                           // "Annuleren" en de doorverwijzing na het toewijzen naartoe
 //   include __DIR__ . '/../includes/admin-assign.php';
 // Daarna zijn er: $assignCall (de oproep voor de dialoog, of null), $availableHelpers en $assignError.
-// De dialoog opent met een link: <pagina>?toewijzen=<call_id>. De HTML staat in includes/admin-assign-dialog.php.
+// De dialoog opent met een link: $assignPage . '&toewijzen=' . <call_id>. De HTML staat in includes/admin-assign-dialog.php.
 use Roadly\Models\Call;
 use Roadly\Models\Assignment;
 
