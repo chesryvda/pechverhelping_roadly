@@ -99,7 +99,7 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
         'url' => $rootUrl . '/' . $role . '/' . $navPage,
         // De SVG komt inline in de HTML, niet via <img>: alleen zo neemt het icoon
         // de tekstkleur van de link over (blauw als actief, grijs als niet actief)
-        'icon' => file_get_contents(__DIR__ . '/../assets/icons/nav-' . $navIcon . '.svg'),
+        'iconFile' => __DIR__ . '/../assets/icons/nav-' . $navIcon . '.svg',
         'isActive' => $navSection === $headerActiveSection,
         'isCurrentPage' => $navPage === $currentPage,
     ];
@@ -208,7 +208,7 @@ foreach ($navigationLinks[$role] as $navSection => $navItem) {
                         <a class="tab-bar__link<?php echo htmlspecialchars($navLink['isActive'] ? ' tab-bar__link--active' : '', ENT_QUOTES, 'UTF-8'); ?>"
                            href="<?php echo htmlspecialchars($navLink['url'], ENT_QUOTES, 'UTF-8'); ?>"
                            <?php if ($navLink['isCurrentPage']): ?>aria-current="page"<?php elseif ($navLink['isActive']): ?>aria-current="true"<?php endif; ?>>
-                            <?php echo $navLink['icon']; // Niet escapen: SVG-code uit onze eigen map assets/icons, geen invoer van een gebruiker ?>
+                            <?php include $navLink['iconFile']; ?>
                             <?php if ($navLink['shortLabel'] !== $navLink['label']): ?>
                                 <!-- Kort label op het scherm, het volledige label voor schermlezers -->
                                 <span class="tab-bar__label" aria-hidden="true"><?php echo htmlspecialchars($navLink['shortLabel'], ENT_QUOTES, 'UTF-8'); ?></span>
