@@ -48,9 +48,7 @@ try {
     }
 
     if (!empty($_POST) && $blockMessage === '') {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $updatedVehicle = new Vehicle();
         $updatedVehicle->setId($vehicle['vehicle_id']);

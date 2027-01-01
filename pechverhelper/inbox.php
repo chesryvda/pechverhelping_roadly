@@ -19,9 +19,7 @@ $helperId = $_SESSION['user_id'];
 // het formulier van het voorstel post ook naar inbox.php, maar met offer_response.
 if (isset($_POST['shift_status'])) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $shiftHelper = new Helper();
         $shiftHelper->setId($helperId);
@@ -41,9 +39,7 @@ if (isset($_POST['shift_status'])) {
 // van deze pechverhelper is, nog loopt, niet geannuleerd is, en of hij deze week nog mag weigeren.
 if (isset($_POST['offer_response'])) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $offerId = 0;
         if (isset($_POST['offer_id'])) {

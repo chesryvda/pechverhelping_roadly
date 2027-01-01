@@ -18,9 +18,7 @@ if (isset($_GET['toewijzen']) && ctype_digit($_GET['toewijzen'])) {
 // "Toewijzen" in de dialoog: de gekozen pechverhelper krijgt een voorstel, de oproep gaat op Toegewezen
 if (!empty($_POST) && isset($_POST['action']) && $_POST['action'] === 'assign-call') {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/check-csrf.php';
         if (empty($_POST['call_id']) || empty($_POST['helper_id'])) {
             throw new Exception('Kies een pechverhelper.');
         }

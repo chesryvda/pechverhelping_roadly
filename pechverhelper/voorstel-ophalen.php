@@ -24,9 +24,7 @@ try {
     if (empty($_POST)) {
         throw new Exception('Vraag het voorstel op met een formulier (POST).');
     }
-    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-        throw new Exception('Je sessie is verlopen. Herlaad de pagina.');
-    }
+    include __DIR__ . '/../includes/check-csrf.php';
 
     Assignment::checkAll();
 

@@ -23,9 +23,7 @@ if (!empty($_POST)) {
     $extraValue = trim($_POST['employee_number']);
 
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // Alleen een link als het e-mailadres bestaat, het personeelsnummer klopt en het account actief is.
         // Anders één algemene melding: zo kan niemand uitzoeken welke e-mailadressen bestaan.

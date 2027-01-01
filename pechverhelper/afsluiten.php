@@ -35,9 +35,7 @@ if (!empty($_POST)) {
     }
 
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $callId = 0;
         if (isset($_POST['call_id'])) {

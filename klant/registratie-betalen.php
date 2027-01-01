@@ -47,9 +47,7 @@ if (isset($_GET['betaling']) && $_GET['betaling'] === 'geannuleerd') {
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // "action" komt alleen van de knop Betalen op betalen.php
         $isPaid = isset($_POST['action']) && $_POST['action'] === 'pay';

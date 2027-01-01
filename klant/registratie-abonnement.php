@@ -44,9 +44,7 @@ if (isset($_SESSION['registration_vehicle'])) {
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         $vehicle = new Vehicle();
         $vehicle->setLicensePlate($_POST['license_plate']);

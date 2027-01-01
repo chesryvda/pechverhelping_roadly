@@ -106,9 +106,7 @@ try {
     }
 
     if (!empty($_POST) && $vehicle && $blockMessage === '') {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // Zonder gekozen tegel stuurt het formulier geen breakdown_type mee
         $breakdownType = '';

@@ -20,9 +20,7 @@ $customer = Customer::getById($_SESSION['user_id']);
 
 if (!empty($_POST)) {
     try {
-        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-            throw new Exception('Je sessie is verlopen. Probeer het opnieuw.');
-        }
+        include __DIR__ . '/../includes/check-csrf.php';
 
         // Eerst het huidige wachtwoord: zo kan iemand aan een computer die openstaat het wachtwoord niet zomaar veranderen
         if (!Customer::canLogin($customer['email'], $_POST['current_password'])) {
