@@ -286,7 +286,7 @@ class Invoice
 
     // ---- Toegevoegd door Admin (AD3, #87) ----
 
-    // Tekst en badge-klasse per code van getStatus(). Zelfde waarden als in klant/abonnement.php,
+    // Tekst en badge-klasse per code van getStatus(). klant/abonnement.php en de adminpagina's gebruiken ze allebei,
     // zodat de klant en de admin dezelfde woorden zien.
     public static function getStatusDisplay()
     {

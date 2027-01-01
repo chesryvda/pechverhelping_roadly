@@ -30,11 +30,8 @@ try {
 
     // Elk voertuig heeft een eigen abonnement, met eigen datums en een eigen factuur (PRD Lidmaatschap)
     $vehicleCards = [];
-    $invoiceStatuses = [
-        'paid' => ['label' => 'Betaald', 'badge' => 'betaald'],
-        'open' => ['label' => 'Openstaand', 'badge' => 'openstaand'],
-        'overdue' => ['label' => 'Te laat', 'badge' => 'te-laat'],
-    ];
+    // Tekst en badge per status: dezelfde woorden als bij de admin (Invoice::getStatusDisplay())
+    $invoiceStatuses = Invoice::getStatusDisplay();
     foreach ($vehicles as $vehicle) {
         $blockReason = Vehicle::getBlockReason($vehicle['vehicle_id']);
         $card = [
