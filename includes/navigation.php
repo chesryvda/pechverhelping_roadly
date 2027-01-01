@@ -11,7 +11,8 @@ if (!isset($rootUrl)) {
 // Wie op deze pagina is, bv. 'dashboard.php'
 $currentPage = basename($_SERVER['SCRIPT_NAME']);
 
-// Telefoonnummer van Roadly (nepnummer, hetzelfde als op pech-melden.php en fout.php)
+// Telefoonnummer van Roadly voor elke belknop (header, footer, pech melden, foutpagina).
+// Een verzonnen nummer: Roadly is een schoolproject.
 $roadlyTelLink = 'tel:+3290000000';
 
 // Menu per rol: sectie => [label, pagina, icoon]. De pagina staat in de map van de rol.
