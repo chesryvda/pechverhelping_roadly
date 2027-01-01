@@ -72,7 +72,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="current-password">Huidig wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="current-password" name="current_password" type="password" autocomplete="current-password" required>
+                        <input class="input__control" id="current-password" name="current_password" maxlength="72" type="password" autocomplete="current-password" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
@@ -82,7 +82,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="new-password">Nieuw wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="8" aria-describedby="new-password-hint" required>
+                        <input class="input__control" id="new-password" name="new_password" maxlength="72" type="password" autocomplete="new-password" minlength="8" aria-describedby="new-password-hint" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>

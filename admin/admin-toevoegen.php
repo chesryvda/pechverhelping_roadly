@@ -118,14 +118,14 @@ if (!empty($_POST)) {
                     <div class="input">
                         <label class="input__label" for="first-name">Voornaam</label>
                         <div class="input__box">
-                            <input class="input__control" id="first-name" name="first_name" type="text" autocomplete="off" value="<?php echo htmlspecialchars($formValues['firstName'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            <input class="input__control" id="first-name" name="first_name" maxlength="100" type="text" autocomplete="off" value="<?php echo htmlspecialchars($formValues['firstName'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
                     </div>
 
                     <div class="input">
                         <label class="input__label" for="last-name">Familienaam</label>
                         <div class="input__box">
-                            <input class="input__control" id="last-name" name="last_name" type="text" autocomplete="off" value="<?php echo htmlspecialchars($formValues['lastName'], ENT_QUOTES, 'UTF-8'); ?>" required>
+                            <input class="input__control" id="last-name" name="last_name" maxlength="100" type="text" autocomplete="off" value="<?php echo htmlspecialchars($formValues['lastName'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         </div>
                     </div>
 
@@ -133,7 +133,7 @@ if (!empty($_POST)) {
                         <label class="input__label" for="email">E-mail</label>
                         <?php if ($errorField === 'email'): ?>
                             <div class="input__box input__box--error">
-                                <input class="input__control" id="email" name="email" type="email" autocomplete="off" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-invalid="true" aria-describedby="email-hint" required>
+                                <input class="input__control" id="email" name="email" maxlength="255" type="email" autocomplete="off" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-invalid="true" aria-describedby="email-hint" required>
                             </div>
                             <p class="input__hint input__hint--error" id="email-hint">
                                 <img class="input__hint-icon" src="../assets/icons/alert-triangle.svg" alt="" width="16" height="16">
@@ -141,7 +141,7 @@ if (!empty($_POST)) {
                             </p>
                         <?php else: ?>
                             <div class="input__box">
-                                <input class="input__control" id="email" name="email" type="email" autocomplete="off" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
+                                <input class="input__control" id="email" name="email" maxlength="255" type="email" autocomplete="off" value="<?php echo htmlspecialchars($formValues['email'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
                             </div>
                             <p class="input__hint" id="email-hint">Wordt de aanmeldnaam.</p>
                         <?php endif; ?>

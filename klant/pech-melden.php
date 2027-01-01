@@ -375,7 +375,7 @@ foreach ($vehicleChoices as $choice) {
                     <div class="input">
                         <label class="input__label" for="location-detail">Kilometerpaal of straat (optioneel)</label>
                         <div class="input__box">
-                            <input class="input__control" id="location-detail" name="location_detail" type="text" value="<?php echo htmlspecialchars($formValues['location_detail'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="location-detail-hint">
+                            <input class="input__control" id="location-detail" name="location_detail" maxlength="255" type="text" value="<?php echo htmlspecialchars($formValues['location_detail'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="location-detail-hint">
                         </div>
                         <p class="input__hint" id="location-detail-hint">Staat op de witte paaltjes langs de snelweg.</p>
                     </div>
@@ -397,7 +397,7 @@ foreach ($vehicleChoices as $choice) {
                     <div class="input">
                         <label class="input__label" for="description">Beschrijving (optioneel)</label>
                         <div class="input__box input__box--textarea">
-                            <textarea class="input__control input__control--textarea" id="description" name="description" aria-describedby="description-hint"><?php echo htmlspecialchars($formValues['description'], ENT_QUOTES, 'UTF-8'); ?></textarea>
+                            <textarea class="input__control input__control--textarea" id="description" name="description" maxlength="1000" aria-describedby="description-hint"><?php echo htmlspecialchars($formValues['description'], ENT_QUOTES, 'UTF-8'); ?></textarea>
                         </div>
                         <p class="input__hint" id="description-hint">Hoe meer je vertelt, hoe beter de pechverhelper zich voorbereidt.</p>
                     </div>
@@ -405,7 +405,7 @@ foreach ($vehicleChoices as $choice) {
                     <div class="input">
                         <label class="input__label" for="contact-phone">Telefoonnummer voor deze oproep</label>
                         <div class="input__box">
-                            <input class="input__control" id="contact-phone" name="contact_phone" type="tel" inputmode="tel" autocomplete="tel" value="<?php echo htmlspecialchars($formValues['contact_phone'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="contact-phone-hint" required>
+                            <input class="input__control" id="contact-phone" name="contact_phone" maxlength="30" placeholder="0478 12 34 56" type="tel" inputmode="tel" autocomplete="tel" value="<?php echo htmlspecialchars($formValues['contact_phone'], ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="contact-phone-hint" required>
                         </div>
                         <p class="input__hint" id="contact-phone-hint">De pechverhelper belt dit nummer. Rijdt iemand anders met de auto? Vul dan het nummer van de bestuurder in.</p>
                     </div>

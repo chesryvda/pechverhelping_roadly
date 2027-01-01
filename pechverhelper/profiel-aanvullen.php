@@ -102,14 +102,14 @@ $vehicleTypeLabels = Helper::getVehicleTypeLabels();
                 <div class="input">
                     <label class="input__label" for="first-name">Voornaam</label>
                     <div class="input__box">
-                        <input class="input__control" id="first-name" name="first_name" type="text" autocomplete="given-name" value="<?php echo htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="first-name" name="first_name" maxlength="100" type="text" autocomplete="given-name" value="<?php echo htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="last-name">Familienaam</label>
                     <div class="input__box">
-                        <input class="input__control" id="last-name" name="last_name" type="text" autocomplete="family-name" value="<?php echo htmlspecialchars($lastName, ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="last-name" name="last_name" maxlength="100" type="text" autocomplete="family-name" value="<?php echo htmlspecialchars($lastName, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 

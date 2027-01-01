@@ -115,7 +115,7 @@ if ($call) {
                     <div class="input">
                         <label class="input__label" for="problem">Wat is het probleem?</label>
                         <div class="input__box input__box--textarea">
-                            <textarea class="input__control input__control--textarea" id="problem" name="problem" rows="4" aria-describedby="problem-help" required><?php echo htmlspecialchars($problem, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                            <textarea class="input__control input__control--textarea" id="problem" name="problem" maxlength="1000" rows="4" aria-describedby="problem-help" required><?php echo htmlspecialchars($problem, ENT_QUOTES, 'UTF-8'); ?></textarea>
                         </div>
                         <p class="input__hint" id="problem-help">Kort en concreet. Dit komt in het dossier.</p>
                     </div>

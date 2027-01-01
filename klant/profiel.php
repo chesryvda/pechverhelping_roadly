@@ -104,14 +104,14 @@ if ($error === '') {
                     <div class="input">
                         <label class="input__label" for="first-name">Voornaam</label>
                         <div class="input__box">
-                            <input class="input__control" id="first-name" value="<?php echo htmlspecialchars($customer['first_name'], ENT_QUOTES, 'UTF-8'); ?>" name="first_name" type="text" autocomplete="given-name" required>
+                            <input class="input__control" id="first-name" value="<?php echo htmlspecialchars($customer['first_name'], ENT_QUOTES, 'UTF-8'); ?>" name="first_name" maxlength="100" type="text" autocomplete="given-name" required>
                         </div>
                     </div>
 
                     <div class="input">
                         <label class="input__label" for="last-name">Familienaam</label>
                         <div class="input__box">
-                            <input class="input__control" id="last-name" value="<?php echo htmlspecialchars($customer['last_name'], ENT_QUOTES, 'UTF-8'); ?>" name="last_name" type="text" autocomplete="family-name" required>
+                            <input class="input__control" id="last-name" value="<?php echo htmlspecialchars($customer['last_name'], ENT_QUOTES, 'UTF-8'); ?>" name="last_name" maxlength="100" type="text" autocomplete="family-name" required>
                         </div>
                     </div>
                 </div>
@@ -119,21 +119,21 @@ if ($error === '') {
                 <div class="input">
                     <label class="input__label" for="email">E-mail</label>
                     <div class="input__box">
-                        <input class="input__control" id="email" value="<?php echo htmlspecialchars($customer['email'], ENT_QUOTES, 'UTF-8'); ?>" name="email" type="email" autocomplete="email" required>
+                        <input class="input__control" id="email" value="<?php echo htmlspecialchars($customer['email'], ENT_QUOTES, 'UTF-8'); ?>" name="email" maxlength="255" type="email" autocomplete="email" required>
                     </div>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="phone">Telefoonnummer</label>
                     <div class="input__box">
-                        <input class="input__control" id="phone" value="<?php echo htmlspecialchars($customer['phone'], ENT_QUOTES, 'UTF-8'); ?>" name="phone" type="tel" inputmode="tel" autocomplete="tel" required>
+                        <input class="input__control" id="phone" value="<?php echo htmlspecialchars($customer['phone'], ENT_QUOTES, 'UTF-8'); ?>" name="phone" maxlength="30" placeholder="0478 12 34 56" type="tel" inputmode="tel" autocomplete="tel" required>
                     </div>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="birth-date">Geboortedatum</label>
                     <div class="input__box">
-                        <input class="input__control" id="birth-date" value="<?php echo htmlspecialchars($customer['birth_date'], ENT_QUOTES, 'UTF-8'); ?>" name="birth_date" type="text" inputmode="numeric" autocomplete="bday" aria-describedby="birth-date-hint" required>
+                        <input class="input__control" id="birth-date" value="<?php echo htmlspecialchars($customer['birth_date'], ENT_QUOTES, 'UTF-8'); ?>" name="birth_date" maxlength="10" placeholder="13/07/1999" type="text" inputmode="numeric" autocomplete="bday" aria-describedby="birth-date-hint" required>
                     </div>
                     <p class="input__hint" id="birth-date-hint">dd/mm/jjjj</p>
                 </div>
@@ -144,14 +144,14 @@ if ($error === '') {
                     <div class="input">
                         <label class="input__label" for="street">Straat</label>
                         <div class="input__box">
-                            <input class="input__control" id="street" value="<?php echo htmlspecialchars($customer['street'], ENT_QUOTES, 'UTF-8'); ?>" name="street" type="text" autocomplete="address-line1" required>
+                            <input class="input__control" id="street" value="<?php echo htmlspecialchars($customer['street'], ENT_QUOTES, 'UTF-8'); ?>" name="street" maxlength="150" type="text" autocomplete="address-line1" required>
                         </div>
                     </div>
 
                     <div class="input form__field-small">
                         <label class="input__label" for="house-number">Huisnummer</label>
                         <div class="input__box">
-                            <input class="input__control" id="house-number" value="<?php echo htmlspecialchars($customer['house_number'], ENT_QUOTES, 'UTF-8'); ?>" name="house_number" type="text" required>
+                            <input class="input__control" id="house-number" value="<?php echo htmlspecialchars($customer['house_number'], ENT_QUOTES, 'UTF-8'); ?>" name="house_number" maxlength="20" type="text" required>
                         </div>
                     </div>
                 </div>
@@ -160,14 +160,14 @@ if ($error === '') {
                     <div class="input">
                         <label class="input__label" for="postal-code">Postcode</label>
                         <div class="input__box">
-                            <input class="input__control" id="postal-code" value="<?php echo htmlspecialchars($customer['postal_code'], ENT_QUOTES, 'UTF-8'); ?>" name="postal_code" type="text" inputmode="numeric" pattern="[1-9][0-9]{3}" autocomplete="postal-code" required>
+                            <input class="input__control" id="postal-code" value="<?php echo htmlspecialchars($customer['postal_code'], ENT_QUOTES, 'UTF-8'); ?>" name="postal_code" maxlength="4" placeholder="2000" type="text" inputmode="numeric" pattern="[1-9][0-9]{3}" autocomplete="postal-code" required>
                         </div>
                     </div>
 
                     <div class="input">
                         <label class="input__label" for="city">Gemeente</label>
                         <div class="input__box">
-                            <input class="input__control" id="city" value="<?php echo htmlspecialchars($customer['city'], ENT_QUOTES, 'UTF-8'); ?>" name="city" type="text" autocomplete="address-level2" required>
+                            <input class="input__control" id="city" value="<?php echo htmlspecialchars($customer['city'], ENT_QUOTES, 'UTF-8'); ?>" name="city" maxlength="100" type="text" autocomplete="address-level2" required>
                         </div>
                     </div>
                 </div>
@@ -175,7 +175,7 @@ if ($error === '') {
                 <div class="input">
                     <label class="input__label" for="country">Land</label>
                     <div class="input__box">
-                        <input class="input__control" id="country" value="<?php echo htmlspecialchars($customer['country'], ENT_QUOTES, 'UTF-8'); ?>" name="country" type="text" autocomplete="country-name" required>
+                        <input class="input__control" id="country" value="<?php echo htmlspecialchars($customer['country'], ENT_QUOTES, 'UTF-8'); ?>" name="country" maxlength="100" type="text" autocomplete="country-name" required>
                     </div>
                 </div>
 

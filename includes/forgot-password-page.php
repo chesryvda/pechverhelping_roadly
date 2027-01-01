@@ -67,7 +67,7 @@ if (isset($error)) {
                     <div class="input">
                         <label class="input__label" for="email">E-mail</label>
                         <div class="input__box">
-                            <input class="input__control" id="email" name="email" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
+                            <input class="input__control" id="email" name="email" maxlength="255" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="email-hint" required>
                         </div>
                         <p class="input__hint" id="email-hint">De link werkt 1 uur.</p>
                     </div>
@@ -76,7 +76,7 @@ if (isset($error)) {
                         <div class="input">
                             <label class="input__label" for="birth-date">Geboortedatum</label>
                             <div class="input__box">
-                                <input class="input__control" id="birth-date" name="birth_date" type="text" inputmode="numeric" autocomplete="bday" placeholder="13/07/1999" value="<?php echo htmlspecialchars($extraValue, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="birth-date-hint" required>
+                                <input class="input__control" id="birth-date" name="birth_date" maxlength="10" type="text" inputmode="numeric" autocomplete="bday" placeholder="13/07/1999" value="<?php echo htmlspecialchars($extraValue, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="birth-date-hint" required>
                             </div>
                             <p class="input__hint" id="birth-date-hint">dd/mm/jjjj. Zo weten we dat het jouw account is.</p>
                         </div>
@@ -84,7 +84,7 @@ if (isset($error)) {
                         <div class="input">
                             <label class="input__label" for="employee-number">Personeelsnummer</label>
                             <div class="input__box">
-                                <input class="input__control" id="employee-number" name="employee_number" type="text" autocomplete="off" placeholder="V-0142" value="<?php echo htmlspecialchars($extraValue, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="employee-number-hint" required>
+                                <input class="input__control" id="employee-number" name="employee_number" maxlength="30" type="text" autocomplete="off" placeholder="V-0142" value="<?php echo htmlspecialchars($extraValue, ENT_QUOTES, 'UTF-8'); ?>" aria-describedby="employee-number-hint" required>
                             </div>
                             <p class="input__hint" id="employee-number-hint">Bv. V-0142, je kreeg het van de admin. Zo weten we dat het jouw account is.</p>
                         </div>

@@ -86,7 +86,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="new-password">Nieuw wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="8" aria-describedby="new-password-help" required>
+                        <input class="input__control" id="new-password" name="new_password" maxlength="72" type="password" autocomplete="new-password" minlength="8" aria-describedby="new-password-help" required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>
@@ -97,7 +97,7 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="confirm-password">Herhaal je wachtwoord</label>
                     <div class="input__box input__box--password<?php if ($passwordsMismatch) echo ' input__box--error'; ?>">
-                        <input class="input__control" id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" aria-describedby="confirm-password-help"<?php if ($passwordsMismatch) echo ' aria-invalid="true"'; ?> required>
+                        <input class="input__control" id="confirm-password" name="confirm_password" maxlength="72" type="password" autocomplete="new-password" minlength="8" aria-describedby="confirm-password-help"<?php if ($passwordsMismatch) echo ' aria-invalid="true"'; ?> required>
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
                         </button>

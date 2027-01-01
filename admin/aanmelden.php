@@ -71,14 +71,14 @@ if (!empty($_POST)) {
                 <div class="input">
                     <label class="input__label" for="email">E-mail</label>
                     <div class="input__box">
-                        <input class="input__control" id="email" name="email" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" required>
+                        <input class="input__control" id="email" name="email" maxlength="255" type="email" autocomplete="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
                 </div>
 
                 <div class="input">
                     <label class="input__label" for="password">Wachtwoord</label>
                     <div class="input__box input__box--password">
-                        <input class="input__control" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="password-hint" required>
+                        <input class="input__control" id="password" name="password" maxlength="72" type="password" autocomplete="current-password" aria-describedby="password-hint" required>
                         <!-- Wachtwoord tonen werkt pas met JS; zelfde knop als op klant/aanmelden.php -->
                         <button class="input__toggle" type="button" aria-label="Wachtwoord tonen">
                             <img class="input__toggle-icon" src="../assets/icons/eye.svg" alt="" width="24" height="24">
